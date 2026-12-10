@@ -22,13 +22,17 @@ button{font:inherit;color:inherit;cursor:pointer}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <style>.assetIcon{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none}.sl .assetIcon{width:26px;height:26px}.card .assetIcon{width:50px;height:50px}</style><style id="dadada-logo-style">
-#title .dadada-heading{margin:0 auto 4px;line-height:0;width:min(100%,356px);}
+#title .dadada-heading{margin:0 auto 4px;line-height:0;width:min(100%,374px);}
 #title .dadada-logo{display:block;width:100%;height:auto;pointer-events:none;}
+#title .dadada-glint{animation:dadada-logo-flare 4.5s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+#title.hidden .dadada-glint{animation:none}
+@keyframes dadada-logo-flare{0%,100%{opacity:.52;transform:scale(.85)}51%{opacity:1;transform:scale(1.08)}}
+@media(prefers-reduced-motion:reduce){#title .dadada-glint{animation:none}}
 .screen,button{touch-action:manipulation;}
 #title .dadada-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;}
 @media (max-height:540px) {
   #title .panel{padding-block:12px;}
-  #title .dadada-heading{width:min(100%,260px);}
+  #title .dadada-heading{width:min(100%,276px);}
   #title .prev{width:86px;height:86px;}
 }
 @media (orientation:landscape) and (max-height:420px) {
@@ -85,35 +89,89 @@ h2{font-family:"Dela Gothic One",sans-serif;font-size:32px;line-height:1.05;marg
 </style>
 <div id="title" class="screen">
   <div class="panel">
-    <h1 class="dadada-heading"><span class="dadada-sr-only">駄々々サバイバー</span><svg class="dadada-logo" viewBox="0 0 534 196" width="534" height="196" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
-  <defs>
-    <linearGradient id="dadaPink" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#fff0ec"/><stop offset=".50" stop-color="#ffcde8"/><stop offset="1" stop-color="#fe83c4"/></linearGradient>
-    <linearGradient id="dadaMint" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#fbfffc"/><stop offset=".55" stop-color="#d9fff4"/><stop offset="1" stop-color="#78eaca"/></linearGradient>
-  </defs>
-  <path d="M109 54 153 73 145 42 186 72M424 54 380 73 388 42 347 72" fill="none" stroke="#8e5ac1" stroke-width="2.4" stroke-linejoin="round"/>
-  <path d="m92 64 12 15-19-4zm350 0-12 15 19-4z" fill="#ba82e2"/>
-  <path d="M234 23a34 10 0 0 1 68 0" fill="none" stroke="#c5a6e5" stroke-width="9"/>
-  <path d="M234 23a34 10 0 0 1 68 0" fill="none" stroke="#1a1128" stroke-width="5.5"/>
-  <path d="M302 23a34 10 0 0 1-68 0" fill="none" stroke="#fff8ff" stroke-width="6"/>
-  <path d="M60 145H14l15 20-13 15h72l12 9h334l12-9h72l-13-15 15-20h-46" fill="#261339" stroke="#9260b9" stroke-width="2.3" stroke-linejoin="round"/>
-  <path d="M101 182h332" stroke="#b38bdd" stroke-width="1.2" opacity=".75"/>
-  <path d="M42 164h19m412 0h19" stroke="#f790cf" stroke-width="2.1" stroke-linecap="round"/>
-  <g stroke="#150b20" stroke-width="9" paint-order="stroke fill" stroke-linejoin="round" fill="url(#dadaPink)">
-    <path d="M171.6 93.4C173.4 98.4 175.3 104.7 175.8 108.9L180.9 107.9C180.3 103.8 178.5 97.4 176.5 92.6ZM165.2 94C166.4 99.7 167.3 106.9 167.4 111.7L172.7 111C172.6 106.3 171.7 99.1 170.2 93.5ZM157.2 92.2C156.9 98.7 156.1 107.7 154.6 113.3L161.4 115.7C162.9 110 163.4 100.7 163.8 94.1ZM153.4 35.8 157.6 88.3H185.9L186.1 97.6C185.1 95.3 183.7 92.9 182.4 90.8L178 92.2C180.2 96 182.5 101.1 183.3 104.5L186 103.6C185.8 108.2 185.2 110.6 184.6 111.5C183.9 112.5 183 112.7 181.8 112.7C180.5 112.7 177.7 112.6 174.7 112.3C176.3 114.7 177.5 118.5 177.9 121.2C181.7 121.4 185.2 121.3 187.4 121C189.9 120.6 191.8 119.8 193.4 117.7C193.9 117 194.3 116 194.7 114.6C197.6 116.5 201.1 119.2 203 121.2C206.6 117 209.4 112.3 211.7 107.4C215.1 111.4 218.6 116.1 220.3 119.5L228.8 113.4C226.5 109.6 221.9 103.9 217.6 99.7L213.9 102.1C216.1 96.3 217.6 90.3 218.7 84.6C223.2 99.7 229.2 112.7 237.5 121.5C239.2 118.5 242.7 114.4 245.2 112.3C235.4 102.8 228.6 85.9 224.1 67.8H240.5L239.7 57.2H220.2L218.2 32.2H207.1L209.1 57.2H193L193.9 67.8H209.5C209.3 79.9 206.6 97.3 195.4 111C196 105.7 195.9 97 195.5 83.4C195.6 82.1 195.5 79.5 195.5 79.5H182.5L182 73.6H191.3L190.6 65H181.3L180.8 59.1H190.2L189.5 50.5H180.2L179.7 45H191L190.3 35.8ZM171.4 59.1 171.9 65H165.5L165.1 59.1ZM170.7 50.5H164.4L163.9 45H170.3ZM172.6 73.6 173.1 79.5H166.7L166.2 73.6Z"/><path d="M260.1 32.1C256.7 49.3 248.1 70.9 234.8 83.5C238.2 84.9 243.4 87.9 246.3 89.9C253.5 82.4 259.3 72.4 264 61.6H291.1C288.5 69.1 284.5 77.7 280.1 84.7C274.8 82.1 269.5 79.6 264.7 77.6L258.4 87.1C271.8 93.1 288.4 103 296.1 110.6L303.1 99.7C300 96.9 295.8 93.9 291.1 91C297.9 80 304.2 66.1 307.4 54.5L298.3 49.9L296.2 50.3H268.3C270.1 45.1 271.6 40 272.9 34.9Z"/><path d="M337.1 37.1C333.7 54.3 325.1 75.9 311.8 88.5C315.2 89.9 320.4 92.9 323.3 94.9C330.5 87.4 336.3 77.4 341 66.6H368.1C365.5 74.1 361.5 82.7 357.1 89.7C351.8 87.1 346.5 84.6 341.7 82.6L335.4 92.1C348.8 98.1 365.4 108 373.1 115.6L380.1 104.7C377 101.9 372.8 98.9 368.1 96C374.9 85 381.2 71.1 384.4 59.5L375.3 54.9L373.2 55.3H345.3C347.1 50.1 348.6 45 349.9 39.9Z"/>
-  </g>
-  <g stroke="#150b20" stroke-width="9" paint-order="stroke fill" stroke-linejoin="round" fill="url(#dadaMint)">
-    <path d="M42.9 113.5 43.9 126.2C45.9 126 49.3 125.8 53.9 125.8H61.8L62.8 138.5C63.2 142.7 63.2 146.4 63 148.2H76.1C75.8 146.4 75.2 142.6 74.9 138.5L73.9 125.8H95.9L96.2 129.4C98.1 152.2 90.8 160.2 73.3 166.5L84 175.9C105.7 166 110.1 152 108.3 128.9L108 125.8H114.9C119.8 125.8 123.1 125.9 125.2 126.1L124.2 113.7C121.7 114.2 118.9 114.4 114 114.4H107.1L106.3 104.6C106 100.9 106.2 97.8 106.2 96H93C93.4 97.8 93.9 100.9 94.2 104.6L95 114.4H73L72.2 105.2C72 101.6 72 98.6 72.1 96.8H58.9C59.4 99.6 59.9 102.5 60.2 105.2L60.9 114.4H53C48.3 114.4 44.5 113.8 42.9 113.5Z"/><path d="M200.6 95.8 193.5 98.9C196.3 102.4 199.5 108 201.8 111.8L209 108.5C206.9 105.1 203.2 99.2 200.6 95.8ZM211.2 91.6 204.1 94.7C206.9 98.1 210.4 103.6 212.6 107.4L219.8 104.2C217.9 101 213.9 95.1 211.2 91.6ZM149.5 141.1C147 149.3 142.4 159.3 137.1 166.9L150.6 172.4C154.9 165.4 159.6 154.8 162.2 145.8C164.8 137.2 167.1 124.3 167.9 117.8C168.1 115.8 168.7 111.2 169.4 108.5L155.5 105.7C155.4 117.5 152.9 130.7 149.5 141.1ZM195.3 139.1C199.9 149.2 204.1 160.9 207.6 172L221 167.5C217.7 158.3 211.6 143.4 207.6 135C203.4 126 195.8 111.7 191.4 104.5L179.4 108.5C183.9 115.6 191 129.4 195.3 139.1Z"/><path d="M228.9 133.8 235.7 145.5C246.8 142.2 258.2 137.2 267.4 132.1L269.8 161.9C270.1 166 270.2 171.9 270.1 174.1H284.8C284 171.8 283.3 166 283 161.9L280 124.3C288.6 118.4 296.9 111.1 303.4 104.2L292.6 94.6C287.1 101.9 277.3 111.2 268.2 117.2C258.4 123.5 245.2 129.5 228.9 133.8Z"/><path d="M384.6 95.8 377.5 98.9C380.3 102.4 383.5 108 385.8 111.8L393 108.5C390.9 105.1 387.2 99.2 384.6 95.8ZM395.2 91.6 388.1 94.7C390.9 98.1 394.4 103.6 396.6 107.4L403.8 104.2C401.9 101 397.9 95.1 395.2 91.6ZM333.5 141.1C331 149.3 326.4 159.3 321.1 166.9L334.6 172.4C338.9 165.4 343.6 154.8 346.2 145.8C348.8 137.2 351.1 124.3 351.9 117.8C352.1 115.8 352.7 111.2 353.4 108.5L339.5 105.7C339.4 117.5 336.9 130.7 333.5 141.1ZM379.3 139.1C383.9 149.2 388.1 160.9 391.6 172L405 167.5C401.7 158.3 395.6 143.4 391.6 135C387.4 126 379.8 111.7 375.4 104.5L363.4 108.5C367.9 115.6 375 129.4 379.3 139.1Z"/><path d="M415.1 126.9 416.3 141.5C419.7 141.4 425.9 141.1 431.2 141.1C442.1 141.1 472.8 141.1 481.2 141.1C485.1 141.1 489.8 141.4 492.1 141.5L490.9 126.9C488.5 127.1 484.4 127.5 480.1 127.5C471.7 127.5 441.1 127.5 430.1 127.5C425.3 127.5 418.5 127.2 415.1 126.9Z"/>
-  </g>
-  <path d="M79 106l3 6 6 3-6 3-3 6-3-6-6-3 6-3zm376 0 3 6 6 3-6 3-3 6-3-6-6-3 6-3z" fill="#8cf2d6"/>
+    <h1 class="dadada-heading"><span class="dadada-sr-only">駄々々サバイバー</span><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" class="dadada-logo" width="550" height="203" viewBox="0 0 550 203" aria-hidden="true" focusable="false">
+<defs>
+ <linearGradient id="impactPink" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#fff6db"/><stop offset=".25" stop-color="#ffdcaa"/><stop offset=".48" stop-color="#ff9ed9"/><stop offset=".52" stop-color="#ff65bd"/><stop offset=".92" stop-color="#e638a8"/><stop offset="1" stop-color="#fd8dd9"/></linearGradient>
+ <linearGradient id="impactIce" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#fffdf3"/><stop offset=".46" stop-color="#e6fffa"/><stop offset=".51" stop-color="#a5ffed"/><stop offset=".92" stop-color="#54decf"/><stop offset="1" stop-color="#83f3e0"/></linearGradient>
+ <linearGradient id="impactEdge" x1="0" x2=".95" y1="0" y2=".8"><stop stop-color="#ffe6a1"/><stop offset=".25" stop-color="#ffae71"/><stop offset=".54" stop-color="#fff2af"/><stop offset=".83" stop-color="#e577cc"/><stop offset="1" stop-color="#ffe2a1"/></linearGradient>
+ <linearGradient id="impactWing" x1="0" x2=".8" y1="0" y2="1"><stop stop-color="#c49aff"/><stop offset=".38" stop-color="#684192"/><stop offset=".78" stop-color="#33164d"/><stop offset="1" stop-color="#190e29"/></linearGradient>
+ <radialGradient id="impactAura"><stop stop-color="#df4bcd" stop-opacity=".5"/><stop offset=".60" stop-color="#954cf0" stop-opacity=".3"/><stop offset="1" stop-color="#6733c4" stop-opacity="0"/></radialGradient>
+ <radialGradient id="impactFlare"><stop stop-color="#fff0b7" stop-opacity=".7"/><stop offset="1" stop-color="#ff71c8" stop-opacity="0"/></radialGradient>
+ <path id="impactUpper" d="M171.6 93.4C173.4 98.4 175.3 104.7 175.8 108.9L180.9 107.9C180.3 103.8 178.5 97.4 176.5 92.6ZM165.2 94C166.4 99.7 167.3 106.9 167.4 111.7L172.7 111C172.6 106.3 171.7 99.1 170.2 93.5ZM157.2 92.2C156.9 98.7 156.1 107.7 154.6 113.3L161.4 115.7C162.9 110 163.4 100.7 163.8 94.1ZM153.4 35.8 157.6 88.3H185.9L186.1 97.6C185.1 95.3 183.7 92.9 182.4 90.8L178 92.2C180.2 96 182.5 101.1 183.3 104.5L186 103.6C185.8 108.2 185.2 110.6 184.6 111.5C183.9 112.5 183 112.7 181.8 112.7C180.5 112.7 177.7 112.6 174.7 112.3C176.3 114.7 177.5 118.5 177.9 121.2C181.7 121.4 185.2 121.3 187.4 121C189.9 120.6 191.8 119.8 193.4 117.7C193.9 117 194.3 116 194.7 114.6C197.6 116.5 201.1 119.2 203 121.2C206.6 117 209.4 112.3 211.7 107.4C215.1 111.4 218.6 116.1 220.3 119.5L228.8 113.4C226.5 109.6 221.9 103.9 217.6 99.7L213.9 102.1C216.1 96.3 217.6 90.3 218.7 84.6C223.2 99.7 229.2 112.7 237.5 121.5C239.2 118.5 242.7 114.4 245.2 112.3C235.4 102.8 228.6 85.9 224.1 67.8H240.5L239.7 57.2H220.2L218.2 32.2H207.1L209.1 57.2H193L193.9 67.8H209.5C209.3 79.9 206.6 97.3 195.4 111C196 105.7 195.9 97 195.5 83.4C195.6 82.1 195.5 79.5 195.5 79.5H182.5L182 73.6H191.3L190.6 65H181.3L180.8 59.1H190.2L189.5 50.5H180.2L179.7 45H191L190.3 35.8ZM171.4 59.1 171.9 65H165.5L165.1 59.1ZM170.7 50.5H164.4L163.9 45H170.3ZM172.6 73.6 173.1 79.5H166.7L166.2 73.6Z M260.1 32.1C256.7 49.3 248.1 70.9 234.8 83.5C238.2 84.9 243.4 87.9 246.3 89.9C253.5 82.4 259.3 72.4 264 61.6H291.1C288.5 69.1 284.5 77.7 280.1 84.7C274.8 82.1 269.5 79.6 264.7 77.6L258.4 87.1C271.8 93.1 288.4 103 296.1 110.6L303.1 99.7C300 96.9 295.8 93.9 291.1 91C297.9 80 304.2 66.1 307.4 54.5L298.3 49.9L296.2 50.3H268.3C270.1 45.1 271.6 40 272.9 34.9Z M337.1 37.1C333.7 54.3 325.1 75.9 311.8 88.5C315.2 89.9 320.4 92.9 323.3 94.9C330.5 87.4 336.3 77.4 341 66.6H368.1C365.5 74.1 361.5 82.7 357.1 89.7C351.8 87.1 346.5 84.6 341.7 82.6L335.4 92.1C348.8 98.1 365.4 108 373.1 115.6L380.1 104.7C377 101.9 372.8 98.9 368.1 96C374.9 85 381.2 71.1 384.4 59.5L375.3 54.9L373.2 55.3H345.3C347.1 50.1 348.6 45 349.9 39.9Z"/><path id="impactLower" d="M42.9 113.5 43.9 126.2C45.9 126 49.3 125.8 53.9 125.8H61.8L62.8 138.5C63.2 142.7 63.2 146.4 63 148.2H76.1C75.8 146.4 75.2 142.6 74.9 138.5L73.9 125.8H95.9L96.2 129.4C98.1 152.2 90.8 160.2 73.3 166.5L84 175.9C105.7 166 110.1 152 108.3 128.9L108 125.8H114.9C119.8 125.8 123.1 125.9 125.2 126.1L124.2 113.7C121.7 114.2 118.9 114.4 114 114.4H107.1L106.3 104.6C106 100.9 106.2 97.8 106.2 96H93C93.4 97.8 93.9 100.9 94.2 104.6L95 114.4H73L72.2 105.2C72 101.6 72 98.6 72.1 96.8H58.9C59.4 99.6 59.9 102.5 60.2 105.2L60.9 114.4H53C48.3 114.4 44.5 113.8 42.9 113.5Z M200.6 95.8 193.5 98.9C196.3 102.4 199.5 108 201.8 111.8L209 108.5C206.9 105.1 203.2 99.2 200.6 95.8ZM211.2 91.6 204.1 94.7C206.9 98.1 210.4 103.6 212.6 107.4L219.8 104.2C217.9 101 213.9 95.1 211.2 91.6ZM149.5 141.1C147 149.3 142.4 159.3 137.1 166.9L150.6 172.4C154.9 165.4 159.6 154.8 162.2 145.8C164.8 137.2 167.1 124.3 167.9 117.8C168.1 115.8 168.7 111.2 169.4 108.5L155.5 105.7C155.4 117.5 152.9 130.7 149.5 141.1ZM195.3 139.1C199.9 149.2 204.1 160.9 207.6 172L221 167.5C217.7 158.3 211.6 143.4 207.6 135C203.4 126 195.8 111.7 191.4 104.5L179.4 108.5C183.9 115.6 191 129.4 195.3 139.1Z M228.9 133.8 235.7 145.5C246.8 142.2 258.2 137.2 267.4 132.1L269.8 161.9C270.1 166 270.2 171.9 270.1 174.1H284.8C284 171.8 283.3 166 283 161.9L280 124.3C288.6 118.4 296.9 111.1 303.4 104.2L292.6 94.6C287.1 101.9 277.3 111.2 268.2 117.2C258.4 123.5 245.2 129.5 228.9 133.8Z M384.6 95.8 377.5 98.9C380.3 102.4 383.5 108 385.8 111.8L393 108.5C390.9 105.1 387.2 99.2 384.6 95.8ZM395.2 91.6 388.1 94.7C390.9 98.1 394.4 103.6 396.6 107.4L403.8 104.2C401.9 101 397.9 95.1 395.2 91.6ZM333.5 141.1C331 149.3 326.4 159.3 321.1 166.9L334.6 172.4C338.9 165.4 343.6 154.8 346.2 145.8C348.8 137.2 351.1 124.3 351.9 117.8C352.1 115.8 352.7 111.2 353.4 108.5L339.5 105.7C339.4 117.5 336.9 130.7 333.5 141.1ZM379.3 139.1C383.9 149.2 388.1 160.9 391.6 172L405 167.5C401.7 158.3 395.6 143.4 391.6 135C387.4 126 379.8 111.7 375.4 104.5L363.4 108.5C367.9 115.6 375 129.4 379.3 139.1Z M415.1 126.9 416.3 141.5C419.7 141.4 425.9 141.1 431.2 141.1C442.1 141.1 472.8 141.1 481.2 141.1C485.1 141.1 489.8 141.4 492.1 141.5L490.9 126.9C488.5 127.1 484.4 127.5 480.1 127.5C471.7 127.5 441.1 127.5 430.1 127.5C425.3 127.5 418.5 127.2 415.1 126.9Z"/>
+ <path id="impactWingShape" d="M178 104C134 100 83 76 45 31c29 11 53 15 79 15L92 25q35 6 64 31l-11-26c25 11 50 34 68 65l-21-6 7 19z"/>
+ <path id="impactStreaks" d="M17 62l104 28-65-1zM34 109l83-8-54 18zM8 132l77-14-42 17zM75 26l82 46-22-7zM136 11l58 54-21-11z"/>
+ <path id="impactShine" d="M0-14 3-3 14 0 3 3 0 14-3 3-14 0-3-3Z"/>
+</defs>
+<ellipse cx="275" cy="107" rx="271" ry="94" fill="url(#impactAura)"/>
+<path d="M26 99 98 66 133 70 182 41 203 55 236 22 268 55 306 31 332 57 359 37 389 66 431 56 473 79 525 94 495 119 524 146 483 151 512 176 427 184 385 188 274 196 162 186 65 186 40 172 52 149 15 151 58 128z" fill="#28133c" stroke="#5a2876" stroke-width="2"/>
+<g fill="#9551ce" opacity=".65"><use href="#impactStreaks" xlink:href="#impactStreaks"/><use href="#impactStreaks" xlink:href="#impactStreaks" transform="translate(550 0) scale(-1 1)"/></g>
+<g fill="url(#impactWing)" stroke="#ad75e1" stroke-width="2" stroke-linejoin="round"><use href="#impactWingShape" xlink:href="#impactWingShape"/><use href="#impactWingShape" xlink:href="#impactWingShape" transform="translate(550 0) scale(-1 1)"/></g>
+<g fill="none" stroke="#f9b9f9" stroke-width="1.5" opacity=".74"><path d="M52 36q31 25 86 45M99 29l63 50m333-43q-31 25-86 45m39-52-63 50"/></g>
+<path d="M11 155 52 145 59 137 111 145 139 138 272 146 411 137 444 145 495 136 505 145 539 153 519 168 534 181 460 178 424 190 125 190 88 178 16 181 30 166Z" fill="#291744" stroke="url(#impactEdge)" stroke-width="2.6" stroke-linejoin="round"/>
+<path d="M32 168 91 163M461 163l57 4M98 179l32 6h290l30-5" fill="none" stroke="#d886e3" stroke-width="2" stroke-linecap="round"/>
+<g transform="rotate(-9 275 29)">
+<ellipse cx="275" cy="29" rx="54" ry="24" fill="url(#impactFlare)"/>
+<ellipse cx="275" cy="29" rx="38" ry="11" fill="none" stroke="#ffbd78" opacity=".9" stroke-width="10"/>
+<path d="M237 29a38 11 0 0 1 76 0" fill="none" stroke="#241630" stroke-width="6"/>
+<path d="M313 29a38 11 0 0 1-76 0" fill="none" stroke="#fff8df" stroke-width="6"/>
+</g>
+<g transform="translate(8 0)" stroke-linejoin="round">
+ <g fill="#4b1447" stroke="#180b22" stroke-width="19" transform="translate(0 4)"><use href="#impactUpper" xlink:href="#impactUpper"/><use href="#impactLower" xlink:href="#impactLower"/></g>
+ <g fill="#4b1447" stroke="url(#impactEdge)" stroke-width="13"><use href="#impactUpper" xlink:href="#impactUpper"/><use href="#impactLower" xlink:href="#impactLower"/></g>
+ <g stroke="#210c2d" stroke-width="7"><use href="#impactUpper" xlink:href="#impactUpper" fill="url(#impactPink)"/><use href="#impactLower" xlink:href="#impactLower" fill="url(#impactIce)"/></g>
+ <g stroke-linejoin="round" stroke-width="1.2"><use href="#impactUpper" xlink:href="#impactUpper" fill="url(#impactPink)" stroke="#ffe8c7"/><use href="#impactLower" xlink:href="#impactLower" fill="url(#impactIce)" stroke="#f9ffea"/></g>
+</g>
+<g fill="#fff0af" class="dadada-glint"><use href="#impactShine" xlink:href="#impactShine" transform="translate(226 17) scale(.64)"/><use href="#impactShine" xlink:href="#impactShine" transform="translate(327 33) scale(.48)"/><use href="#impactShine" xlink:href="#impactShine" transform="translate(51 91) scale(.87)"/><use href="#impactShine" xlink:href="#impactShine" transform="translate(497 95) scale(.78)"/><use href="#impactShine" xlink:href="#impactShine" transform="translate(108 53) scale(.39)"/><use href="#impactShine" xlink:href="#impactShine" transform="translate(444 53) scale(.53)"/></g>
+<path d="m26 111 7-4 3 7-7 3m495-6-7-4-3 7 7 3M184 16l5-5 5 5-5 4zm179 27 5-5 5 5-5 4z" fill="#ff8bd9"/>
 </svg></h1>
     <p class="sub">夜の墓場で10分間、駄々をこねて生き残れ</p>
     <canvas id="prevCv" class="prev" width="264" height="264"></canvas>
     <button class="btn main" id="start">スタート</button>
+    <div class="dadada-title-menu"><button class="btn" id="optionsOpen">オプション</button><button class="btn" id="skillOpen">スキルツリー</button></div>
     <p class="note" id="best"></p>
     <p class="note" id="fan-work-notice">非公式の二次創作作品です</p>
     <p class="note">画面のどこでもドラッグで移動・攻撃は自動<br>PC：WASD／矢印キー、Escで一時停止</p>
   </div>
 </div>
+
+<style id="dadada-menu-style">
+#title .dadada-title-menu{grid-column:1;display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.dadaMenu h2{font-size:clamp(20px,6vw,29px);margin-bottom:8px}
+.dadaMenu .hint{margin:0 0 8px;color:#e3ccf5;font-size:13px}
+.dadaMenu .btn{margin:4px 0;min-height:43px}
+.dadaMenu select{border:2px solid var(--line);background:#251538;border-radius:9px;color:#fff;font:inherit;min-height:42px;width:100%;padding:6px}
+.dadaMenu input[type=range]{width:100%;accent-color:#ff83cb}
+.difficultyOptions{margin:0;padding:0;display:grid;gap:5px;border:0;text-align:left}
+.difficultyOptions label{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:8px;padding:7px 9px;border:2px solid var(--line);border-radius:10px;line-height:1.1}
+.difficultyOptions label:has(input:checked){border-color:#ff9bd4;background:#512141}
+.difficultyOptions small{display:block;margin-top:4px;color:#e0c9f0;font-size:12px}
+.difficultyOptions input{accent-color:#ff83cb}
+.dada-tree-row{display:grid;grid-template-columns:3.5em 1fr;gap:4px;border-block-end:1px solid #9c76bb54;padding:3px 0;font-size:13px;text-align:left}
+.dada-tree-row:last-child{border-bottom:none}.dada-tree-row.is-locked{color:#c6a9dc}.dada-tree-row b{color:#ffe0a6}
+#treeDetails{margin:5px 0;line-height:1.25}
+@media(max-height:580px){#title .panel{padding-block:8px}#title .prev{width:82px;height:82px}#title .sub{margin-block:5px}#title .btn{margin-block:4px}#title .note{margin-block:4px}}
+@media(orientation:landscape) and (max-height:420px){#title .dadada-heading{width:min(100%,252px)}#title .panel{padding-block:8px}#title .sub{margin-block:4px}#title .note{margin-block:2px;font-size:12px}#title .btn{min-height:44px;margin-block:4px}#title .prev{grid-row:1 / span 4}.dadaMenu .panel{padding:8px 12px}.dadaMenu .btn{min-height:40px;padding:5px}.dadaMenu .hint{margin-bottom:4px}.dadaMenu select{min-height:36px}.difficultyOptions{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.difficultyOptions label{padding:5px 4px;gap:4px}.dada-tree-row{padding-block:2px}}
+</style>
+<section id="difficulty" class="screen hidden dadaMenu" aria-labelledby="difficulty-heading">
+<div class="panel"><h2 id="difficulty-heading">難易度を選ぶ</h2>
+<fieldset class="difficultyOptions" aria-label="難易度">
+<label><input type="radio" name="dada-difficulty" value="easy"><span><strong>やさしい</strong><small>出現数・被ダメージ控えめ</small></span></label>
+<label><input type="radio" name="dada-difficulty" value="normal" checked><span><strong>ふつう</strong><small>これまでと同じ</small></span></label>
+<label><input type="radio" name="dada-difficulty" value="hard"><span><strong>むずかしい</strong><small>出現数・被ダメージ増加</small></span></label>
+</fieldset><button id="beginRun" class="btn main">ゲーム開始</button><button id="difficultyBack" class="btn">戻る</button></div></section>
+<section id="titleOptions" class="screen hidden dadaMenu" aria-labelledby="options-heading">
+<div class="panel"><h2 id="options-heading">オプション</h2>
+<label for="seVolume">効果音の音量 <output id="seValue" for="seVolume"></output></label>
+<input type="range" id="seVolume" min="0" max="100" step="5">
+<button id="optionSound" class="btn" type="button"></button>
+<button id="previewSound" class="btn" type="button">効果音を試す</button>
+<button id="optionBack" class="btn" type="button">戻る</button></div></section>
+<section id="skillTree" class="screen hidden dadaMenu" aria-labelledby="tree-heading">
+<div class="panel"><h2 id="tree-heading">スキルツリー</h2>
+<p id="treeCount" class="hint"></p>
+<label class="dadada-sr-only" for="treePick">スキルの項目</label><select id="treePick"></select>
+<div id="treeDetails"></div>
+<button id="treeBack" class="btn" type="button">戻る</button></div></section>
 
 <div id="lvl" class="screen hidden">
   <div class="panel"><h2>レベルアップ！</h2><div id="cards"></div></div>
@@ -131,7 +189,7 @@ h2{font-family:"Dela Gothic One",sans-serif;font-size:32px;line-height:1.05;marg
 <div id="result" class="screen hidden">
   <div class="panel">
     <canvas id="winCv" width="200" height="140" style="display:none;width:100px;height:70px;margin:auto"></canvas><h2 id="resTitle">ゲームオーバー</h2>
-    <div class="stats"><div>生存時間<b id="rTime"></b></div><div>レベル<b id="rLv"></b></div><div>撃破数<b id="rKill"></b></div><div>覚醒<b id="rEvo"></b></div></div>
+    <p class="note" id="runDifficulty"></p><div class="stats"><div>生存時間<b id="rTime"></b></div><div>レベル<b id="rLv"></b></div><div>撃破数<b id="rKill"></b></div><div>覚醒<b id="rEvo"></b></div></div>
     <div id="rSlots" style="display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin-bottom:8px"></div>
     <button class="btn main" id="again">もう一度</button>
     <button class="btn" id="back">タイトルへ</button>
@@ -254,12 +312,103 @@ const ENEMY={
   wraith:{hp:380,spd:48,r:30,dmg:16,xp:25,col:'#8d5cff',elite:1},boss:{hp:2600,spd:52,r:52,dmg:22,xp:120,col:'#efe6cf',boss:1}
 };
 const GOAL=600;
+const DIFFICULTIES=Object.freeze({easy:{label:'やさしい',rate:.77,damage:.70},normal:{label:'ふつう',rate:1,damage:1},hard:{label:'むずかしい',rate:1.23,damage:1.28}});
+const savedDiff=store.get('dada_difficulty');
+let selectedDiff=Object.hasOwn(DIFFICULTIES,savedDiff)?savedDiff:'normal';
+const bestKey=(diff,key)=>'dada_best'+(diff==='normal'?'':'_'+diff)+key;
+const levelKey=(kind,key,lv)=>kind+':'+key+':'+lv;
+const fileTree=(k,n)=>levelKey('w',k,n);
+const allSkills=[
+ ...Object.entries(WEAPONS).flatMap(([k])=>[1,2,3,4,5,'evo'].map(n=>fileTree(k,n))),
+ ...Object.entries(PASSIVES).flatMap(([k])=>[1,2,3,4,5].map(n=>levelKey('p',k,n))),
+ 'heal'
+];
+let usedSkills=new Set();
+try{const saved=JSON.parse(store.get('dada_tree_v1')||'[]');if(Array.isArray(saved))usedSkills=new Set(saved.filter(k=>allSkills.includes(k)));}catch(_){}
+function revealSkill(k){
+ if(usedSkills.has(k))return;
+ usedSkills.add(k);store.set('dada_tree_v1',JSON.stringify([...usedSkills]));
+}
+const useWeapon=(k,w)=>revealSkill(fileTree(k,w.evo?'evo':w.lv));
+function revealPassives(){
+ for(const k in G.passives)revealSkill(levelKey('p',k,G.passives[k]));
+}
+const menuPages=['title','difficulty','titleOptions','skillTree'];
+let activeMenu='title',lastTitleControl='start',difficultyFromResult=false;
+function menuShow(id,focus){
+ activeMenu=id;
+ for(const key of menuPages)$(key).classList.toggle('hidden',key!==id);
+ if(focus)$(focus).focus({preventScroll:true});
+}
+function openDifficulty(fromResult=false){
+ difficultyFromResult=fromResult;
+ if(fromResult)$('result').classList.add('hidden');
+ for(const opt of document.querySelectorAll('input[name="dada-difficulty"]'))opt.checked=opt.value===selectedDiff;
+ menuShow('difficulty','beginRun');
+}
+function backDifficulty(){
+ if(!difficultyFromResult)return menuShow('title','start');
+ $('difficulty').classList.add('hidden');activeMenu=null;$('result').classList.remove('hidden');$('again').focus({preventScroll:true});
+}
+function setVolume(v){
+ effectVolume=Math.max(0,Math.min(1,v));
+ store.set('dada_se_volume',String(Math.round(effectVolume*100)));soundLabel();
+}
+function toggleSound(){muted=!muted;store.set('dada_mute',muted?'1':'0');soundLabel();}
+const treeGroups=[
+ ...Object.entries(WEAPONS).map(([k,d],i)=>({id:'w:'+k,k,d,i,kind:'w'})),
+ ...Object.entries(PASSIVES).map(([k,d],i)=>({id:'p:'+k,k,d,i,kind:'p'})),
+ {id:'heal',k:'heal',kind:'heal',i:6,d:{name:'おやつタイム'}}
+];
+const seenGroup=g=>g.kind==='heal'?usedSkills.has('heal'):[1,2,3,4,5,'evo'].some(v=>usedSkills.has(levelKey(g.kind,g.k,v)));
+function renderTreeOptions(){
+ const select=$('treePick'), prev=select.value;
+ select.replaceChildren();
+ for(const [kind,label] of [['w','武器'],['p','補助'],['heal','回復']]){
+  const group=document.createElement('optgroup');group.label=label;
+  for(const g of treeGroups.filter(x=>x.kind===kind)){
+   const o=document.createElement('option');o.value=g.id;
+   o.textContent=seenGroup(g)?g.d.name:(kind==='heal'?'未使用の回復':'未使用 '+label+' '+(g.i+1));
+   group.append(o);
+  }select.append(group);
+ }
+ if(treeGroups.some(g=>g.id===prev))select.value=prev;
+ $('treeCount').textContent='解禁 '+usedSkills.size+' / '+allSkills.length+' · 実戦で使うと表示';
+ renderTreeRows();
+}
+function renderTreeRows(){
+ const g=treeGroups.find(x=>x.id===$('treePick').value)||treeGroups[0],list=$('treeDetails');
+ list.replaceChildren();
+ const add=(label,key,copy)=>{
+  const open=usedSkills.has(key),row=document.createElement('div');row.className='dada-tree-row'+(open?'':' is-locked');
+  const h=document.createElement('b');h.textContent=label;const item=document.createElement('span');item.textContent=open?copy:'？？？　未使用';row.append(h,item);list.append(row);
+ };
+ if(g.kind==='heal'){add('回復','heal','HPを30回復');return;}
+ for(let lv=1;lv<=5;lv++)add('Lv'+lv,levelKey(g.kind,g.k,lv),g.kind==='w'?(lv===1?g.d.desc:g.d.lv[lv]):g.d.desc);
+ if(g.kind==='w')add('覚醒',fileTree(g.k,'evo'),g.d.evo+'：'+g.d.evoDesc+'（Lv5＋'+PASSIVES[g.d.pair].name+'）');
+}
+$('beginRun').addEventListener('click',()=>{
+ const opt=document.querySelector('input[name="dada-difficulty"]:checked');
+ if(opt&&Object.hasOwn(DIFFICULTIES,opt.value))selectedDiff=opt.value;
+ store.set('dada_difficulty',selectedDiff);startGame();
+});
+$('difficultyBack').addEventListener('click',backDifficulty);
+$('optionsOpen').addEventListener('click',()=>{lastTitleControl='optionsOpen';soundLabel();menuShow('titleOptions','seVolume')});
+$('skillOpen').addEventListener('click',()=>{lastTitleControl='skillOpen';renderTreeOptions();menuShow('skillTree','treePick')});
+$('optionBack').addEventListener('click',()=>menuShow('title',lastTitleControl));
+$('treeBack').addEventListener('click',()=>menuShow('title',lastTitleControl));
+$('treePick').addEventListener('change',renderTreeRows);
+$('seVolume').addEventListener('input',e=>setVolume(+e.target.value/100));
+$('optionSound').addEventListener('click',toggleSound);
+$('previewSound').addEventListener('click',()=>{ensureAudio();sfx('gem')});
+
 
 /* ---------- 音 ---------- */
-let AC=null,muted=store.get('dada_mute')==='1';const lastS={};
+let AC=null,muted=store.get('dada_mute')==='1';
+let effectVolume=Math.max(0,Math.min(1,(+(store.get('dada_se_volume')??100)||0)/100));const lastS={};
 function ensureAudio(){try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume().catch(()=>{});}catch(e){AC=null}}
-function tone(f,d,type,vol,slide,delay){const t0=AC.currentTime+(delay||0),o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t0);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t0+d);g.gain.setValueAtTime(vol,t0);g.gain.exponentialRampToValueAtTime(.0001,t0+d);o.connect(g);g.connect(AC.destination);o.start(t0);o.stop(t0+d+.02);}
-function sfx(k){if(muted||!AC)return;const n=AC.currentTime,gap={hit:.05,gem:.04,shot:.08,pop:.05,zap:.1,boom:.08,hurt:.2}[k]||0;if(lastS[k]&&n-lastS[k]<gap)return;lastS[k]=n;
+function tone(f,d,type,vol,slide,delay){const t0=AC.currentTime+(delay||0),o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t0);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t0+d);g.gain.setValueAtTime(Math.max(.0001,vol*effectVolume),t0);g.gain.exponentialRampToValueAtTime(.0001,t0+d);o.connect(g);g.connect(AC.destination);o.start(t0);o.stop(t0+d+.02);}
+function sfx(k){if(muted||!AC||effectVolume<=0)return;const n=AC.currentTime,gap={hit:.05,gem:.04,shot:.08,pop:.05,zap:.1,boom:.08,hurt:.2}[k]||0;if(lastS[k]&&n-lastS[k]<gap)return;lastS[k]=n;
   if(k==='hit')tone(300+Math.random()*120,.05,'square',.025);else if(k==='gem')tone(900+Math.random()*300,.06,'sine',.04,1500);
   else if(k==='shot')tone(620,.07,'triangle',.03,380);else if(k==='pop')tone(200,.12,'sawtooth',.03,60);
   else if(k==='zap')tone(1200,.18,'sawtooth',.04,90);else if(k==='boom')tone(140,.3,'square',.05,40);
@@ -270,7 +419,7 @@ function sfx(k){if(muted||!AC)return;const n=AC.currentTime,gap={hit:.05,gem:.04
 
 /* ---------- 入力 ---------- */
 const keys={};const joy={on:false,id:null,ox:0,oy:0,x:0,y:0};
-addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key==='Escape'&&G){if(G.state==='play')pauseGame();else if(G.state==='pause')resumeGame();}});
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key==='Escape'){if(activeMenu==='difficulty')backDifficulty();else if(activeMenu==='skillTree'||activeMenu==='titleOptions')menuShow('title',lastTitleControl);else if(G?.state==='play')pauseGame();else if(G?.state==='pause')resumeGame();}});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
 cv.addEventListener('pointerdown',e=>{ensureAudio();if(joy.on)return;joy.on=true;joy.id=e.pointerId;joy.ox=joy.x=e.clientX;joy.oy=joy.y=e.clientY;try{cv.setPointerCapture(e.pointerId)}catch(_){}});
 cv.addEventListener('pointermove',e=>{if(joy.on&&e.pointerId===joy.id){joy.x=e.clientX;joy.y=e.clientY}});
@@ -286,7 +435,7 @@ function moveVec(){let x=0,y=0;
 let G=null,S=null,uid=0,hudDirty=true,hudT=0;
 const needXp=lv=>Math.floor(5+lv*4+lv*lv*.5);
 function newGame(){
-  G={t:0,state:'play',kills:0,spawnAcc:0,nextElite:70,nextWave:60,bossTimes:[180,360,540],bossN:0,boss:null,banner:null,shake:0,
+  G={t:0,state:'play',diff:selectedDiff,kills:0,spawnAcc:0,nextElite:70,nextWave:60,bossTimes:[180,360,540],bossN:0,boss:null,banner:null,shake:0,
     P:{x:0,y:0,r:14,hp:100,maxHp:100,face:1,inv:0,lv:1,xp:0,next:needXp(1),mx:1,my:0,moving:false,regen:0},
     en:[],pr:[],eb:[],gems:[],items:[],fx:[],txt:[],weapons:{heart:{lv:1,cd:.3,evo:false}},passives:{}};
   hudDirty=true;
@@ -300,10 +449,10 @@ function spawn(type,x,y){const d=ENEMY[type],P=G.P;if(x===undefined){const a=rnd
   G.en.push(e);return e;}
 function spawnBoss(){const P=G.P,a=rnd(0,TAU),R=viewR()*.7;const e=spawn('boss',P.x+Math.cos(a)*R,P.y+Math.sin(a)*R);e.hp=e.max=2600*(1+G.bossN*1.3);G.bossN++;G.boss=e;G.banner={text:'ドクロキング襲来！',life:2.5};sfx('boss');}
 function pickType(t){const r=Math.random();if(t<60)return r<.7?'ghost':'bat';if(t<150)return r<.4?'ghost':r<.75?'bat':'pumpkin';if(t<300)return r<.25?'ghost':r<.5?'bat':r<.75?'pumpkin':'skel';return r<.25?'bat':r<.55?'pumpkin':'skel';}
-function spawnUpd(dt){const t=G.t;const rate=1.6+t*.035+(t>300?(t-300)*.03:0);G.spawnAcc+=rate*dt;
+function spawnUpd(dt){const t=G.t;const rate=(1.6+t*.035+(t>300?(t-300)*.03:0))*(DIFFICULTIES[G.diff]?.rate??1);G.spawnAcc+=rate*dt;
   while(G.spawnAcc>=1){G.spawnAcc--;if(G.en.length<320)spawn(pickType(t));}
   if(t>=G.nextElite){G.nextElite+=70;spawn('wraith');}
-  if(t>=G.nextWave){G.nextWave+=60;const P=G.P,R=viewR()+20,n=28,ty=t<150?'bat':'ghost';for(let i=0;i<n;i++){const a=i/n*TAU;if(G.en.length<360)spawn(ty,P.x+Math.cos(a)*R,P.y+Math.sin(a)*R)}G.banner={text:'包囲されたぞ！',life:1.6};}
+  if(t>=G.nextWave){G.nextWave+=60;const P=G.P,R=viewR()+20,n=Math.round(28*(DIFFICULTIES[G.diff]?.rate??1)),ty=t<150?'bat':'ghost';for(let i=0;i<n;i++){const a=i/n*TAU;if(G.en.length<360)spawn(ty,P.x+Math.cos(a)*R,P.y+Math.sin(a)*R)}G.banner={text:'包囲されたぞ！',life:1.6};}
   if(G.bossTimes.length&&t>=G.bossTimes[0]){G.bossTimes.shift();spawnBoss();}}
 function hurt(e,d,kx,ky){if(e.dead)return;const crit=Math.random()<.08;d=Math.max(1,Math.round(d*S.might*(crit?2:1)));e.hp-=d;e.flash=.1;
   if(kx!==undefined&&!e.boss){const m=e.elite?.3:1;e.kx+=kx*m;e.ky+=ky*m}
@@ -321,27 +470,27 @@ function inView(){const P=G.P,hw=W/2/SC,hh=H/2/SC;return G.en.filter(e=>!e.dead&
 const WU={
   heart(w,dt){w.cd-=dt;if(w.cd>0)return;w.cd=(w.evo?.42:.9-.06*w.lv)*S.cool;const P=G.P,t=nearest(460);
     const ang=t?Math.atan2(t.y-P.y,t.x-P.x):Math.atan2(P.my,P.mx);const n=w.evo?5:1+Math.floor(w.lv/2),sp=w.evo?.3:.16;
-    for(let i=0;i<n;i++){const a=ang+(i-(n-1)/2)*sp;G.pr.push({k:'heart',evo:w.evo,x:P.x,y:P.y,vx:Math.cos(a)*430,vy:Math.sin(a)*430,r:8*S.area,dmg:(10+5*w.lv)*(w.evo?1.5:1),pierce:w.evo?3:(w.lv>=4?1:0),life:1.3,hit:new Set()})}sfx('shot');},
-  feather(w,dt){w.a=(w.a||0)+dt*(2.6+.2*w.lv)*(w.evo?1.5:1);const P=G.P,n=w.evo?8:w.lv+1,R=(56+5*w.lv)*S.area*(w.evo?1.3:1),hr=(11+(w.evo?5:0))*S.area;w.pts=[];
+    for(let i=0;i<n;i++){const a=ang+(i-(n-1)/2)*sp;G.pr.push({k:'heart',evo:w.evo,x:P.x,y:P.y,vx:Math.cos(a)*430,vy:Math.sin(a)*430,r:8*S.area,dmg:(10+5*w.lv)*(w.evo?1.5:1),pierce:w.evo?3:(w.lv>=4?1:0),life:1.3,hit:new Set()})}useWeapon('heart',w);sfx('shot');},
+  feather(w,dt){w.a=(w.a||0)+dt*(2.6+.2*w.lv)*(w.evo?1.5:1);const P=G.P,n=w.evo?8:w.lv+1,R=(56+5*w.lv)*S.area*(w.evo?1.3:1),hr=(11+(w.evo?5:0))*S.area;w.pts=[];useWeapon('feather',w);
     for(let i=0;i<n;i++){const a=w.a+i*TAU/n,x=P.x+Math.cos(a)*R,y=P.y+Math.sin(a)*R;w.pts.push({x,y,a});
       for(const e of G.en){if(e.dead||(e.im.f||0)>G.t)continue;const dx=e.x-x,dy=e.y-y;if(dx*dx+dy*dy<(e.r+hr)**2){e.im.f=G.t+.35;hurt(e,(6+3*w.lv)*(w.evo?1.6:1),Math.cos(a)*120,Math.sin(a)*120)}}}},
   skull(w,dt){w.cd-=dt;if(w.cd>0)return;w.cd=(2.6-.15*w.lv)*S.cool*(w.evo?.6:1);const P=G.P,n=w.evo?4:(w.lv>=3?2:1),vis=inView();
-    for(let i=0;i<n;i++){let tx,ty;if(vis.length){const e=vis[Math.floor(Math.random()*vis.length)];tx=e.x;ty=e.y}else{const a=rnd(0,TAU);tx=P.x+Math.cos(a)*150;ty=P.y+Math.sin(a)*150}
+    useWeapon('skull',w);for(let i=0;i<n;i++){let tx,ty;if(vis.length){const e=vis[Math.floor(Math.random()*vis.length)];tx=e.x;ty=e.y}else{const a=rnd(0,TAU);tx=P.x+Math.cos(a)*150;ty=P.y+Math.sin(a)*150}
       G.pr.push({k:'bomb',sx:P.x,sy:P.y,tx,ty,x:P.x,y:P.y,t:0,T:.55,R:(55+(w.lv>=2?14:0)+4*w.lv)*S.area*(w.evo?1.5:1),dmg:(20+10*w.lv)*(w.evo?1.5:1)})}},
-  circle(w,dt){w.R=(48+10*w.lv)*S.area*(w.evo?1.4:1);w.cd-=dt;if(w.cd>0)return;w.cd=.5;const P=G.P;let hit=0;
+  circle(w,dt){w.R=(48+10*w.lv)*S.area*(w.evo?1.4:1);w.cd-=dt;if(w.cd>0)return;w.cd=.5;useWeapon('circle',w);const P=G.P;let hit=0;
     for(const e of G.en){if(e.dead)continue;const dx=e.x-P.x,dy=e.y-P.y;if(dx*dx+dy*dy<(w.R+e.r)**2){hurt(e,(4+3*w.lv)*(w.evo?1.5:1));if(w.evo)e.slow=.6;hit++}}
     if(w.evo&&hit)P.hp=Math.min(P.maxHp,P.hp+.6);},
-  ring(w,dt){w.cd-=dt;if(w.cd>0)return;w.cd=(2.2-.12*w.lv-(w.lv>=5?.25:0))*S.cool;const P=G.P,n=w.evo?4:(w.lv>=3?2:1),b=Math.atan2(P.my,P.mx);
+  ring(w,dt){w.cd-=dt;if(w.cd>0)return;w.cd=(2.2-.12*w.lv-(w.lv>=5?.25:0))*S.cool;const P=G.P,n=w.evo?4:(w.lv>=3?2:1),b=Math.atan2(P.my,P.mx);useWeapon('ring',w);
     for(let i=0;i<n;i++){const a=b+i*TAU/n;G.pr.push({k:'ring',x:P.x,y:P.y,vx:Math.cos(a)*360,vy:Math.sin(a)*360,out:true,trav:0,range:(200+20*w.lv)*S.area,r:15*S.area*(w.evo?1.3:1),dmg:(12+6*w.lv)*(w.evo?1.5:1),id:'r'+(uid++),spin:0})}sfx('shot');},
   thunder(w,dt){w.cd-=dt;if(w.cd>0)return;w.cd=(3.2-.2*w.lv)*S.cool*(w.evo?.6:1);const vis=inView();if(!vis.length){w.cd=.3;return}
-    const n=w.lv+1+(w.evo?3:0),dmg=(25+10*w.lv)*(w.evo?1.5:1);
+    useWeapon('thunder',w);const n=w.lv+1+(w.evo?3:0),dmg=(25+10*w.lv)*(w.evo?1.5:1);
     for(let i=0;i<n;i++){const e=vis[Math.floor(Math.random()*vis.length)];const x=e.x,y=e.y;hurt(e,dmg);G.fx.push({k:'bolt',x,y,life:.25,T:.25,seed:Math.random()});
       if(w.evo){for(const o of G.en){if(o.dead||o===e)continue;if((o.x-x)**2+(o.y-y)**2<(45*S.area)**2)hurt(o,dmg*.5)}}}sfx('zap');}
 };
 
 /* ---------- 更新 ---------- */
 function update(dt){
-  G.t+=dt;S=stats();const P=G.P;
+  G.t+=dt;S=stats();revealPassives();const P=G.P;
   const [mx,my]=moveVec();P.moving=!!(mx||my);if(P.moving){const l=Math.hypot(mx,my);P.mx=mx/l;P.my=my/l;if(Math.abs(mx)>.15)P.face=mx>0?1:-1}
   const sp=150*S.speed;P.x+=mx*sp*dt;P.y+=my*sp*dt;P.inv-=dt;
   if(S.regen)P.hp=Math.min(P.maxHp,P.hp+S.regen*dt);
@@ -366,7 +515,7 @@ function update(dt){
     e.x+=(vx+e.kx)*dt;e.y+=(vy+e.ky)*dt;const dmp=Math.max(0,1-9*dt);e.kx*=dmp;e.ky*=dmp;
     if(e.boss){e.cd-=dt;if(e.cd<=0){e.cd=2.6;const n=14,o=rnd(0,TAU);for(let i=0;i<n;i++){const a=o+i/n*TAU;G.eb.push({x:e.x,y:e.y,vx:Math.cos(a)*150,vy:Math.sin(a)*150,r:7,life:5,dmg:12})}}}
     if(!e.boss&&d>VR*1.6){const a=Math.atan2(dy,dx)+rnd(-.5,.5);e.x=P.x+Math.cos(a)*(VR+30);e.y=P.y+Math.sin(a)*(VR+30)}
-    if(d<e.r+P.r&&P.inv<=0)damage(e.dmg);}
+    if(d<e.r+P.r&&P.inv<=0)damage(e.dmg*(DIFFICULTIES[G.diff]?.damage??1));}
   // 敵同士の押し合い（グリッド）
   const grid=new Map(),C=40;
   for(const e of G.en){if(e.dead)continue;const k=Math.floor(e.x/C)+','+Math.floor(e.y/C);let a=grid.get(k);if(!a)grid.set(k,a=[]);a.push(e)}
@@ -375,7 +524,7 @@ function update(dt){
       for(const o of a){if(o===e)continue;const dx=e.x-o.x,dy=e.y-o.y,rr=e.r+o.r,d2=dx*dx+dy*dy;if(d2<rr*rr&&d2>.01){const d=Math.sqrt(d2),push=(rr-d)*.25;const wE=e.boss?.1:1;e.x+=dx/d*push*wE;e.y+=dy/d*push*wE}}}}
   G.en=G.en.filter(e=>!e.dead);
   // 敵弾
-  for(const b of G.eb){b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;if((b.x-P.x)**2+(b.y-P.y)**2<(b.r+P.r)**2&&P.inv<=0){damage(b.dmg);b.life=0}}
+  for(const b of G.eb){b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;if((b.x-P.x)**2+(b.y-P.y)**2<(b.r+P.r)**2&&P.inv<=0){damage(b.dmg*(DIFFICULTIES[G.diff]?.damage??1));b.life=0}}
   G.eb=G.eb.filter(b=>b.life>0);
   // 経験値
   const mag=70*S.magnet;let got=0;
@@ -416,25 +565,25 @@ function applyChoice(c){const P=G.P;
   if(c.t==='w'){if(!G.weapons[c.k])G.weapons[c.k]={lv:1,cd:.2,evo:false};else G.weapons[c.k].lv++}
   else if(c.t==='p'){G.passives[c.k]=(G.passives[c.k]||0)+1;if(c.k==='hp'){P.maxHp+=20;P.hp+=20}}
   else if(c.t==='e'){G.weapons[c.k].evo=true;G.banner={text:WEAPONS[c.k].evo+' 覚醒！',life:2}}
-  else P.hp=Math.min(P.maxHp,P.hp+30);hudDirty=true;}
+  else{const before=P.hp;P.hp=Math.min(P.maxHp,P.hp+30);if(P.hp>before)revealSkill('heal');}hudDirty=true;}
 
 /* ---------- 画面遷移 ---------- */
-function showBest(){const b=store.get('dada_best');$('best').textContent=b?'ベスト：'+b:'';}
+function showBest(){const b=store.get(bestKey(selectedDiff,''));$('best').textContent=b?'ベスト（'+DIFFICULTIES[selectedDiff].label+'）：'+b:'';}
 showBest();
-function startGame(){ensureAudio();newGame();S=stats();['title','result','pause','lvl'].forEach(i=>$(i).classList.add('hidden'));$('hud').classList.remove('hidden');}
+function startGame(){ensureAudio();newGame();S=stats();activeMenu=null;[...menuPages,'result','pause','lvl'].forEach(i=>$(i).classList.add('hidden'));$('hud').classList.remove('hidden');}
 function pauseGame(){if(!G||G.state!=='play')return;G.state='pause';$('pauseInfo').textContent=fmt(G.t)+'／Lv '+G.P.lv+'／撃破 '+G.kills;$('pause').classList.remove('hidden')}
 function resumeGame(){if(!G||G.state!=='pause')return;$('pause').classList.add('hidden');G.state='play';if(G.pendingLv>0)openLevelUp()}
-function toTitle(){G=null;['result','pause','lvl','hud'].forEach(i=>$(i).classList.add('hidden'));$('title').classList.remove('hidden');showBest()}
+function toTitle(){G=null;['result','pause','lvl','hud'].forEach(i=>$(i).classList.add('hidden'));menuShow('title','start');showBest()}
 function endGame(win){G.won=win;G.state='over';$('hud').classList.add('hidden');$('lvl').classList.add('hidden');
-  $('resTitle').textContent=win?'生き残った！':'ゲームオーバー';$('rTime').textContent=fmt(Math.min(G.t,GOAL));$('rLv').textContent=G.P.lv;$('rKill').textContent=G.kills;
+  $('runDifficulty').textContent=DIFFICULTIES[G.diff].label;$('resTitle').textContent=win?'生き残った！':'ゲームオーバー';$('rTime').textContent=fmt(Math.min(G.t,GOAL));$('rLv').textContent=G.P.lv;$('rKill').textContent=G.kills;
   $('rEvo').textContent=Object.values(G.weapons).filter(w=>w.evo).length;$('rSlots').innerHTML=slotsHTML();
-  const sec=Math.floor(Math.min(G.t,GOAL)),bs=+(store.get('dada_best_s')||-1),bk=+(store.get('dada_best_k')||0);
-  if(sec>bs||(sec===bs&&G.kills>bk)){store.set('dada_best_s',sec);store.set('dada_best_k',G.kills);store.set('dada_best',fmt(sec)+'・撃破'+G.kills+'・Lv'+G.P.lv)}
+  const sec=Math.floor(Math.min(G.t,GOAL)),bs=+(store.get(bestKey(G.diff,'_s'))||-1),bk=+(store.get(bestKey(G.diff,'_k'))||0);
+  if(sec>bs||(sec===bs&&G.kills>bk)){store.set(bestKey(G.diff,'_s'),sec);store.set(bestKey(G.diff,'_k'),G.kills);store.set(bestKey(G.diff,''),fmt(sec)+'・撃破'+G.kills+'・Lv'+G.P.lv)}
   $('result').classList.remove('hidden');}
-$('start').addEventListener('click',startGame);$('again').addEventListener('click',startGame);$('back').addEventListener('click',toTitle);
+$('start').addEventListener('click',()=>openDifficulty());$('again').addEventListener('click',()=>openDifficulty(true));$('back').addEventListener('click',toTitle);
 $('pauseBtn').addEventListener('click',pauseGame);$('resume').addEventListener('click',resumeGame);$('toTitle').addEventListener('click',toTitle);
-const soundLabel=()=>{$('sound').textContent='音：'+(muted?'OFF':'ON')};soundLabel();
-$('sound').addEventListener('click',()=>{muted=!muted;store.set('dada_mute',muted?'1':'0');soundLabel()});
+const soundLabel=()=>{const label='音：'+(muted?'OFF':'ON');$('sound').textContent=label;$('optionSound').textContent=label;$('optionSound').setAttribute('aria-pressed',String(!muted));$('seVolume').value=Math.round(effectVolume*100);$('seValue').textContent=Math.round(effectVolume*100)+'%';};soundLabel();
+$('sound').addEventListener('click',toggleSound);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseGame()});
 function slotsHTML(){let h='';for(const k in G.weapons){const w=G.weapons[k];h+=`<span class="sl ${w.evo?'e':'w'}">${iconHTML(w.evo?'evo':'weapon',k,WEAPONS[k].g)}<b>${w.evo?'★':w.lv}</b></span>`}
   for(const k in G.passives)h+=`<span class="sl p">${iconHTML('passive',k,PASSIVES[k].g)}<b>${G.passives[k]}</b></span>`;return h}
