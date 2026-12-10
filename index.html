@@ -801,13 +801,24 @@ function drawDatenshiHalo(c,x,y,r,angle,lv=1,evo=false){
   c.globalAlpha=.18+.04*flair;c.fillStyle=evo?'#ff7fe8':'#fff4cf';c.beginPath();c.arc(0,0,54+flair*5,0,TAU);c.fill();
   // Two interlocking, tapered half-ring pieces, matching Datenshi's halo.
   const pieces=[{d:[-45,0,-48,-37,43,-39,45,-5,39,10,17,14,3,6,27,7,34,-4,28,-14,9,-25,-30,-18,-30,0],fill:'#fff8eb',shade:'#c4b9ae'}, {d:[45,0,48,37,-43,39,-45,5,-39,-10,-17,-14,-3,-6,-27,-7,-34,4,-28,14,-9,25,30,18,30,0],fill:'#28252d',shade:'#57515d'}];
-  for(const a of pieces){const d=a.d;c.beginPath();c.moveTo(d[0],d[1]);for(let i=2;i<d.length;i+=6)c.bezierCurveTo(...d.slice(i,i+6));c.closePath();const g=c.createLinearGradient(0,-35,0,35);g.addColorStop(0,a.fill);g.addColorStop(1,a.shade);c.fillStyle=g;c.fill();c.strokeStyle='#17131e';c.lineWidth=3;c.lineJoin='round';c.stroke();}
+  const drawPiece=(piece,index,gradient)=>{
+    const d=piece.d;c.beginPath();c.moveTo(d[0],d[1]);for(let i=2;i<d.length;i+=6)c.bezierCurveTo(...d.slice(i,i+6));c.closePath();
+    c.lineJoin='round';
+    // Dual contour stays visible on both the dark floor and bright sprites.
+    c.strokeStyle='#120e1e';c.lineWidth=13;c.stroke();
+    c.strokeStyle=index?'#d9c7ff':'#e4dcf1';c.lineWidth=8;c.stroke();
+    if(gradient){
+      const g=c.createLinearGradient(0,-35,0,35);g.addColorStop(0,piece.fill);g.addColorStop(1,piece.shade);c.fillStyle=g;
+    }else c.fillStyle=piece.fill;
+    c.fill();
+  };
+  c.globalAlpha=1;pieces.forEach((a,i)=>drawPiece(a,i,true));
   const sat=Math.min(4,Math.max(0,lv-2)+(evo?1:0));
   for(let i=0;i<sat;i++){
     c.save();
     const a=angle*1.8+i*TAU/Math.max(1,sat), rr=66+flair*7;
     c.translate(Math.cos(a)*rr,Math.sin(a)*rr);c.rotate(-a*1.2);c.scale(.32,.32);
-    for(const a2 of pieces){const d=a2.d;c.beginPath();c.moveTo(d[0],d[1]);for(let j=2;j<d.length;j+=6)c.bezierCurveTo(...d.slice(j,j+6));c.closePath();c.fillStyle=a2.fill;c.globalAlpha=.92;c.fill();c.strokeStyle='#17131e';c.lineWidth=3;c.stroke();}
+    c.globalAlpha=.92;pieces.forEach((a,i)=>drawPiece(a,i,false));
     c.restore();
   }
   if(lv>=4||evo){
