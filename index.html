@@ -166,12 +166,48 @@ h2{font-family:"Dela Gothic One",sans-serif;font-size:32px;line-height:1.05;marg
 <button id="optionSound" class="btn" type="button"></button>
 <button id="previewSound" class="btn" type="button">効果音を試す</button>
 <button id="optionBack" class="btn" type="button">戻る</button></div></section>
+<style>
+#skillTree{padding:calc(env(safe-area-inset-top) + 8px) 10px calc(env(safe-area-inset-bottom) + 8px)}
+#skillTree .panel{width:min(420px,100%);padding:12px 10px}
+#skillTree h2{margin:0 0 6px;font-size:clamp(19px,6vw,26px)}
+#skillTree .tree-label{font-size:14px;color:#ffdba3;text-align:left;margin:6px 0 3px}
+#skillTree .tree-icons{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+#skillTree .tree-icon{display:grid;place-items:center;min-width:0;min-height:44px;padding:0;color:#fff0d4;background:#47265d;border:1px solid #ba85dc;border-radius:8px;font-size:23px;font-weight:800;touch-action:manipulation}
+#skillTree .tree-icon.is-locked{background:#241930;border-color:#745582;color:#cfbbdc}
+#skillTree .tree-icon:focus-visible{outline:2px solid var(--mint);outline-offset:1px}
+#skillTree .tree-icon img,#treeDetailIcon img{width:31px;height:31px;object-fit:contain}
+#treeDetailHeading:focus,#tree-heading:focus{outline:0}
+#treeDetailHeading{display:flex;align-items:center;justify-content:center;gap:6px}
+#treeDetailIcon{display:grid;place-items:center;min-width:27px}
+#skillTree .dada-tree-row{font-size:14px;grid-template-columns:2.6em minmax(0,1fr);line-height:1.25;padding:5px 0}
+#skillTree .btn{min-height:44px;margin:6px 0 0}
+#treeDetails{margin:0}
+@media(orientation:landscape) and (max-height:420px){
+ #skillTree .panel{width:min(580px,100%);padding:8px 10px}
+ #skillTree .tree-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:8px}
+ #skillTree #treeDetails{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px}
+ #skillTree .dada-tree-row:last-child{border-bottom:1px solid #9c76bb54}
+}
+</style>
 <section id="skillTree" class="screen hidden dadaMenu" aria-labelledby="tree-heading">
-<div class="panel"><h2 id="tree-heading">スキルツリー</h2>
-<p id="treeCount" class="hint"></p>
-<label class="dadada-sr-only" for="treePick">スキルの項目</label><select id="treePick"></select>
-<div id="treeDetails"></div>
-<button id="treeBack" class="btn" type="button">戻る</button></div></section>
+ <div class="panel">
+  <div id="treeOverview">
+   <h2 id="tree-heading" tabindex="-1">スキルツリー</h2>
+   <p id="treeCount" class="hint"></p>
+   <div class="tree-groups">
+    <div role="group" aria-labelledby="treeWeaponLabel"><h3 id="treeWeaponLabel" class="tree-label">武器</h3><div id="treeWeapons" class="tree-icons"></div></div>
+    <div role="group" aria-labelledby="treePassiveLabel"><h3 id="treePassiveLabel" class="tree-label">補助</h3><div id="treePassives" class="tree-icons"></div></div>
+    <div role="group" aria-labelledby="treeHealLabel"><h3 id="treeHealLabel" class="tree-label">回復</h3><div id="treeHeal" class="tree-icons"></div></div>
+   </div>
+   <button id="treeBack" class="btn" type="button">タイトルへ戻る</button>
+  </div>
+  <div id="treeDetailView" class="hidden">
+   <h2 id="treeDetailHeading" tabindex="-1"><span id="treeDetailIcon" aria-hidden="true"></span><span id="treeDetailName"></span></h2>
+   <div id="treeDetails"></div>
+   <button id="treeDetailBack" class="btn" type="button">アイコン一覧へ戻る</button>
+  </div>
+ </div>
+</section>
 
 <div id="lvl" class="screen hidden">
   <div class="panel"><h2>レベルアップ！</h2><div id="cards"></div></div>
@@ -361,23 +397,52 @@ const treeGroups=[
  {id:'heal',k:'heal',kind:'heal',i:6,d:{name:'おやつタイム'}}
 ];
 const seenGroup=g=>g.kind==='heal'?usedSkills.has('heal'):[1,2,3,4,5,'evo'].some(v=>usedSkills.has(levelKey(g.kind,g.k,v)));
-function renderTreeOptions(){
- const select=$('treePick'), prev=select.value;
- select.replaceChildren();
- for(const [kind,label] of [['w','武器'],['p','補助'],['heal','回復']]){
-  const group=document.createElement('optgroup');group.label=label;
-  for(const g of treeGroups.filter(x=>x.kind===kind)){
-   const o=document.createElement('option');o.value=g.id;
-   o.textContent=seenGroup(g)?g.d.name:(kind==='heal'?'未使用の回復':'未使用 '+label+' '+(g.i+1));
-   group.append(o);
-  }select.append(group);
- }
- if(treeGroups.some(g=>g.id===prev))select.value=prev;
- $('treeCount').textContent='解禁 '+usedSkills.size+' / '+allSkills.length+' · 実戦で使うと表示';
- renderTreeRows();
+const treeSections={w:['treeWeapons','武器'],p:['treePassives','補助'],heal:['treeHeal','回復']};
+const treeIcons=new Map();
+let selectedTreeGroup=null;
+function treeIcon(g,open){
+ if(!open)return '?';
+ if(g.kind==='heal')return '＋';
+ return iconHTML(g.kind==='w'?'weapon':'passive',g.k,g.d.g);
 }
-function renderTreeRows(){
- const g=treeGroups.find(x=>x.id===$('treePick').value)||treeGroups[0],list=$('treeDetails');
+function renderTreeOptions(){
+ selectedTreeGroup=null;
+ $('treeOverview').classList.remove('hidden');
+ $('treeDetailView').classList.add('hidden');
+ treeIcons.clear();
+ for(const [id] of Object.values(treeSections))$(id).replaceChildren();
+ for(const g of treeGroups){
+  const [id,label]=treeSections[g.kind];
+  const open=seenGroup(g),b=document.createElement('button');
+  b.type='button';b.className='tree-icon'+(open?'':' is-locked');
+  b.setAttribute('aria-label',open?g.d.name:('未使用の'+label+(g.kind==='heal'?'':' '+(g.i+1))));
+  b.setAttribute('aria-controls','treeDetailView');
+  b.innerHTML=treeIcon(g,open);
+  b.addEventListener('click',()=>showTreeDetail(g));
+  $(id).append(b);
+  treeIcons.set(g.id,b);
+ }
+ $('treeCount').textContent='解禁 '+usedSkills.size+' / '+allSkills.length+'　アイコンをタップ';
+}
+function showTreeDetail(g){
+ selectedTreeGroup=g;
+ const open=seenGroup(g);
+ $('treeDetailIcon').innerHTML=treeIcon(g,open);
+ $('treeDetailName').textContent=open?g.d.name:'未使用の'+treeSections[g.kind][1];
+ renderTreeRows(g);
+ $('treeOverview').classList.add('hidden');
+ $('treeDetailView').classList.remove('hidden');
+ $('treeDetailHeading').focus({preventScroll:true});
+}
+function backTreeDetail(){
+ const b=treeIcons.get(selectedTreeGroup?.id);
+ selectedTreeGroup=null;
+ $('treeDetailView').classList.add('hidden');
+ $('treeOverview').classList.remove('hidden');
+ (b??$('tree-heading')).focus({preventScroll:true});
+}
+function renderTreeRows(g){
+ const list=$('treeDetails');
  list.replaceChildren();
  const add=(label,key,copy)=>{
   const open=usedSkills.has(key),row=document.createElement('div');row.className='dada-tree-row'+(open?'':' is-locked');
@@ -394,10 +459,10 @@ $('beginRun').addEventListener('click',()=>{
 });
 $('difficultyBack').addEventListener('click',backDifficulty);
 $('optionsOpen').addEventListener('click',()=>{lastTitleControl='optionsOpen';soundLabel();menuShow('titleOptions','seVolume')});
-$('skillOpen').addEventListener('click',()=>{lastTitleControl='skillOpen';renderTreeOptions();menuShow('skillTree','treePick')});
+$('skillOpen').addEventListener('click',()=>{lastTitleControl='skillOpen';renderTreeOptions();menuShow('skillTree','tree-heading')});
 $('optionBack').addEventListener('click',()=>menuShow('title',lastTitleControl));
 $('treeBack').addEventListener('click',()=>menuShow('title',lastTitleControl));
-$('treePick').addEventListener('change',renderTreeRows);
+$('treeDetailBack').addEventListener('click',backTreeDetail);
 $('seVolume').addEventListener('input',e=>setVolume(+e.target.value/100));
 $('optionSound').addEventListener('click',toggleSound);
 $('previewSound').addEventListener('click',()=>{ensureAudio();sfx('gem')});
@@ -419,7 +484,7 @@ function sfx(k){if(muted||!AC||effectVolume<=0)return;const n=AC.currentTime,gap
 
 /* ---------- 入力 ---------- */
 const keys={};const joy={on:false,id:null,ox:0,oy:0,x:0,y:0};
-addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key==='Escape'){if(activeMenu==='difficulty')backDifficulty();else if(activeMenu==='skillTree'||activeMenu==='titleOptions')menuShow('title',lastTitleControl);else if(G?.state==='play')pauseGame();else if(G?.state==='pause')resumeGame();}});
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key==='Escape'){if(activeMenu==='difficulty')backDifficulty();else if(activeMenu==='skillTree'){if(selectedTreeGroup)backTreeDetail();else menuShow('title','skillOpen');}else if(activeMenu==='titleOptions')menuShow('title',lastTitleControl);else if(G?.state==='play')pauseGame();else if(G?.state==='pause')resumeGame();}});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
 cv.addEventListener('pointerdown',e=>{ensureAudio();if(joy.on)return;joy.on=true;joy.id=e.pointerId;joy.ox=joy.x=e.clientX;joy.oy=joy.y=e.clientY;try{cv.setPointerCapture(e.pointerId)}catch(_){}});
 cv.addEventListener('pointermove',e=>{if(joy.on&&e.pointerId===joy.id){joy.x=e.clientX;joy.y=e.clientY}});
