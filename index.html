@@ -127,15 +127,21 @@ h2{font-family:"Dela Gothic One",sans-serif;font-size:32px;line-height:1.05;marg
     <p class="sub">夜の墓場で10分間、駄々をこねて生き残れ</p>
     <canvas id="prevCv" class="prev" width="264" height="264"></canvas>
     <button class="btn main" id="start">スタート</button>
-    <div class="dadada-title-menu"><button class="btn" id="optionsOpen">オプション</button><button class="btn" id="skillOpen">スキルツリー</button></div>
+    <div class="dadada-title-menu"><button class="btn" id="optionsOpen">オプション</button><button class="btn" id="skillOpen">スキルツリー</button><button class="btn" id="howOpen">遊び方</button></div>
     <p class="note" id="best"></p>
     <p class="note" id="fan-work-notice">非公式の二次創作作品です</p>
-    <p class="note">画面のどこでもドラッグで移動・攻撃は自動<br>PC：WASD／矢印キー、Escで一時停止</p>
   </div>
 </div>
 
 <style id="dadada-menu-style">
-#title .dadada-title-menu{grid-column:1;display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+#title .dadada-title-menu{grid-column:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;}
+#title .dadada-title-menu .btn{font-size:clamp(11px,3.35vw,15px);padding-inline:2px;min-width:0;min-height:44px;}
+#howTo .how-steps{display:grid;gap:7px;margin:0 0 6px;padding:0;list-style:none;text-align:left;}
+#howTo .how-steps li{background:#261738;border:1px solid #8a60a7;border-radius:10px;padding:7px 9px;font-size:15px;line-height:1.28;}
+#howTo .how-steps strong{color:#ffe4ae;display:block;font-size:17px;margin-bottom:2px;}
+#howTo .how-steps span{display:block;}
+#howTo .hint{font-size:13px;margin-block:5px;}
+@media(orientation:landscape) and (max-height:420px){#title,#howTo{padding-block:calc(env(safe-area-inset-top) + 8px) calc(env(safe-area-inset-bottom) + 8px)}#title .dadada-heading{max-width:208px}#title .sub{font-size:14px;line-height:1.2}#title .btn,#title .dadada-title-menu .btn{padding-block:4px;line-height:1.15}#howTo .panel{width:min(100%,560px);max-width:560px}#howTo .how-steps{grid-template-columns:repeat(3,minmax(0,1fr));}}
 .dadaMenu h2{font-size:clamp(20px,6vw,29px);margin-bottom:8px}
 .dadaMenu .hint{margin:0 0 8px;color:#e3ccf5;font-size:13px}
 .dadaMenu .btn{margin:4px 0;min-height:43px}
@@ -152,6 +158,18 @@ h2{font-family:"Dela Gothic One",sans-serif;font-size:32px;line-height:1.05;marg
 @media(max-height:580px){#title .panel{padding-block:8px}#title .prev{width:82px;height:82px}#title .sub{margin-block:5px}#title .btn{margin-block:4px}#title .note{margin-block:4px}}
 @media(orientation:landscape) and (max-height:420px){#title .dadada-heading{width:min(100%,252px)}#title .panel{padding-block:8px}#title .sub{margin-block:4px}#title .note{margin-block:2px;font-size:12px}#title .btn{min-height:44px;margin-block:4px}#title .prev{grid-row:1 / span 4}.dadaMenu .panel{padding:8px 12px}.dadaMenu .btn{min-height:40px;padding:5px}.dadaMenu .hint{margin-bottom:4px}.dadaMenu select{min-height:36px}.difficultyOptions{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.difficultyOptions label{padding:5px 4px;gap:4px}.dada-tree-row{padding-block:2px}}
 </style>
+<section id="howTo" class="screen hidden dadaMenu" aria-labelledby="howHeading">
+<div class="panel">
+<h2 id="howHeading" tabindex="-1">遊び方</h2>
+<ol class="how-steps" role="list">
+<li><strong>1. 動いてよける</strong><span>画面を押したまま指をずらすと移動。攻撃は自動。</span></li>
+<li><strong>2. 拾って強くなる</strong><span>敵が落とす経験値に近づく。レベルが上がったら強化を1つ選ぶ。</span></li>
+<li><strong>3. 10分生き残る</strong><span>敵に囲まれないように動き続ける。</span></li>
+</ol>
+<p class="hint">PC：WASD／矢印キーで移動、Escで一時停止</p>
+<button id="howPlay" class="btn main" type="button">難易度を選ぶ</button>
+<button id="howBack" class="btn" type="button">戻る</button>
+</div></section>
 <section id="difficulty" class="screen hidden dadaMenu" aria-labelledby="difficulty-heading">
 <div class="panel"><h2 id="difficulty-heading">難易度を選ぶ</h2>
 <fieldset class="difficultyOptions" aria-label="難易度">
@@ -369,20 +387,21 @@ const useWeapon=(k,w)=>revealSkill(fileTree(k,w.evo?'evo':w.lv));
 function revealPassives(){
  for(const k in G.passives)revealSkill(levelKey('p',k,G.passives[k]));
 }
-const menuPages=['title','difficulty','titleOptions','skillTree'];
-let activeMenu='title',lastTitleControl='start',difficultyFromResult=false;
+const menuPages=['title','difficulty','titleOptions','skillTree','howTo'];
+let activeMenu='title',lastTitleControl='start',difficultyFromResult=false,difficultyFromHow=false;
 function menuShow(id,focus){
  activeMenu=id;
  for(const key of menuPages)$(key).classList.toggle('hidden',key!==id);
  if(focus)$(focus).focus({preventScroll:true});
 }
 function openDifficulty(fromResult=false){
- difficultyFromResult=fromResult;
+ difficultyFromHow=activeMenu==='howTo';difficultyFromResult=fromResult;
  if(fromResult)$('result').classList.add('hidden');
  for(const opt of document.querySelectorAll('input[name="dada-difficulty"]'))opt.checked=opt.value===selectedDiff;
  menuShow('difficulty','beginRun');
 }
 function backDifficulty(){
+ if(difficultyFromHow)return menuShow('howTo','howPlay');
  if(!difficultyFromResult)return menuShow('title','start');
  $('difficulty').classList.add('hidden');activeMenu=null;$('result').classList.remove('hidden');$('again').focus({preventScroll:true});
 }
@@ -458,6 +477,9 @@ $('beginRun').addEventListener('click',()=>{
  store.set('dada_difficulty',selectedDiff);startGame();
 });
 $('difficultyBack').addEventListener('click',backDifficulty);
+$('howOpen').addEventListener('click',()=>menuShow('howTo','howHeading'));
+$('howBack').addEventListener('click',()=>menuShow('title','howOpen'));
+$('howPlay').addEventListener('click',()=>openDifficulty());
 $('optionsOpen').addEventListener('click',()=>{lastTitleControl='optionsOpen';soundLabel();menuShow('titleOptions','seVolume')});
 $('skillOpen').addEventListener('click',()=>{lastTitleControl='skillOpen';renderTreeOptions();menuShow('skillTree','tree-heading')});
 $('optionBack').addEventListener('click',()=>menuShow('title',lastTitleControl));
@@ -484,7 +506,7 @@ function sfx(k){if(muted||!AC||effectVolume<=0)return;const n=AC.currentTime,gap
 
 /* ---------- 入力 ---------- */
 const keys={};const joy={on:false,id:null,ox:0,oy:0,x:0,y:0};
-addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key==='Escape'){if(activeMenu==='difficulty')backDifficulty();else if(activeMenu==='skillTree'){if(selectedTreeGroup)backTreeDetail();else menuShow('title','skillOpen');}else if(activeMenu==='titleOptions')menuShow('title',lastTitleControl);else if(G?.state==='play')pauseGame();else if(G?.state==='pause')resumeGame();}});
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key==='Escape'){if(activeMenu==='difficulty')backDifficulty();else if(activeMenu==='howTo')menuShow('title','howOpen');else if(activeMenu==='skillTree'){if(selectedTreeGroup)backTreeDetail();else menuShow('title','skillOpen');}else if(activeMenu==='titleOptions')menuShow('title',lastTitleControl);else if(G?.state==='play')pauseGame();else if(G?.state==='pause')resumeGame();}});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
 cv.addEventListener('pointerdown',e=>{ensureAudio();if(joy.on)return;joy.on=true;joy.id=e.pointerId;joy.ox=joy.x=e.clientX;joy.oy=joy.y=e.clientY;try{cv.setPointerCapture(e.pointerId)}catch(_){}});
 cv.addEventListener('pointermove',e=>{if(joy.on&&e.pointerId===joy.id){joy.x=e.clientX;joy.y=e.clientY}});
