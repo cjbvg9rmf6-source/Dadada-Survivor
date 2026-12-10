@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>駄々々サバイバー</title>
 <meta name="claude:search" content="駄々サバイバーは、夜の墓場で押し寄せるおばけやドクロの群れから10分間生き残る、見下ろし型のサバイバーアクションゲームです。画面をドラッグして主人公を動かし、攻撃は自動。レベルアップごとに6種の武器と6種のパッシブから強化を選び、条件を満たすと武器が覚醒します。ヴァンパイアサバイバーやダダサバイバー系のスマホ向けブラウザゲームで、主人公の画像は手持ちのPNGに差し替えられます。">
 
@@ -16,7 +16,7 @@
 :root{color-scheme:dark;--bg:#140b1f;--ink:#f4ecff;--sub:#b9a6d3;--mint:#6ff2d0;--pink:#ff5fae;--panel:#221335;--line:#4a2f6b}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);overflow:hidden;overscroll-behavior:none;font:16px/1.5 "M PLUS Rounded 1c",system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-canvas#c{position:fixed;inset:0;touch-action:none;display:block}
+canvas#c{position:fixed;inset:0;touch-action:pinch-zoom;display:block}
 .hidden{display:none!important}
 button{font:inherit;color:inherit;cursor:pointer}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -24,6 +24,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 <style>.assetIcon{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none}.sl .assetIcon{width:26px;height:26px}.card .assetIcon{width:50px;height:50px}</style><style id="dadada-logo-style">
 #title .dadada-heading{margin:0 auto 4px;line-height:0;width:min(100%,356px);}
 #title .dadada-logo{display:block;width:100%;height:auto;pointer-events:none;}
+.screen,button{touch-action:manipulation;}
 #title .dadada-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;}
 @media (max-height:540px) {
   #title .panel{padding-block:12px;}
@@ -109,6 +110,7 @@ h2{font-family:"Dela Gothic One",sans-serif;font-size:32px;line-height:1.05;marg
     <canvas id="prevCv" class="prev" width="264" height="264"></canvas>
     <button class="btn main" id="start">スタート</button>
     <p class="note" id="best"></p>
+    <p class="note" id="fan-work-notice">非公式の二次創作作品です</p>
     <p class="note">画面のどこでもドラッグで移動・攻撃は自動<br>PC：WASD／矢印キー、Escで一時停止</p>
   </div>
 </div>
