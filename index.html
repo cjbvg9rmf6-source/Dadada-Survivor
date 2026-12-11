@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <title>駄々々サバイバー</title>
 <meta name="claude:search" content="駄々サバイバーは、夜の墓場で押し寄せるおばけやドクロの群れから10分間生き残る、見下ろし型のサバイバーアクションゲームです。画面をドラッグして主人公を動かし、攻撃は自動。レベルアップごとに6種の武器と6種のパッシブから強化を選び、条件を満たすと武器が覚醒します。ヴァンパイアサバイバーやダダサバイバー系のスマホ向けブラウザゲームで、主人公の画像は手持ちのPNGに差し替えられます。">
 
@@ -16,7 +16,7 @@
 :root{color-scheme:dark;--bg:#140b1f;--ink:#f4ecff;--sub:#b9a6d3;--mint:#6ff2d0;--pink:#ff5fae;--panel:#221335;--line:#4a2f6b}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);overflow:hidden;overscroll-behavior:none;font:16px/1.5 "M PLUS Rounded 1c",system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-canvas#c{position:fixed;inset:0;touch-action:pinch-zoom;display:block}
+canvas#c{position:fixed;inset:0;touch-action:none;display:block}
 .hidden{display:none!important}
 button{font:inherit;color:inherit;cursor:pointer}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -28,7 +28,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 #title.hidden .dadada-glint{animation:none}
 @keyframes dadada-logo-flare{0%,100%{opacity:.52;transform:scale(.85)}51%{opacity:1;transform:scale(1.08)}}
 @media(prefers-reduced-motion:reduce){#title .dadada-glint{animation:none}}
-.screen,button{touch-action:manipulation;}
+.screen,button{touch-action:pan-x pan-y;}
 #title .dadada-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;}
 @media (max-height:540px) {
   #title .panel{padding-block:12px;}
@@ -47,7 +47,21 @@ button{font:inherit;color:inherit;cursor:pointer}
  #ddsBookDetail.ddsFestivalDetail:not(.hidden){grid-template-columns:minmax(148px,47%) minmax(0,1fr)}
  #ddsBookDetail.ddsFestivalDetail #ddsPreview{width:min(100%,228px)}
 }
-</style></head>
+</style><style data-game-zoom-lock="1">:where(html,body){touch-action:pan-x pan-y}</style><script data-game-zoom-lock="1">(()=>{
+  const cancel = event => { if (event.cancelable) event.preventDefault(); };
+  const opts = { capture:true, passive:false };
+  for (const type of ['gesturestart','gesturechange','gestureend']) {
+    window.addEventListener(type,cancel,opts);
+  }
+  // Chromium and Firefox report trackpad pinch as a Ctrl+wheel event.
+  window.addEventListener('wheel',event=>{if(event.ctrlKey)cancel(event);},opts);
+  window.addEventListener('keydown',event=>{
+    if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
+    if (['+','=','-','0','Add','Subtract'].includes(event.key) ||
+        ['NumpadAdd','NumpadSubtract','Numpad0'].includes(event.code)) cancel(event);
+  },opts);
+})();
+</script></head>
 <body>
 <canvas id="c"></canvas>
 
@@ -196,11 +210,11 @@ h2{font-family:"Dela Gothic One",sans-serif;font-size:32px;line-height:1.05;marg
 #ddsBookDetail img[src]{display:inline-block}
 .ddsMotionLook{display:flex;align-items:center;justify-content:center;gap:6px}
 #ddsPreview{width:148px;height:116px;max-width:60%;object-fit:contain}
-.ddsPose{min-height:38px;color:#fff;background:#42274c;border:1px solid #a478ad;border-radius:8px;padding:4px 5px;font:inherit;font-size:12px;white-space:nowrap;touch-action:manipulation}
+.ddsPose{min-height:38px;color:#fff;background:#42274c;border:1px solid #a478ad;border-radius:8px;padding:4px 5px;font:inherit;font-size:12px;white-space:nowrap;touch-action:pan-x pan-y}
 .ddsPose[aria-pressed=true]{background:#764168;border-color:#ffc0e2;font-weight:800}
 #ddsMotionBtns{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:3px 0 6px}
 @media (orientation:landscape) and (max-height:425px){#ddsPreview{height:83px;width:111px;max-width:none}.ddsPose{min-height:36px}#ddsBookDetail:not(.hidden){display:grid;grid-template-columns:120px minmax(0,1fr);align-items:center;column-gap:5px;margin-bottom:4px}#ddsBookDetail>.ddsMotionLook{grid-column:1;grid-row:1 / 5;flex-direction:column;gap:1px}#ddsBookDetail>:not(.ddsMotionLook){grid-column:2}#ddsBookDetail p{margin-block:3px}#ddsMotionBtns{margin:0 0 3px}}#ddsStageList small{display:block;color:#eadbf1;font-size:11px;line-height:1.2}
-#ddsBattle{display:flex;align-items:center;justify-content:center;gap:8px;font-weight:800;font-size:13px;text-shadow:0 2px #150d25;margin-top:4px;pointer-events:none}#ddsCall{pointer-events:auto;min-height:44px;border-radius:11px;padding:4px 10px;background:#562348;color:#fff;border:2px solid #fb9bd7;font:inherit}#ddsCall{position:relative;display:grid;place-items:center;box-sizing:border-box;width:50px;height:50px;padding:2px;background:#43233c;overflow:hidden;touch-action:manipulation}
+#ddsBattle{display:flex;align-items:center;justify-content:center;gap:8px;font-weight:800;font-size:13px;text-shadow:0 2px #150d25;margin-top:4px;pointer-events:none}#ddsCall{pointer-events:auto;min-height:44px;border-radius:11px;padding:4px 10px;background:#562348;color:#fff;border:2px solid #fb9bd7;font:inherit}#ddsCall{position:relative;display:grid;place-items:center;box-sizing:border-box;width:50px;height:50px;padding:2px;background:#43233c;overflow:hidden;touch-action:pan-x pan-y}
 #ddsCall>img{width:100%;height:100%;object-fit:contain;pointer-events:none}
 #ddsCall:disabled{border-color:#8c7496;background:#332536}
 #ddsCall:disabled>img{opacity:.55}
@@ -242,7 +256,7 @@ h2{font-family:"Dela Gothic One",sans-serif;font-size:32px;line-height:1.05;marg
 #skillTree h2{margin:0 0 6px;font-size:clamp(19px,6vw,26px)}
 #skillTree .tree-label{font-size:14px;color:#ffdba3;text-align:left;margin:6px 0 3px}
 #skillTree .tree-icons{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
-#skillTree .tree-icon{display:grid;place-items:center;min-width:0;min-height:44px;padding:0;color:#fff0d4;background:#47265d;border:1px solid #ba85dc;border-radius:8px;font-size:23px;font-weight:800;touch-action:manipulation}
+#skillTree .tree-icon{display:grid;place-items:center;min-width:0;min-height:44px;padding:0;color:#fff0d4;background:#47265d;border:1px solid #ba85dc;border-radius:8px;font-size:23px;font-weight:800;touch-action:pan-x pan-y}
 #skillTree .tree-icon.is-locked{background:#241930;border-color:#745582;color:#cfbbdc}
 #skillTree .tree-icon:focus-visible{outline:2px solid var(--mint);outline-offset:1px}
 #skillTree .tree-icon img,#treeDetailIcon img{width:31px;height:31px;object-fit:contain}
