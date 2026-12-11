@@ -609,7 +609,30 @@ function hurt(e,d,kx,ky){if(e.dead)return;const crit=Math.random()<.08;d=Math.ma
   if(kx!==undefined&&!e.boss){const m=e.elite?.3:1;e.kx+=kx*m;e.ky+=ky*m}
   if(G.txt.length<70)G.txt.push({x:e.x+rnd(-6,6),y:e.y-e.r,v:d,life:.6,crit});sfx('hit');if(e.hp<=0)kill(e);}
 function burst(x,y,col,n){for(let i=0;i<n&&G.fx.length<400;i++){const a=rnd(0,TAU),s=rnd(40,160);G.fx.push({k:'p',x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:rnd(.3,.6),col})}}
-function dropGem(x,y,v){if(G.gems.length>380){G.gems[Math.floor(Math.random()*G.gems.length)].v+=v;return}G.gems.push({x,y,v,vac:false})}
+function dropGem(x,y,v){
+ if(G.gems.length>380){
+  if(!G.endless){G.gems[Math.floor(Math.random()*G.gems.length)].v+=v;return;}
+  // Keep the cap on drawn gems without feeding new drops to a random offscreen gem.
+  const P=G.P,offscreen=(viewR()+32)**2;
+  let far=null,farDist=offscreen,near=null,nearDist=Infinity,pull=null,pullDist=Infinity;
+  for(const g of G.gems){
+   const d=(g.x-x)**2+(g.y-y)**2;
+   if(g.vac){if(d<pullDist){pull=g;pullDist=d;}continue;}
+   const p=(g.x-P.x)**2+(g.y-P.y)**2;
+   if(p>farDist){far=g;farDist=p;}
+   if(d<nearDist){near=g;nearDist=d;}
+  }
+  const target=far??near??pull;
+  if(target){
+   target.v+=v;
+   // Recycle an abandoned gem at the actual kill point. In a crowded view,
+   // combine with a close gem, or reposition the nearest uncollected gem.
+   if(target===far||target===near&&nearDist>28**2){target.x=x;target.y=y;}
+   return;
+  }
+ }
+ G.gems.push({x,y,v,vac:false});
+}
 function kill(e){if(e.dead)return;e.dead=true;G.kills++;hudDirty=true;dropGem(e.x,e.y,e.ddsId?Math.ceil(G.P.next*1.35):e.xp);burst(e.x,e.y,e.col,e.elite||e.boss?18:6);sfx('pop');
   if(e.elite)G.items.push({k:Math.random()<.5?'heart':'magnet',x:e.x+12,y:e.y});
   else if(Math.random()<.006)G.items.push({k:'heart',x:e.x,y:e.y});else if(Math.random()<.002)G.items.push({k:'magnet',x:e.x,y:e.y});
