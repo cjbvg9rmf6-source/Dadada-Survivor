@@ -136,7 +136,7 @@ h2{font-family:"Dela Gothic One",sans-serif;font-size:32px;line-height:1.05;marg
 </svg></h1>
     <p class="sub">夜の墓場で10分間、駄々をこねて生き残れ</p>
     <canvas id="prevCv" class="prev" width="264" height="264"></canvas>
-    <button class="btn main" id="start">10分サバイバル</button>
+    <div class="dada-run-modes" aria-label="サバイバルのモード"><button class="btn main" id="start">10分サバイバル</button><button class="btn" id="endlessStart" type="button">無制限サバイバル</button></div>
     <div class="dadada-title-menu"><button class="btn" id="optionsOpen">オプション</button><button class="btn" id="skillOpen">スキルツリー</button><button class="btn" id="howOpen">遊び方</button></div>
     <div class="ddsTitleBtns"><button id="ddsStart" class="btn" type="button">ボスステージ</button><button id="ddsBookOpen" class="btn" type="button">図鑑</button></div>
     <p class="note" id="best"></p>
@@ -145,6 +145,10 @@ h2{font-family:"Dela Gothic One",sans-serif;font-size:32px;line-height:1.05;marg
 </div>
 
 <style id="dadada-menu-style">
+#title .dada-run-modes{grid-column:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#title .dada-run-modes .btn{min-width:0;width:100%;padding-inline:3px;min-height:44px;font-size:clamp(11px,3.45vw,16px);white-space:normal}
+#title #endlessStart{background:#39265d;border-color:#cba8ff;color:#f6edff}
+#endlessInfo{font-size:13px;line-height:1.35;margin:3px 0 7px}
 #title .dadada-title-menu{grid-column:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;}
 #title .dadada-title-menu .btn{font-size:clamp(11px,3.35vw,15px);padding-inline:2px;min-width:0;min-height:44px;}
 #howTo .how-steps{display:grid;gap:7px;margin:0 0 6px;padding:0;list-style:none;text-align:left;}
@@ -214,7 +218,7 @@ h2{font-family:"Dela Gothic One",sans-serif;font-size:32px;line-height:1.05;marg
 <div id="ddsBookList" class="ddsTiles"></div><div id="ddsBookDetail" class="hidden"></div>
 <button id="ddsBookBack" class="btn" type="button">戻る</button></div></section>
 <section id="difficulty" class="screen hidden dadaMenu" aria-labelledby="difficulty-heading">
-<div class="panel"><h2 id="difficulty-heading">難易度を選ぶ</h2>
+<div class="panel"><h2 id="difficulty-heading">難易度を選ぶ</h2><p class="note hidden" id="endlessInfo">制限時間なし。HPが尽きるまで。</p>
 <fieldset class="difficultyOptions" aria-label="難易度">
 <label><input type="radio" name="dada-difficulty" value="easy"><span><strong>やさしい</strong><small>出現数・被ダメージ控えめ</small></span></label>
 <label><input type="radio" name="dada-difficulty" value="normal" checked><span><strong>ふつう</strong><small>これまでと同じ</small></span></label>
@@ -412,7 +416,7 @@ const GOAL=600;
 const DIFFICULTIES=Object.freeze({easy:{label:'やさしい',rate:.77,damage:.70},normal:{label:'ふつう',rate:1,damage:1},hard:{label:'むずかしい',rate:1.23,damage:1.28}});
 const savedDiff=store.get('dada_difficulty');
 let selectedDiff=Object.hasOwn(DIFFICULTIES,savedDiff)?savedDiff:'normal';
-const bestKey=(diff,key)=>'dada_best'+(diff==='normal'?'':'_'+diff)+key;
+const bestKey=(diff,key,endless=false)=>(endless?'dada_endless_best':'dada_best')+(diff==='normal'?'':'_'+diff)+key;
 const levelKey=(kind,key,lv)=>kind+':'+key+':'+lv;
 const fileTree=(k,n)=>levelKey('w',k,n);
 const allSkills=[
@@ -431,7 +435,7 @@ function revealPassives(){
  for(const k in G.passives)revealSkill(levelKey('p',k,G.passives[k]));
 }
 const menuPages=['title','difficulty','titleOptions','skillTree','howTo','ddsStage','ddsAssist','ddsBook'];
-let activeMenu='title',lastTitleControl='start',difficultyFromResult=false,difficultyFromHow=false;
+let activeMenu='title',lastTitleControl='start',difficultyFromResult=false,difficultyFromHow=false,selectedEndless=false;
 function menuShow(id,focus){
  activeMenu=id;
  for(const key of menuPages)$(key).classList.toggle('hidden',key!==id);
@@ -442,12 +446,20 @@ function openDifficulty(fromResult=false){
  difficultyFromHow=activeMenu==='howTo';difficultyFromResult=fromResult;
  if(fromResult)$('result').classList.add('hidden');
  for(const opt of document.querySelectorAll('input[name="dada-difficulty"]'))opt.checked=opt.value===selectedDiff;
- menuShow('difficulty','beginRun');
+ refreshEndlessInfo();menuShow('difficulty','beginRun');
+}
+function refreshEndlessInfo(){
+ const show=selectedEndless&&!ddsEntry;
+ $('difficulty-heading').textContent=show?'無制限サバイバル':'難易度を選ぶ';
+ $('endlessInfo').classList.toggle('hidden',!show);
+ const diff=document.querySelector('input[name="dada-difficulty"]:checked')?.value??selectedDiff;
+ const best=show&&store.get(bestKey(diff,'',true));
+ $('endlessInfo').textContent='制限時間なし。HPが尽きるまで。'+(best?' ベスト：'+best:'');
 }
 function backDifficulty(){
  if(ddsDiff&&!difficultyFromResult){ddsEntry=null;ddsDiff=false;return menuShow('ddsAssist','ddsAssistGo');}
  if(difficultyFromHow)return menuShow('howTo','howPlay');
- if(!difficultyFromResult)return menuShow('title','start');
+ if(!difficultyFromResult)return menuShow('title',selectedEndless?'endlessStart':'start');
  $('difficulty').classList.add('hidden');activeMenu=null;$('result').classList.remove('hidden');$('again').focus({preventScroll:true});
 }
 function setVolume(v){
@@ -524,7 +536,8 @@ $('beginRun').addEventListener('click',()=>{
 $('difficultyBack').addEventListener('click',backDifficulty);
 $('howOpen').addEventListener('click',()=>menuShow('howTo','howHeading'));
 $('howBack').addEventListener('click',()=>menuShow('title','howOpen'));
-$('howPlay').addEventListener('click',()=>openDifficulty());
+$('howPlay').addEventListener('click',()=>{selectedEndless=false;ddsEntry=null;openDifficulty();});
+for(const option of document.querySelectorAll('input[name="dada-difficulty"]'))option.addEventListener('change',refreshEndlessInfo);
 $('optionsOpen').addEventListener('click',()=>{lastTitleControl='optionsOpen';soundLabel();menuShow('titleOptions','seVolume')});
 $('skillOpen').addEventListener('click',()=>{lastTitleControl='skillOpen';renderTreeOptions();menuShow('skillTree','tree-heading')});
 $('optionBack').addEventListener('click',()=>menuShow('title',lastTitleControl));
@@ -567,7 +580,7 @@ function moveVec(){let x=0,y=0;
 let G=null,S=null,uid=0,hudDirty=true,hudT=0;
 const needXp=lv=>Math.floor(5+lv*4+lv*lv*.5);
 function newGame(){
-  G={t:0,state:'play',diff:selectedDiff,kills:0,spawnAcc:0,nextElite:70,nextWave:60,bossTimes:[180,360,540],bossN:0,boss:null,banner:null,shake:0,
+  G={t:0,state:'play',diff:selectedDiff,endless:selectedEndless&&!ddsEntry,endlessBossAt:180,kills:0,spawnAcc:0,nextElite:70,nextWave:60,bossTimes:[180,360,540],bossN:0,boss:null,banner:null,shake:0,
     P:{x:0,y:0,r:14,hp:100,maxHp:100,face:1,inv:0,lv:1,xp:0,next:needXp(1),mx:1,my:0,moving:false,regen:0},
     en:[],pr:[],eb:[],gems:[],items:[],fx:[],txt:[],weapons:{heart:{lv:1,cd:.3,evo:false}},passives:{}};
   hudDirty=true;
@@ -577,18 +590,21 @@ function stats(){const l=k=>G.passives[k]||0;const values={might:1+.12*l('might'
 /* ---------- 敵 ---------- */
 function viewR(){return Math.hypot(W,H)/2/SC}
 function spawn(type,x,y){const d=ENEMY[type],P=G.P;if(x===undefined){const a=rnd(0,TAU),R=viewR()+40;x=P.x+Math.cos(a)*R;y=P.y+Math.sin(a)*R}
-  const hm=1+G.t/60*.45;const e={type,x,y,r:d.r,hp:d.hp*hm,max:d.hp*hm,spd:d.spd*(1+G.t/900),dmg:d.dmg,xp:d.xp,col:d.col,elite:d.elite,boss:d.boss,kx:0,ky:0,flash:0,slow:0,im:{},ph:rnd(0,TAU),dead:false,cd:2};
+  const threatTime=G.endless?Math.min(G.t,GOAL):G.t,hm=1+threatTime/60*.45;const e={type,x,y,r:d.r,hp:d.hp*hm,max:d.hp*hm,spd:d.spd*(1+threatTime/900),dmg:d.dmg,xp:d.xp,col:d.col,elite:d.elite,boss:d.boss,kx:0,ky:0,flash:0,slow:0,im:{},ph:rnd(0,TAU),dead:false,cd:2};
   G.en.push(e);return e;}
-function spawnBoss(){const P=G.P,a=rnd(0,TAU),R=viewR()*.7;const e=spawn('boss',P.x+Math.cos(a)*R,P.y+Math.sin(a)*R);e.hp=e.max=2600*(1+G.bossN*1.3);G.bossN++;G.boss=e;G.banner={text:'ドクロキング襲来！',life:2.5};sfx('boss');}
+function spawnBoss(){const P=G.P,a=rnd(0,TAU),R=viewR()*.7;const e=spawn('boss',P.x+Math.cos(a)*R,P.y+Math.sin(a)*R);e.hp=e.max=2600*(1+(G.endless?Math.min(3,G.bossN):G.bossN)*1.3);G.bossN++;G.boss=e;G.banner={text:'ドクロキング襲来！',life:2.5};sfx('boss');}
 function pickType(t){const r=Math.random();if(t<60)return r<.7?'ghost':'bat';if(t<150)return r<.4?'ghost':r<.75?'bat':'pumpkin';if(t<300)return r<.25?'ghost':r<.5?'bat':r<.75?'pumpkin':'skel';return r<.25?'bat':r<.55?'pumpkin':'skel';}
 function spawnUpd(dt){const t=G.t;
  if(G.dds){const z=G.dds;ddsSpawn();const phase=1+z.round*.08+z.level*.12;G.spawnAcc+=Math.min(4,phase+t*.008)*(DIFFICULTIES[G.diff]?.rate??1)*dt;
   while(G.spawnAcc>=1){G.spawnAcc--;if(G.en.length<100)spawn(pickType(Math.min(310,t)));}return;}
- const rate=(1.6+t*.035+(t>300?(t-300)*.03:0))*(DIFFICULTIES[G.diff]?.rate??1);G.spawnAcc+=rate*dt;
+ const pressureTime=G.endless?Math.min(t,GOAL):t;
+ const rate=(1.6+pressureTime*.035+(pressureTime>300?(pressureTime-300)*.03:0))*(DIFFICULTIES[G.diff]?.rate??1);G.spawnAcc+=rate*dt;
   while(G.spawnAcc>=1){G.spawnAcc--;if(G.en.length<320)spawn(pickType(t));}
   if(t>=G.nextElite){G.nextElite+=70;spawn('wraith');}
   if(t>=G.nextWave){G.nextWave+=60;const P=G.P,R=viewR()+20,n=Math.round(28*(DIFFICULTIES[G.diff]?.rate??1)),ty=t<150?'bat':'ghost';for(let i=0;i<n;i++){const a=i/n*TAU;if(G.en.length<360)spawn(ty,P.x+Math.cos(a)*R,P.y+Math.sin(a)*R)}G.banner={text:'包囲されたぞ！',life:1.6};}
-  if(G.bossTimes.length&&t>=G.bossTimes[0]){G.bossTimes.shift();spawnBoss();}}
+  if(G.endless){
+   if(t>=G.endlessBossAt){G.endlessBossAt=(Math.floor(t/180)+1)*180;if(!G.boss)spawnBoss();}
+  }else if(G.bossTimes.length&&t>=G.bossTimes[0]){G.bossTimes.shift();spawnBoss();}}
 function hurt(e,d,kx,ky){if(e.dead)return;const crit=Math.random()<.08;d=Math.max(1,Math.round(d*S.might*(crit?2:1)));e.hp-=d;e.flash=.1;
   if(kx!==undefined&&!e.boss){const m=e.elite?.3:1;e.kx+=kx*m;e.ky+=ky*m}
   if(G.txt.length<70)G.txt.push({x:e.x+rnd(-6,6),y:e.y-e.r,v:d,life:.6,crit});sfx('hit');if(e.hp<=0)kill(e);}
@@ -669,10 +685,14 @@ function update(dt){
   for(const it of G.items){if((it.x-P.x)**2+(it.y-P.y)**2<(P.r+14)**2){it.dead=true;
     if(it.k==='heart'){P.hp=Math.min(P.maxHp,P.hp+30);G.txt.push({x:P.x,y:P.y-30,v:'+30',life:.8,heal:1})}else{for(const g of G.gems)g.vac=true}sfx('lvl')}}
   G.items=G.items.filter(i=>!i.dead);
+  if(G.endless&&G.items.length>240){
+    const d=i=>(i.x-P.x)**2+(i.y-P.y)**2;
+    G.items.sort((a,b)=>d(a)-d(b));G.items.length=240;
+  }
   for(const f of G.fx){f.life-=dt;if(f.k==='p'){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vx*=.92;f.vy*=.92}}G.fx=G.fx.filter(f=>f.life>0);
   for(const t of G.txt){t.life-=dt;t.y-=40*dt}G.txt=G.txt.filter(t=>t.life>0);
   if(G.banner){G.banner.life-=dt;if(G.banner.life<=0)G.banner=null}G.shake=Math.max(0,G.shake-dt);
-  if(P.hp<=0)endGame(false);else if(G.dds){if(G.dds.cleared)endGame(true);else if(G.dds.level!==5&&G.t>=GOAL)endGame(false);}else if(G.t>=GOAL)endGame(true);
+  if(P.hp<=0)endGame(false);else if(G.dds){if(G.dds.cleared)endGame(true);else if(G.dds.level!==5&&G.t>=GOAL)endGame(false);}else if(!G.endless&&G.t>=GOAL)endGame(true);
 }
 function damage(n){const P=G.P;P.hp-=n*(G.dds?.assist?ddsData[G.dds.assist][6].guard??1:1);P.inv=.5;G.shake=.2;sfx('hurt');}
 function gainXp(v){const P=G.P;P.xp+=v;let up=0;while(P.xp>=P.next){P.xp-=P.next;P.lv++;P.next=needXp(P.lv);up++}if(up){G.pendingLv=(G.pendingLv||0)+up;hudDirty=true;if(G.state==='play')openLevelUp()}}
@@ -708,22 +728,23 @@ showBest();
 function startGame(){ensureAudio();newGame();if(ddsEntry)ddsRunInit(ddsEntry);else $('ddsBattle').classList.add('hidden');S=stats();activeMenu=null;[...menuPages,'result','pause','lvl'].forEach(i=>$(i).classList.add('hidden'));$('hud').classList.remove('hidden');}
 function pauseGame(){if(!G||G.state!=='play')return;G.state='pause';$('pauseInfo').textContent=fmt(G.t)+'／Lv '+G.P.lv+'／撃破 '+G.kills;$('pause').classList.remove('hidden')}
 function resumeGame(){if(!G||G.state!=='pause')return;$('pause').classList.add('hidden');G.state='play';if(G.pendingLv>0)openLevelUp()}
-function toTitle(){G=null;ddsEntry=null;ddsDiff=false;['result','pause','lvl','hud'].forEach(i=>$(i).classList.add('hidden'));menuShow('title','start');showBest()}
+function toTitle(){G=null;ddsEntry=null;ddsDiff=false;selectedEndless=false;['result','pause','lvl','hud'].forEach(i=>$(i).classList.add('hidden'));menuShow('title','start');showBest()}
 function endGame(win){G.won=win;G.state='over';$('hud').classList.add('hidden');$('lvl').classList.add('hidden');
   const z=G.dds;if(z&&win){ddsProgress.cleared.add(z.level);ddsSave();}
-  $('runDifficulty').textContent=(z?'ボス Lv.'+z.level+'／':'')+DIFFICULTIES[G.diff].label;$('resTitle').textContent=win?(z?'ステージクリア！':'生き残った！'):'ゲームオーバー';$('rTime').textContent=fmt(z?.level===5?G.t:Math.min(G.t,GOAL));$('rLv').textContent=G.P.lv;$('rKill').textContent=G.kills;
+  $('runDifficulty').textContent=(z?'ボス Lv.'+z.level+'／':G.endless?'無制限サバイバル／':'')+DIFFICULTIES[G.diff].label;$('resTitle').textContent=win?(z?'ステージクリア！':'生き残った！'):'ゲームオーバー';$('rTime').textContent=fmt(G.endless||z?.level===5?G.t:Math.min(G.t,GOAL));$('rLv').textContent=G.P.lv;$('rKill').textContent=G.kills;
   $('rEvo').textContent=Object.values(G.weapons).filter(w=>w.evo).length;$('rSlots').innerHTML=slotsHTML();
-  const sec=Math.floor(Math.min(G.t,GOAL)),bs=+(store.get(bestKey(G.diff,'_s'))||-1),bk=+(store.get(bestKey(G.diff,'_k'))||0);
-  if(!z&&(sec>bs||(sec===bs&&G.kills>bk))){store.set(bestKey(G.diff,'_s'),sec);store.set(bestKey(G.diff,'_k'),G.kills);store.set(bestKey(G.diff,''),fmt(sec)+'・撃破'+G.kills+'・Lv'+G.P.lv)}
+  const sec=Math.floor(G.endless?G.t:Math.min(G.t,GOAL)),bs=+(store.get(bestKey(G.diff,'_s',G.endless))||-1),bk=+(store.get(bestKey(G.diff,'_k',G.endless))||0);
+  if(!z&&(sec>bs||(sec===bs&&G.kills>bk))){store.set(bestKey(G.diff,'_s',G.endless),sec);store.set(bestKey(G.diff,'_k',G.endless),G.kills);store.set(bestKey(G.diff,'',G.endless),fmt(sec)+'・撃破'+G.kills+'・Lv'+G.P.lv)}
   $('result').classList.remove('hidden');}
-$('start').addEventListener('click',()=>{ddsEntry=null;openDifficulty();});$('again').addEventListener('click',()=>openDifficulty(true));$('back').addEventListener('click',toTitle);
+$('start').addEventListener('click',()=>{selectedEndless=false;ddsEntry=null;openDifficulty();});
+$('endlessStart').addEventListener('click',()=>{selectedEndless=true;ddsEntry=null;openDifficulty();});$('again').addEventListener('click',()=>openDifficulty(true));$('back').addEventListener('click',toTitle);
 $('pauseBtn').addEventListener('click',pauseGame);$('resume').addEventListener('click',resumeGame);$('toTitle').addEventListener('click',toTitle);
 const soundLabel=()=>{const label='音：'+(muted?'OFF':'ON');$('sound').textContent=label;$('optionSound').textContent=label;$('optionSound').setAttribute('aria-pressed',String(!muted));$('seVolume').value=Math.round(effectVolume*100);$('seValue').textContent=Math.round(effectVolume*100)+'%';};soundLabel();
 $('sound').addEventListener('click',toggleSound);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseGame()});
 function slotsHTML(){let h='';for(const k in G.weapons){const w=G.weapons[k];h+=`<span class="sl ${w.evo?'e':'w'}">${iconHTML(w.evo?'evo':'weapon',k,WEAPONS[k].g)}<b>${w.evo?'★':w.lv}</b></span>`}
   for(const k in G.passives)h+=`<span class="sl p">${iconHTML('passive',k,PASSIVES[k].g)}<b>${G.passives[k]}</b></span>`;return h}
-function hud(dt){hudT-=dt;if(hudT>0&&!hudDirty)return;hudT=.1;const P=G.P;$('xpf').style.width=(P.xp/P.next*100)+'%';$('lv').textContent='Lv '+P.lv;$('time').textContent=fmt(G.t)+(G.dds?.level===5?' ∞':'');$('kills').textContent='撃破 '+G.kills;
+function hud(dt){hudT-=dt;if(hudT>0&&!hudDirty)return;hudT=.1;const P=G.P;$('xpf').style.width=(P.xp/P.next*100)+'%';$('lv').textContent='Lv '+P.lv;$('time').textContent=fmt(G.t)+(G.endless||G.dds?.level===5?' ∞':'');$('kills').textContent='撃破 '+G.kills;
   if(hudDirty){$('slots').innerHTML=slotsHTML();hudDirty=false}}
 
 /* ---------- 描画 ---------- */
@@ -985,7 +1006,7 @@ let ddsProgress=ddsLoad(),ddsLevel=1,ddsAssist=null,ddsDiff=false,ddsEntry=null,
 function ddsSave(){store.set(ddsSaveKey,JSON.stringify(Object.fromEntries(Object.entries(ddsProgress).map(([k,v])=>[k,[...v]]))));}
 function ddsRoster(l,roll=Math.random){return l===5?ddsRush.slice():[...ddsMid[l],...({1:['dullahan'],2:[roll()<.5?'youko':'succubus'],3:['alucard'],4:['fallen','master']})[l]];}
 const ddsImg=(id)=>'<img alt="" draggable="false" src="'+ddsArt[id]+'">';
-function ddsGoStages(){ddsEntry=null;menuShow('ddsStage','ddsStage1');}
+function ddsGoStages(){selectedEndless=false;ddsEntry=null;menuShow('ddsStage','ddsStage1');}
 function ddsBook(origin='title'){ddsReturn=origin;ddsPick=null;ddsPage=0;ddsShowBook();menuShow('ddsBook','ddsBookBack');}
 function ddsShowBook(){
  ddsBookAnimStop();
@@ -1010,7 +1031,7 @@ function ddsChoose(l){
  ddsShowAssist();menuShow('ddsAssist','ddsAssistSelect');
 }
 function ddsShowAssist(){const d=ddsData[ddsAssist];$('ddsAssistInfo').innerHTML=d?ddsImg(ddsAssist)+'<div><strong>'+d[3]+'</strong><p>'+d[4]+'：'+d[5]+'</p></div>':'<p>なしで出撃できます。</p>';}
-function ddsStartConfig(){ddsEntry={level:ddsLevel,assist:ddsAssist};openDifficulty();}
+function ddsStartConfig(){selectedEndless=false;ddsEntry={level:ddsLevel,assist:ddsAssist};openDifficulty();}
 function ddsRunInit(opts){
  const l=opts.level,assist=ddsProgress.beaten.has(opts.assist)?opts.assist:null;
  const queue=ddsRoster(l);G.dds={level:l,queue,next:l===5?3:16,round:0,total:queue.length,assist,used:false,flash:null,cleared:false};
