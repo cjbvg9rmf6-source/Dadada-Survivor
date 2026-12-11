@@ -1290,7 +1290,7 @@ function ddsBookAnim(id){
  });
  function frame(now){
   if(ddsPreviewState!==state||activeMenu!=='ddsBook'||ddsPick!==id){ddsPreviewRaf=null;return;}
-  const t=(now-state.start)/1000,g=ddsRig[id],reduce=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const t=Math.max(0,(now-state.start)/1000),g=ddsRig[id],reduce=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
   let age=reduce&&state.mode==='idle'?0:t,mode=state.mode,active=mode==='idle'||mode==='move';
   if(!active&&age>DDS_SPAN[mode]+.45){mode='idle';age=reduce?0:t;}
   c.clearRect(0,0,card.width,card.height);
