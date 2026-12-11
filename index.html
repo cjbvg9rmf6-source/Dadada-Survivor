@@ -1140,7 +1140,7 @@ function ddsDrawEnemy(e){
  if(!pre&&pulse>=.45)e.ddsFace=face;
  const dir=pre?face:pulse<.45?(e.ddsAim??face):face;
  const base=e.y+24,size=e.r*2.65;
- ctx.save();ctx.fillStyle=e.col;ctx.globalAlpha=.25;ctx.beginPath();ctx.ellipse(e.x,base,e.r,11,0,Math.PI*2);ctx.fill();
+ ctx.save();ctx.fillStyle=e.col;ctx.globalAlpha=.25;ctx.beginPath();ctx.ellipse(e.x,base,e.r,11,0,0,Math.PI*2);ctx.fill();
  ctx.globalAlpha=1;
  if(age<.45)ddsMotionMark(ctx,e.x,base,e.r,age/.45,e.col,'enter');
  if(pre)ddsMotionMark(ctx,e.x,base,e.r,ddsClamp(e.cd/.33),e.col,'cast');
