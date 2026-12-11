@@ -282,8 +282,14 @@ h2{font-family:"Dela Gothic One",sans-serif;font-size:32px;line-height:1.05;marg
   <div class="panel">
     <h2>一時停止</h2>
     <div id="pauseInfo" class="note"></div>
-    <button class="btn main" id="resume">再開</button>
-    <div class="two"><button class="btn" id="sound">音：ON</button><button class="btn" id="toTitle">タイトルへ</button></div>
+    <div id="pauseActions">
+      <button class="btn main" id="resume">再開</button>
+      <div class="two"><button class="btn" id="sound">音：ON</button><button class="btn" id="toTitle">タイトルへ</button><button class="btn hidden" id="endlessFinish">記録して終了</button></div>
+    </div>
+    <div id="endlessFinishConfirm" class="hidden">
+      <p class="note">ここまでの記録を残して終了しますか？</p>
+      <div class="two"><button class="btn" id="endlessFinishCancel">戻る</button><button class="btn main" id="endlessFinishSave">終了する</button></div>
+    </div>
   </div>
 </div>
 
@@ -454,7 +460,7 @@ function refreshEndlessInfo(){
  $('endlessInfo').classList.toggle('hidden',!show);
  const diff=document.querySelector('input[name="dada-difficulty"]:checked')?.value??selectedDiff;
  const best=show&&store.get(bestKey(diff,'',true));
- $('endlessInfo').textContent='制限時間なし。HPが尽きるまで。'+(best?' ベスト：'+best:'');
+ $('endlessInfo').textContent='制限時間なし。一時停止から記録して終了できます。'+(best?' ベスト：'+best:'');
 }
 function backDifficulty(){
  if(ddsDiff&&!difficultyFromResult){ddsEntry=null;ddsDiff=false;return menuShow('ddsAssist','ddsAssistGo');}
@@ -749,12 +755,17 @@ function applyChoice(c){const P=G.P;
 function showBest(){const b=store.get(bestKey(selectedDiff,''));$('best').textContent=b?'ベスト（'+DIFFICULTIES[selectedDiff].label+'）：'+b:'';}
 showBest();
 function startGame(){ensureAudio();newGame();if(ddsEntry)ddsRunInit(ddsEntry);else $('ddsBattle').classList.add('hidden');S=stats();activeMenu=null;[...menuPages,'result','pause','lvl'].forEach(i=>$(i).classList.add('hidden'));$('hud').classList.remove('hidden');}
-function pauseGame(){if(!G||G.state!=='play')return;G.state='pause';$('pauseInfo').textContent=fmt(G.t)+'／Lv '+G.P.lv+'／撃破 '+G.kills;$('pause').classList.remove('hidden')}
-function resumeGame(){if(!G||G.state!=='pause')return;$('pause').classList.add('hidden');G.state='play';if(G.pendingLv>0)openLevelUp()}
+function showFinishConfirm(show){
+  $('pauseActions').classList.toggle('hidden',show);
+  $('endlessFinishConfirm').classList.toggle('hidden',!show);
+}
+function pauseGame(){if(!G||G.state!=='play')return;G.state='pause';showFinishConfirm(false);
+  $('toTitle').classList.toggle('hidden',G.endless);$('endlessFinish').classList.toggle('hidden',!G.endless);$('pauseInfo').textContent=fmt(G.t)+'／Lv '+G.P.lv+'／撃破 '+G.kills;$('pause').classList.remove('hidden')}
+function resumeGame(){if(!G||G.state!=='pause'||!$('endlessFinishConfirm').classList.contains('hidden'))return;$('pause').classList.add('hidden');G.state='play';if(G.pendingLv>0)openLevelUp()}
 function toTitle(){G=null;ddsEntry=null;ddsDiff=false;selectedEndless=false;['result','pause','lvl','hud'].forEach(i=>$(i).classList.add('hidden'));menuShow('title','start');showBest()}
-function endGame(win){G.won=win;G.state='over';$('hud').classList.add('hidden');$('lvl').classList.add('hidden');
+function endGame(win,manual=false){G.won=win;G.state='over';$('pause').classList.add('hidden');$('hud').classList.add('hidden');$('lvl').classList.add('hidden');
   const z=G.dds;if(z&&win){ddsProgress.cleared.add(z.level);ddsSave();}
-  $('runDifficulty').textContent=(z?'ボス Lv.'+z.level+'／':G.endless?'無制限サバイバル／':'')+DIFFICULTIES[G.diff].label;$('resTitle').textContent=win?(z?'ステージクリア！':'生き残った！'):'ゲームオーバー';$('rTime').textContent=fmt(G.endless||z?.level===5?G.t:Math.min(G.t,GOAL));$('rLv').textContent=G.P.lv;$('rKill').textContent=G.kills;
+  $('runDifficulty').textContent=(z?'ボス Lv.'+z.level+'／':G.endless?'無制限サバイバル／':'')+DIFFICULTIES[G.diff].label;$('resTitle').textContent=manual?'サバイバル終了':win?(z?'ステージクリア！':'生き残った！'):'ゲームオーバー';$('rTime').textContent=fmt(G.endless||z?.level===5?G.t:Math.min(G.t,GOAL));$('rLv').textContent=G.P.lv;$('rKill').textContent=G.kills;
   $('rEvo').textContent=Object.values(G.weapons).filter(w=>w.evo).length;$('rSlots').innerHTML=slotsHTML();
   const sec=Math.floor(G.endless?G.t:Math.min(G.t,GOAL)),bs=+(store.get(bestKey(G.diff,'_s',G.endless))||-1),bk=+(store.get(bestKey(G.diff,'_k',G.endless))||0);
   if(!z&&(sec>bs||(sec===bs&&G.kills>bk))){store.set(bestKey(G.diff,'_s',G.endless),sec);store.set(bestKey(G.diff,'_k',G.endless),G.kills);store.set(bestKey(G.diff,'',G.endless),fmt(sec)+'・撃破'+G.kills+'・Lv'+G.P.lv)}
@@ -762,6 +773,16 @@ function endGame(win){G.won=win;G.state='over';$('hud').classList.add('hidden');
 $('start').addEventListener('click',()=>{selectedEndless=false;ddsEntry=null;openDifficulty();});
 $('endlessStart').addEventListener('click',()=>{selectedEndless=true;ddsEntry=null;openDifficulty();});$('again').addEventListener('click',()=>openDifficulty(true));$('back').addEventListener('click',toTitle);
 $('pauseBtn').addEventListener('click',pauseGame);$('resume').addEventListener('click',resumeGame);$('toTitle').addEventListener('click',toTitle);
+$('endlessFinish').addEventListener('click',()=>{
+  if(G?.endless&&G.state==='pause'){showFinishConfirm(true);$('endlessFinishCancel').focus();}
+});
+$('endlessFinishCancel').addEventListener('click',()=>{
+  if(G?.endless&&G.state==='pause'){showFinishConfirm(false);$('endlessFinish').focus();}
+});
+$('endlessFinishSave').addEventListener('click',()=>{
+  if(!G?.endless||G.state!=='pause'||$('endlessFinishConfirm').classList.contains('hidden'))return;
+  showFinishConfirm(false);endGame(false,true);$('again').focus();
+});
 const soundLabel=()=>{const label='音：'+(muted?'OFF':'ON');$('sound').textContent=label;$('optionSound').textContent=label;$('optionSound').setAttribute('aria-pressed',String(!muted));$('seVolume').value=Math.round(effectVolume*100);$('seValue').textContent=Math.round(effectVolume*100)+'%';};soundLabel();
 $('sound').addEventListener('click',toggleSound);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseGame()});
