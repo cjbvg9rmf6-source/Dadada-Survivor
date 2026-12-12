@@ -174,7 +174,7 @@ h2{font-family:"Dela Gothic One",sans-serif;font-size:32px;line-height:1.05;marg
     <div class="dadada-title-menu"><button class="btn" id="optionsOpen">オプション</button><button class="btn" id="skillOpen">スキルツリー</button><button class="btn" id="howOpen">遊び方</button></div>
     <div class="ddsTitleBtns"><button id="ddsStart" class="btn" type="button">ボスステージ</button><button id="ddsBookOpen" class="btn" type="button">図鑑</button><button id="ddsPracticeOpen" class="btn" type="button">ボス練習</button></div>
     <p class="note" id="best"></p>
-    <p class="note" id="fan-work-notice">非公式の二次創作作品です <span class="title-build" aria-label="バージョン f55525b74f">Ver. f55525b74f</span></p>
+    <p class="note" id="fan-work-notice">非公式の二次創作作品です <span class="title-build" aria-label="バージョン 9c8313b963">Ver. 9c8313b963</span></p>
   </div>
 </div>
 
@@ -707,12 +707,18 @@ function sfx(k){if(muted||!AC||effectVolume<=0)return;const n=AC.currentTime,gap
 
 /* ---------- 入力 ---------- */
 const keys={};const joy={on:false,id:null,ox:0,oy:0,x:0,y:0};
+function resetControlInput(){
+ for(const key of Object.keys(keys))delete keys[key];
+ const id=joy.id;joy.on=false;joy.id=null;
+ if(id!==null&&cv.hasPointerCapture?.(id)){try{cv.releasePointerCapture(id)}catch(_){}}
+}
+addEventListener('blur',resetControlInput);
 addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==='q'&&!e.repeat)ddsCall();if(e.key==='Escape'){if(activeMenu==='storyLandscapeMenu')storyOpenAreas();else if(activeMenu==='storyStagesMenu'||activeMenu==='storyAreasMenu')menuShow('title',activeMenu==='storyStagesMenu'?'start':'areasStart');else if(activeMenu==='ddsStage')menuShow('title','ddsStart');else if(activeMenu==='ddsAssist')ddsGoStages();else if(activeMenu==='ddsBook')$('ddsBookBack').click();else if(activeMenu==='difficulty')backDifficulty();else if(activeMenu==='howTo')menuShow('title','howOpen');else if(activeMenu==='skillTree'){if(selectedTreeGroup)backTreeDetail();else menuShow('title','skillOpen');}else if(activeMenu==='titleOptions')menuShow('title',lastTitleControl);else if(G?.state==='play')pauseGame();else if(G?.state==='pause')resumeGame();}});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
 cv.addEventListener('pointerdown',e=>{if(G?.state!=='play')return;ensureAudio();if(joy.on)return;joy.on=true;joy.id=e.pointerId;joy.ox=joy.x=e.clientX;joy.oy=joy.y=e.clientY;try{cv.setPointerCapture(e.pointerId)}catch(_){}});
 cv.addEventListener('pointermove',e=>{if(joy.on&&e.pointerId===joy.id){joy.x=e.clientX;joy.y=e.clientY}});
 const joyEnd=e=>{if(e.pointerId===joy.id){joy.on=false;joy.id=null}};
-cv.addEventListener('pointerup',joyEnd);cv.addEventListener('pointercancel',joyEnd);
+cv.addEventListener('pointerup',joyEnd);cv.addEventListener('pointercancel',joyEnd);cv.addEventListener('lostpointercapture',joyEnd);
 function moveVec(){let x=0,y=0;
   if(keys.a||keys.arrowleft)x--;if(keys.d||keys.arrowright)x++;if(keys.w||keys.arrowup)y--;if(keys.s||keys.arrowdown)y++;
   if(x||y){const l=Math.hypot(x,y);return[x/l,y/l]}
@@ -897,12 +903,12 @@ function applyChoice(c){const P=G.P;
 /* ---------- 画面遷移 ---------- */
 function showBest(){const b=store.get(bestKey(selectedDiff,''));$('best').textContent=b?'ベスト（'+DIFFICULTIES[selectedDiff].label+'）：'+b:'';}
 showBest();
-function startGame(){ensureAudio();newGame();if(ddsEntry?.origin)storyRunInit(ddsEntry);else if(ddsEntry)ddsRunInit(ddsEntry);else {const id=ddsProgress.beaten.has(survivalAssist)?survivalAssist:null;if(id)G.support={assist:id,used:false,flash:null};ddsHud();}S=stats();activeMenu=null;[...menuPages,'result','pause','lvl'].forEach(i=>$(i).classList.add('hidden'));$('hud').classList.remove('hidden');}
+function startGame(){resetControlInput();ensureAudio();newGame();if(ddsEntry?.origin)storyRunInit(ddsEntry);else if(ddsEntry)ddsRunInit(ddsEntry);else {const id=ddsProgress.beaten.has(survivalAssist)?survivalAssist:null;if(id)G.support={assist:id,used:false,flash:null};ddsHud();}S=stats();activeMenu=null;[...menuPages,'result','pause','lvl'].forEach(i=>$(i).classList.add('hidden'));$('hud').classList.remove('hidden');}
 function showFinishConfirm(show){
   $('pauseActions').classList.toggle('hidden',show);
   $('endlessFinishConfirm').classList.toggle('hidden',!show);
 }
-function pauseGame(){if(!G||G.state!=='play')return;G.state='pause';showFinishConfirm(false);
+function pauseGame(){if(!G||G.state!=='play')return;resetControlInput();G.state='pause';showFinishConfirm(false);
   $('toTitle').textContent=G.dds?.practice?'ボスを選び直す':'タイトルへ';$('toTitle').classList.toggle('hidden',G.endless);$('endlessFinish').classList.toggle('hidden',!G.endless);$('pauseInfo').textContent=fmt(G.t)+'／Lv '+G.P.lv+'／撃破 '+G.kills;$('pause').classList.remove('hidden')}
 function resumeGame(){if(!G||G.state!=='pause'||!$('endlessFinishConfirm').classList.contains('hidden'))return;$('pause').classList.add('hidden');G.state='play';if(G.pendingLv>0)openLevelUp()}
 function toTitle(){const practice=G?.dds?.practice,run=G?.story;G=null;ddsEntry=null;ddsDiff=false;selectedEndless=false;['result','pause','lvl','hud','ddsBattle'].forEach(i=>$(i).classList.add('hidden'));if(practice){openBossPractice();return;}if(run){storyReturn(run);return;}menuShow('title','start');showBest()}
@@ -982,7 +988,7 @@ $('endlessFinishSave').addEventListener('click',()=>{
 });
 const soundLabel=()=>{const label='音：'+(muted?'OFF':'ON');$('sound').textContent=label;$('optionSound').textContent=label;$('optionSound').setAttribute('aria-pressed',String(!muted));$('seVolume').value=Math.round(effectVolume*100);$('seValue').textContent=Math.round(effectVolume*100)+'%';};soundLabel();
 $('sound').addEventListener('click',toggleSound);
-document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseGame()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){resetControlInput();pauseGame()}});
 function slotsHTML(){let h='';for(const k in G.weapons){const w=G.weapons[k];h+=`<span class="sl ${w.evo?'e':'w'}">${iconHTML(w.evo?'evo':'weapon',k,WEAPONS[k].g)}<b>${w.evo?'★':w.lv}</b></span>`}
   for(const k in G.passives)h+=`<span class="sl p">${iconHTML('passive',k,PASSIVES[k].g)}<b>${G.passives[k]}</b></span>`;return h}
 function hud(dt){hudT-=dt;if(hudT>0&&!hudDirty)return;hudT=.1;const P=G.P;$('xpf').style.width=(P.xp/P.next*100)+'%';$('lv').textContent='Lv '+P.lv;$('time').textContent=fmt(G.t)+(G.endless||G.dds?.practice||G.dds?.level===5?' ∞':'');$('kills').textContent='撃破 '+G.kills;
