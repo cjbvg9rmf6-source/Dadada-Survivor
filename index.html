@@ -92,6 +92,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .row{display:flex;align-items:center;gap:8px;margin-top:6px;font-weight:800;text-shadow:0 2px 0 #000a}
 #lv{color:var(--mint)}#time{flex:1;text-align:center;font-family:"Dela Gothic One",sans-serif;font-size:20px;letter-spacing:.04em}
 #pauseBtn{pointer-events:auto;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:#0007;font-size:16px}
+#speedBtn{pointer-events:auto;touch-action:manipulation;min-width:44px;height:44px;padding-inline:6px;border:1px solid var(--line);border-radius:12px;background:#0007;color:#fff;font-size:14px;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
+#speedBtn[data-speed="2"],#speedBtn[data-speed="4"]{background:#43304e;color:#ffe2a1;border-color:#d39db9}
+#speedBtn:focus-visible{outline:2px solid #f7d997;outline-offset:2px}
 #slots{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
 .sl{position:relative;width:28px;height:28px;border-radius:7px;display:grid;place-items:center;font-size:14px;font-weight:800;background:#0008;border:1px solid var(--line)}
 .sl.w{color:var(--pink)}.sl.p{color:var(--mint)}.sl.e{background:var(--pink);color:#fff;border-color:#fff}
@@ -99,7 +102,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 </style>
 <div id="hud" class="hidden">
   <div class="xp"><i id="xpf"></i></div>
-  <div class="row"><span id="lv">Lv 1</span><span id="time">00:00</span><span id="kills">撃破 0</span><button id="pauseBtn" aria-label="一時停止">II</button></div>
+  <div class="row"><span id="lv">Lv 1</span><span id="time">00:00</span><span id="kills">撃破 0</span><button id="speedBtn" type="button" data-speed="1" aria-label="ゲーム速度：1倍速。次は2倍速" aria-keyshortcuts="V" title="ゲーム速度：1→2→4倍速（Vキー）">1×</button><button id="pauseBtn" aria-label="一時停止">II</button></div>
   <div id="ddsBattle" class="hidden"><span id="ddsObjective"></span><button id="ddsCall" type="button">アシスト</button></div>
   <div id="slots"></div>
 </div>
@@ -174,7 +177,7 @@ h2{font-family:"Dela Gothic One",sans-serif;font-size:32px;line-height:1.05;marg
     <div class="dadada-title-menu"><button class="btn" id="optionsOpen">オプション</button><button class="btn" id="skillOpen">スキルツリー</button><button class="btn" id="howOpen">遊び方</button></div>
     <div class="ddsTitleBtns"><button id="ddsStart" class="btn" type="button">ボスステージ</button><button id="ddsBookOpen" class="btn" type="button">図鑑</button><button id="ddsPracticeOpen" class="btn" type="button">ボス練習</button></div>
     <p class="note" id="best"></p>
-    <p class="note" id="fan-work-notice">非公式の二次創作作品です <span class="title-build" aria-label="バージョン 9c8313b963">Ver. 9c8313b963</span></p>
+    <p class="note" id="fan-work-notice">非公式の二次創作作品です <span class="title-build" aria-label="バージョン DDS-SPD01">Ver. DDS-SPD01</span></p>
   </div>
 </div>
 
@@ -713,7 +716,7 @@ function resetControlInput(){
  if(id!==null&&cv.hasPointerCapture?.(id)){try{cv.releasePointerCapture(id)}catch(_){}}
 }
 addEventListener('blur',resetControlInput);
-addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==='q'&&!e.repeat)ddsCall();if(e.key==='Escape'){if(activeMenu==='storyLandscapeMenu')storyOpenAreas();else if(activeMenu==='storyStagesMenu'||activeMenu==='storyAreasMenu')menuShow('title',activeMenu==='storyStagesMenu'?'start':'areasStart');else if(activeMenu==='ddsStage')menuShow('title','ddsStart');else if(activeMenu==='ddsAssist')ddsGoStages();else if(activeMenu==='ddsBook')$('ddsBookBack').click();else if(activeMenu==='difficulty')backDifficulty();else if(activeMenu==='howTo')menuShow('title','howOpen');else if(activeMenu==='skillTree'){if(selectedTreeGroup)backTreeDetail();else menuShow('title','skillOpen');}else if(activeMenu==='titleOptions')menuShow('title',lastTitleControl);else if(G?.state==='play')pauseGame();else if(G?.state==='pause')resumeGame();}});
+addEventListener('keydown',e=>{const key=e.key.toLowerCase();if(key==='v'&&G?.state==='play'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();cyclePlaySpeed();return;}keys[key]=true;if(e.key.toLowerCase()==='q'&&!e.repeat)ddsCall();if(e.key==='Escape'){if(activeMenu==='storyLandscapeMenu')storyOpenAreas();else if(activeMenu==='storyStagesMenu'||activeMenu==='storyAreasMenu')menuShow('title',activeMenu==='storyStagesMenu'?'start':'areasStart');else if(activeMenu==='ddsStage')menuShow('title','ddsStart');else if(activeMenu==='ddsAssist')ddsGoStages();else if(activeMenu==='ddsBook')$('ddsBookBack').click();else if(activeMenu==='difficulty')backDifficulty();else if(activeMenu==='howTo')menuShow('title','howOpen');else if(activeMenu==='skillTree'){if(selectedTreeGroup)backTreeDetail();else menuShow('title','skillOpen');}else if(activeMenu==='titleOptions')menuShow('title',lastTitleControl);else if(G?.state==='play')pauseGame();else if(G?.state==='pause')resumeGame();}});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
 cv.addEventListener('pointerdown',e=>{if(G?.state!=='play')return;ensureAudio();if(joy.on)return;joy.on=true;joy.id=e.pointerId;joy.ox=joy.x=e.clientX;joy.oy=joy.y=e.clientY;try{cv.setPointerCapture(e.pointerId)}catch(_){}});
 cv.addEventListener('pointermove',e=>{if(joy.on&&e.pointerId===joy.id){joy.x=e.clientX;joy.y=e.clientY}});
@@ -727,9 +730,31 @@ function moveVec(){let x=0,y=0;
 
 /* ---------- ゲーム状態 ---------- */
 let G=null,S=null,uid=0,hudDirty=true,hudT=0;
+const PLAY_SPEEDS=[1,2,4],PLAY_STEP=1/60,MAX_FRAME_DT=.05,MAX_PLAY_STEPS=12;
+let playBudget=0,last=performance.now();
+function resetPlayClock(){playBudget=0;last=performance.now();}
+function syncPlaySpeed(){
+ const b=$('speedBtn'),speed=G?.playSpeed??1,next=PLAY_SPEEDS[(PLAY_SPEEDS.indexOf(speed)+1)%PLAY_SPEEDS.length];
+ b.textContent=speed+'×';b.dataset.speed=String(speed);
+ b.setAttribute('aria-label','ゲーム速度：'+speed+'倍速。次は'+next+'倍速');
+}
+function cyclePlaySpeed(){
+ if(G?.state!=='play')return;
+ G.playSpeed=PLAY_SPEEDS[(PLAY_SPEEDS.indexOf(G.playSpeed)+1)%PLAY_SPEEDS.length];
+ syncPlaySpeed();
+}
+function stepPlay(dt){
+ const run=G;
+ playBudget+=dt*run.playSpeed;
+ for(let n=0;n<MAX_PLAY_STEPS&&playBudget+1e-10>=PLAY_STEP;n++){
+  playBudget=Math.max(0,playBudget-PLAY_STEP);
+  update(PLAY_STEP);
+  if(G!==run||run.state!=='play'){playBudget=0;break;}
+ }
+}
 const needXp=lv=>Math.floor(5+lv*4+lv*lv*.5);
 function newGame(){
-  G={t:0,state:'play',diff:ddsEntry?.practiceDifficulty??selectedDiff,endless:selectedEndless&&!ddsEntry,endlessBossAt:180,kills:0,spawnAcc:0,nextElite:70,nextWave:60,bossTimes:[180,360,540],bossN:0,boss:null,banner:null,shake:0,
+  G={t:0,state:'play',playSpeed:1,diff:ddsEntry?.practiceDifficulty??selectedDiff,endless:selectedEndless&&!ddsEntry,endlessBossAt:180,kills:0,spawnAcc:0,nextElite:70,nextWave:60,bossTimes:[180,360,540],bossN:0,boss:null,banner:null,shake:0,
     P:{x:0,y:0,r:14,hp:100,maxHp:100,face:1,inv:0,lv:1,xp:0,next:needXp(1),mx:1,my:0,moving:false,regen:0},
     en:[],pr:[],eb:[],gems:[],items:[],fx:[],txt:[],weapons:{heart:{lv:1,cd:.3,evo:false}},passives:{}};
   hudDirty=true;
@@ -893,7 +918,7 @@ let curCh=[];
 function openLevelUp(){G.state='lvl';joy.on=false;joy.id=null;curCh=choices();$('cards').innerHTML=curCh.map(cardHTML).join('');$('lvl').classList.remove('hidden');
   sfx(curCh.some(c=>c.t==='e')?'evo':'lvl');setTimeout(()=>{for(const b of $('cards').children)b.disabled=false},350);}
 $('cards').addEventListener('click',e=>{const b=e.target.closest('.card');if(!b||b.disabled||!G||G.state!=='lvl')return;applyChoice(curCh[+b.dataset.i]);G.pendingLv--;
-  if(G.pendingLv>0)openLevelUp();else{$('lvl').classList.add('hidden');G.state='play';}});
+  if(G.pendingLv>0)openLevelUp();else{$('lvl').classList.add('hidden');G.state='play';resetPlayClock();}});
 function applyChoice(c){const P=G.P;
   if(c.t==='w'){if(!G.weapons[c.k])G.weapons[c.k]={lv:1,cd:.2,evo:false};else G.weapons[c.k].lv++}
   else if(c.t==='p'){G.passives[c.k]=(G.passives[c.k]||0)+1;if(c.k==='hp'){P.maxHp+=20;P.hp+=20}}
@@ -903,14 +928,14 @@ function applyChoice(c){const P=G.P;
 /* ---------- 画面遷移 ---------- */
 function showBest(){const b=store.get(bestKey(selectedDiff,''));$('best').textContent=b?'ベスト（'+DIFFICULTIES[selectedDiff].label+'）：'+b:'';}
 showBest();
-function startGame(){resetControlInput();ensureAudio();newGame();if(ddsEntry?.origin)storyRunInit(ddsEntry);else if(ddsEntry)ddsRunInit(ddsEntry);else {const id=ddsProgress.beaten.has(survivalAssist)?survivalAssist:null;if(id)G.support={assist:id,used:false,flash:null};ddsHud();}S=stats();activeMenu=null;[...menuPages,'result','pause','lvl'].forEach(i=>$(i).classList.add('hidden'));$('hud').classList.remove('hidden');}
+function startGame(){resetControlInput();ensureAudio();newGame();resetPlayClock();syncPlaySpeed();if(ddsEntry?.origin)storyRunInit(ddsEntry);else if(ddsEntry)ddsRunInit(ddsEntry);else {const id=ddsProgress.beaten.has(survivalAssist)?survivalAssist:null;if(id)G.support={assist:id,used:false,flash:null};ddsHud();}S=stats();activeMenu=null;[...menuPages,'result','pause','lvl'].forEach(i=>$(i).classList.add('hidden'));$('hud').classList.remove('hidden');}
 function showFinishConfirm(show){
   $('pauseActions').classList.toggle('hidden',show);
   $('endlessFinishConfirm').classList.toggle('hidden',!show);
 }
-function pauseGame(){if(!G||G.state!=='play')return;resetControlInput();G.state='pause';showFinishConfirm(false);
+function pauseGame(){if(!G||G.state!=='play')return;resetControlInput();G.state='pause';resetPlayClock();showFinishConfirm(false);
   $('toTitle').textContent=G.dds?.practice?'ボスを選び直す':'タイトルへ';$('toTitle').classList.toggle('hidden',G.endless);$('endlessFinish').classList.toggle('hidden',!G.endless);$('pauseInfo').textContent=fmt(G.t)+'／Lv '+G.P.lv+'／撃破 '+G.kills;$('pause').classList.remove('hidden')}
-function resumeGame(){if(!G||G.state!=='pause'||!$('endlessFinishConfirm').classList.contains('hidden'))return;$('pause').classList.add('hidden');G.state='play';if(G.pendingLv>0)openLevelUp()}
+function resumeGame(){if(!G||G.state!=='pause'||!$('endlessFinishConfirm').classList.contains('hidden'))return;$('pause').classList.add('hidden');G.state='play';resetPlayClock();if(G.pendingLv>0)openLevelUp()}
 function toTitle(){const practice=G?.dds?.practice,run=G?.story;G=null;ddsEntry=null;ddsDiff=false;selectedEndless=false;['result','pause','lvl','hud','ddsBattle'].forEach(i=>$(i).classList.add('hidden'));if(practice){openBossPractice();return;}if(run){storyReturn(run);return;}menuShow('title','start');showBest()}
 const CLEAR_DURATION=3.80;
 const CLEAR_KISS_RELEASE=1.30;
@@ -975,7 +1000,7 @@ function endGame(win,manual=false,preview=false){if(!G||G.state==='over'||G.stat
 $('clearSceneNext').addEventListener('click',()=>{if(G?.state==='celebrate')showFinalResult();});
 $('start').addEventListener('click',()=>storyOpenMenu(true));
 $('endlessStart').addEventListener('click',()=>{selectedEndless=true;ddsEntry=null;openDifficulty();});$('again').addEventListener('click',()=>{if(G?.dds?.practice&&ddsEntry?.practice){startGame();return;}openDifficulty(true)});$('back').addEventListener('click',toTitle);
-$('pauseBtn').addEventListener('click',pauseGame);$('resume').addEventListener('click',resumeGame);$('toTitle').addEventListener('click',toTitle);
+$('speedBtn').addEventListener('click',cyclePlaySpeed);$('pauseBtn').addEventListener('click',pauseGame);$('resume').addEventListener('click',resumeGame);$('toTitle').addEventListener('click',toTitle);
 $('endlessFinish').addEventListener('click',()=>{
   if(G?.endless&&G.state==='pause'){showFinishConfirm(true);$('endlessFinishCancel').focus();}
 });
@@ -2721,9 +2746,13 @@ function storyBind(){
 
 storyBind();
 /* ---------- ループ ---------- */
-let last=performance.now();
-function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
-  if(G?.state==='celebrate'){tickClearScene(dt)}else if(G?.state==='play'){update(dt)}if(G&&G.state!=='over'&&G.state!=='celebrate')hud(dt);if(!S&&G)S=stats();if(!S)S={area:1};render(dt,now);requestAnimationFrame(loop);}
+function loop(now){
+  const dt=Math.max(0,Math.min(MAX_FRAME_DT,(now-last)/1000));last=now;
+  if(G?.state==='play')stepPlay(dt);
+  else {playBudget=0;if(G?.state==='celebrate')tickClearScene(dt);}
+  if(G&&G.state!=='over'&&G.state!=='celebrate')hud(dt);
+  if(!S&&G)S=stats();if(!S)S={area:1};render(dt,now);requestAnimationFrame(loop);
+}
 requestAnimationFrame(loop);
 }
 </script>
