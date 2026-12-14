@@ -177,7 +177,7 @@ h2{font-family:"Dela Gothic One",sans-serif;font-size:32px;line-height:1.05;marg
     <div class="dadada-title-menu"><button class="btn" id="optionsOpen">オプション</button><button class="btn" id="skillOpen">スキルツリー</button><button class="btn" id="howOpen">遊び方</button></div>
     <div class="ddsTitleBtns"><button id="ddsStart" class="btn" type="button">ボスステージ</button><button id="ddsBookOpen" class="btn" type="button">図鑑</button><button id="ddsPracticeOpen" class="btn" type="button">ボス練習</button></div>
     <p class="note" id="best"></p>
-    <p class="note" id="fan-work-notice">非公式の二次創作作品です <span class="title-build" aria-label="バージョン DDS-PX02">Ver. DDS-PX02</span></p>
+    <p class="note" id="fan-work-notice">非公式の二次創作作品です <span class="title-build" aria-label="バージョン DDS-VIS01">Ver. DDS-VIS01</span></p>
   </div>
 </div>
 
@@ -716,7 +716,7 @@ function resetControlInput(){
  if(id!==null&&cv.hasPointerCapture?.(id)){try{cv.releasePointerCapture(id)}catch(_){}}
 }
 addEventListener('blur',resetControlInput);
-addEventListener('keydown',e=>{const key=e.key.toLowerCase();if(key==='v'&&G?.state==='play'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();cyclePlaySpeed();return;}keys[key]=true;if(e.key.toLowerCase()==='q'&&!e.repeat)ddsCall();if(e.key==='Escape'){if(activeMenu==='storyLandscapeMenu')storyOpenAreas();else if(activeMenu==='storyStagesMenu'||activeMenu==='storyAreasMenu')menuShow('title',activeMenu==='storyStagesMenu'?'start':'areasStart');else if(activeMenu==='ddsStage')menuShow('title','ddsStart');else if(activeMenu==='ddsAssist')ddsGoStages();else if(activeMenu==='ddsBook')$('ddsBookBack').click();else if(activeMenu==='difficulty')backDifficulty();else if(activeMenu==='howTo')menuShow('title','howOpen');else if(activeMenu==='skillTree'){if(selectedTreeGroup)backTreeDetail();else menuShow('title','skillOpen');}else if(activeMenu==='titleOptions')menuShow('title',lastTitleControl);else if(G?.state==='play')pauseGame();else if(G?.state==='pause')resumeGame();}});
+addEventListener('keydown',e=>{const key=e.key.toLowerCase();if(key==='v'&&G?.state==='play'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();cyclePlaySpeed();return;}keys[key]=true;if(e.key.toLowerCase()==='q'&&!e.repeat)ddsCall();if(e.key==='Escape'&&!e.repeat){if(activeMenu==='storyLandscapeMenu')storyOpenAreas();else if(activeMenu==='storyStagesMenu'||activeMenu==='storyAreasMenu')menuShow('title',activeMenu==='storyStagesMenu'?'start':'areasStart');else if(activeMenu==='ddsStage')menuShow('title','ddsStart');else if(activeMenu==='ddsAssist')ddsGoStages();else if(activeMenu==='ddsBook')$('ddsBookBack').click();else if(activeMenu==='difficulty')backDifficulty();else if(activeMenu==='howTo')menuShow('title','howOpen');else if(activeMenu==='skillTree'){if(selectedTreeGroup)backTreeDetail();else menuShow('title','skillOpen');}else if(activeMenu==='titleOptions')menuShow('title',lastTitleControl);else if(G?.state==='play')pauseGame();else if(G?.state==='pause')resumeGame();}});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
 cv.addEventListener('pointerdown',e=>{if(G?.state!=='play')return;ensureAudio();if(joy.on)return;joy.on=true;joy.id=e.pointerId;joy.ox=joy.x=e.clientX;joy.oy=joy.y=e.clientY;try{cv.setPointerCapture(e.pointerId)}catch(_){}});
 cv.addEventListener('pointermove',e=>{if(joy.on&&e.pointerId===joy.id){joy.x=e.clientX;joy.y=e.clientY}});
@@ -2635,6 +2635,42 @@ function storyMuseumBounds(m,img){
  const fullWidth=Math.max(m.width/.45,m.height*img.naturalWidth/img.naturalHeight);
  return [-fullWidth/2,-m.height/2,fullWidth,m.height];
 }
+// A low-contrast wash on the central lawn only. Preserve all art and geometry.
+const gardenLawnWashCache=new WeakMap();
+function storyGardenLawnWash(c,m){
+ const rx=m.width*.37,ry=m.height*.33,y=m.height*.075;
+ c.save();c.translate(0,y);c.scale(rx,ry);
+ let wash=gardenLawnWashCache.get(c);
+ if(!wash){
+  const tile=document.createElement('canvas');
+  tile.width=tile.height=128;
+  const g=tile.getContext('2d');
+  if(!g){c.restore();return;}
+  const fade=g.createRadialGradient(64,64,0,64,64,64);
+  fade.addColorStop(0,'rgba(15,39,36,0.46)');
+  fade.addColorStop(.60,'rgba(15,39,36,0.34)');
+  fade.addColorStop(1,'rgba(15,39,36,0)');
+  g.fillStyle=fade;g.fillRect(0,0,128,128);
+  wash=tile;gardenLawnWashCache.set(c,wash);
+ }
+ c.drawImage(wash,-1,-1,2,2);c.restore();
+}
+// Warm pools from the existing lamps. Draw before actors, and mirror with the street tile.
+const paradeLampWashCache=new WeakMap();
+function storyParadeLampWash(c,size){
+ let tile=paradeLampWashCache.get(c);
+ if(!tile){
+  tile=document.createElement('canvas');tile.width=tile.height=96;
+  const g=tile.getContext('2d');if(!g)return;
+  const fade=g.createRadialGradient(48,48,0,48,48,48);
+  fade.addColorStop(0,'rgba(233,192,130,0.29)');
+  fade.addColorStop(.52,'rgba(233,192,130,0.17)');
+  fade.addColorStop(1,'rgba(233,192,130,0)');
+  g.fillStyle=fade;g.fillRect(0,0,96,96);paradeLampWashCache.set(c,tile);
+ }
+ const w=size*.62,h=size*.54;
+ for(const [x,y] of [[-.15,-.145],[.21,.14]])c.drawImage(tile,x*size-w/2,y*size-h/2,w,h);
+}
 function storyPaintBitmap(c,m,cx,cy,xr,yr){
  const key=storyArtKey(m),img=STORY_ART[key];
  if(!img?.naturalWidth)return false;
@@ -2647,7 +2683,7 @@ function storyPaintBitmap(c,m,cx,cy,xr,yr){
   c.save();c.beginPath();c.rect(-hw,cy-yr,m.width,yr*2);c.clip();
   for(let i=Math.floor((left+size/2)/size);i<=Math.floor((right+size/2)/size);i++){
    c.save();c.translate(i*size,0);if(Math.abs(i)%2)c.scale(-1,1);
-   c.drawImage(img,-size/2,-paintedHeight*.49,size+.25,paintedHeight);c.restore();
+   c.drawImage(img,-size/2,-paintedHeight*.49,size+.25,paintedHeight);storyParadeLampWash(c,size);c.restore();
   }
   c.restore();
   return true;
@@ -2656,6 +2692,7 @@ function storyPaintBitmap(c,m,cx,cy,xr,yr){
   // Keep the illustrated fence outside the unchanged square movement bounds.
   const paintedWidth=m.width/.88,paintedHeight=m.height/.88;
   c.drawImage(img,-paintedWidth/2,-paintedHeight/2,paintedWidth,paintedHeight);
+  storyGardenLawnWash(c,m);
   return true;
  }
  if(key==='museum'){
