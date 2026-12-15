@@ -177,7 +177,7 @@ h2{font-family:"Dela Gothic One",sans-serif;font-size:32px;line-height:1.05;marg
     <div class="dadada-title-menu"><button class="btn" id="optionsOpen">オプション</button><button class="btn" id="skillOpen">スキルツリー</button><button class="btn" id="howOpen">遊び方</button></div>
     <div class="ddsTitleBtns"><button id="ddsStart" class="btn" type="button">ボスステージ</button><button id="ddsBookOpen" class="btn" type="button">図鑑</button><button id="ddsPracticeOpen" class="btn" type="button">ボス練習</button></div>
     <p class="note" id="best"></p>
-    <p class="note" id="fan-work-notice">非公式の二次創作作品です <span class="title-build" aria-label="バージョン DDS-VIS02">Ver. DDS-VIS02</span></p>
+    <p class="note" id="fan-work-notice">非公式の二次創作作品です <span class="title-build" aria-label="バージョン DDS-SPD02">Ver. DDS-SPD02</span></p>
   </div>
 </div>
 
@@ -249,7 +249,7 @@ h2{font-family:"Dela Gothic One",sans-serif;font-size:32px;line-height:1.05;marg
 <section id="ddsStage" class="screen hidden ddsPage" aria-labelledby="ddsStageHeading"><div class="panel">
 <h2 id="ddsStageHeading">ボスステージ</h2><p class="note">ボスに会うと図鑑登録。倒すとアシスト解禁。</p>
 <div id="ddsStageList"><button class="btn" id="ddsStage1" data-dds-level="1" type="button"><b>Lv.1</b><span>デュラハン<small>中ボス5体</small></span></button><button class="btn" id="ddsStage2" data-dds-level="2" type="button"><b>Lv.2</b><span>妖狐 or サキュバス<small>中ボス5体</small></span></button><button class="btn" id="ddsStage3" data-dds-level="3" type="button"><b>Lv.3</b><span>アルカード<small>中ボス8体</small></span></button><button class="btn" id="ddsStage4" data-dds-level="4" type="button"><b>Lv.4</b><span>マスターアルカード<small>セイレーン・駄天使</small></span></button><button class="btn" id="ddsStage5" data-dds-level="5" type="button"><b>Lv.5</b><span>ボスラッシュ<small>全27戦・時間無制限</small></span></button></div><p class="note">Lv.5は時間無制限。全ボス討伐でクリア。</p>
-<div class="ddsActions"><button id="ddsStageBook" class="btn" type="button">図鑑</button><button id="ddsStageBack" class="btn" type="button">戻る</button></div></div></section>
+<div class="runSpeedChoice" role="group" aria-label="ゲーム開始時の速度"><span>速度</span><button type="button" data-run-speed="1" aria-label="1倍速" aria-pressed="true">1×</button><button type="button" data-run-speed="2" aria-label="2倍速" aria-pressed="false">2×</button><button type="button" data-run-speed="4" aria-label="4倍速" aria-pressed="false">4×</button></div><div class="ddsActions"><button id="ddsStageBook" class="btn" type="button">図鑑</button><button id="ddsStageBack" class="btn" type="button">戻る</button></div></div></section>
 <section id="ddsPractice" class="screen hidden ddsPage" aria-labelledby="ddsPracticeHeading"><div class="panel">
 <h2 id="ddsPracticeHeading">ボス練習</h2>
 <label class="ddsPracticeField" for="ddsPracticeSelect">相手</label><select id="ddsPracticeSelect"></select>
@@ -301,6 +301,12 @@ h2{font-family:"Dela Gothic One",sans-serif;font-size:32px;line-height:1.05;marg
 <div id="ddsBookList" class="ddsTiles"></div></div><div id="ddsBookDetail" class="hidden"></div></div>
 <button id="ddsBookBack" class="btn" type="button">戻る</button></div></section>
 <style id="story-style">
+.runSpeedChoice{display:flex;align-items:center;justify-content:center;gap:6px;margin:6px 0;color:#fff0db;font-size:14px;}
+.runSpeedChoice button{min-height:40px;min-width:46px;border:1px solid #bc89b4;border-radius:8px;background:#322141;color:#fff0db;font:inherit;font-weight:700;}
+.runSpeedChoice button[aria-pressed=true]{border-color:#ffeba4;box-shadow:inset 0 0 0 1px #ffeba4;background:#75415e;}
+.runSpeedChoice button:focus-visible{outline:2px solid #fff;outline-offset:2px;}
+@media (orientation:landscape) and (max-height:430px){.runSpeedChoice{margin:4px 0}.runSpeedChoice button{min-height:36px}}
+
 .storyMenu .panel{width:min(94vw,493px);padding:clamp(10px,2vh,20px);border-color:#b583c0}
 .storyMenu h2{margin:0 0 8px;color:#ffdfa9;font-size:clamp(20px,5vw,30px)}
 .storyMenu p{margin:5px 0;line-height:1.25;font-size:15px}
@@ -326,11 +332,11 @@ h2{font-family:"Dela Gothic One",sans-serif;font-size:32px;line-height:1.05;marg
  <div class="storyNav"><button class="btn" type="button" id="storyPrev">前へ</button><strong id="storyChapter"></strong><button class="btn" type="button" id="storyNext">次へ</button></div>
  <p id="storyStatus"></p><div id="storyStages" aria-label="ステージ選択"></div>
  <p id="storyGoal" aria-live="polite"></p><p id="storyUnlock"></p>
- <div class="storyActions"><button id="storyBack" class="btn" type="button">タイトルへ</button><button id="storyGo" class="btn main" type="button">このステージへ</button></div></div>
+ <div class="runSpeedChoice" role="group" aria-label="ゲーム開始時の速度"><span>速度</span><button type="button" data-run-speed="1" aria-label="1倍速" aria-pressed="true">1×</button><button type="button" data-run-speed="2" aria-label="2倍速" aria-pressed="false">2×</button><button type="button" data-run-speed="4" aria-label="4倍速" aria-pressed="false">4×</button></div><div class="storyActions"><button id="storyBack" class="btn" type="button">タイトルへ</button><button id="storyGo" class="btn main" type="button">このステージへ</button></div></div>
 </section>
 <section id="storyAreasMenu" class="screen hidden dadaMenu storyMenu" aria-labelledby="storyAreasTitle">
  <div class="panel"><h2 id="storyAreasTitle">4つのエリア</h2><p>規定時間を生き延び、ボスを全員倒す。</p><div id="storyAreaList"></div>
- <div class="storyActions"><button id="storyAreasBack" class="btn" type="button">タイトルへ</button><button id="storyLandscapeOpen" class="btn main" type="button">4エリアの景観を見る</button></div></div>
+ <div class="runSpeedChoice" role="group" aria-label="ゲーム開始時の速度"><span>速度</span><button type="button" data-run-speed="1" aria-label="1倍速" aria-pressed="true">1×</button><button type="button" data-run-speed="2" aria-label="2倍速" aria-pressed="false">2×</button><button type="button" data-run-speed="4" aria-label="4倍速" aria-pressed="false">4×</button></div><div class="storyActions"><button id="storyAreasBack" class="btn" type="button">タイトルへ</button><button id="storyLandscapeOpen" class="btn main" type="button">4エリアの景観を見る</button></div></div>
 </section>
 <style>
 #storyLandscapeMenu .panel{width:min(94vw,520px)}
@@ -363,7 +369,7 @@ h2{font-family:"Dela Gothic One",sans-serif;font-size:32px;line-height:1.05;marg
 <label><input type="radio" name="dada-difficulty" value="easy"><span><strong>やさしい</strong><small>出現数・被ダメージ控えめ</small></span></label>
 <label><input type="radio" name="dada-difficulty" value="normal" checked><span><strong>ふつう</strong><small>これまでと同じ</small></span></label>
 <label><input type="radio" name="dada-difficulty" value="hard"><span><strong>むずかしい</strong><small>出現数・被ダメージ増加</small></span></label>
-</fieldset><div id="survivalAssistBox" class="hidden"><label for="survivalAssistSelect">アシスト</label><select id="survivalAssistSelect" aria-describedby="survivalAssistHint"></select><p id="survivalAssistHint" class="note" aria-live="polite"></p></div><button id="beginRun" class="btn main">ゲーム開始</button><button id="difficultyBack" class="btn">戻る</button></div></section>
+</fieldset><div id="survivalAssistBox" class="hidden"><label for="survivalAssistSelect">アシスト</label><select id="survivalAssistSelect" aria-describedby="survivalAssistHint"></select><p id="survivalAssistHint" class="note" aria-live="polite"></p></div><div class="runSpeedChoice" role="group" aria-label="ゲーム開始時の速度"><span>速度</span><button type="button" data-run-speed="1" aria-label="1倍速" aria-pressed="true">1×</button><button type="button" data-run-speed="2" aria-label="2倍速" aria-pressed="false">2×</button><button type="button" data-run-speed="4" aria-label="4倍速" aria-pressed="false">4×</button></div><button id="beginRun" class="btn main">ゲーム開始</button><button id="difficultyBack" class="btn">戻る</button></div></section>
 <section id="titleOptions" class="screen hidden dadaMenu" aria-labelledby="options-heading">
 <div class="panel"><h2 id="options-heading">オプション</h2>
 <label for="seVolume">効果音の音量 <output id="seValue" for="seVolume"></output></label>
@@ -731,6 +737,21 @@ function moveVec(){let x=0,y=0;
 /* ---------- ゲーム状態 ---------- */
 let G=null,S=null,uid=0,hudDirty=true,hudT=0;
 const PLAY_SPEEDS=[1,2,4],PLAY_STEP=1/60,MAX_FRAME_DT=.05,MAX_PLAY_STEPS=12;
+const START_SPEED_KEY='dada_start_speed';
+let startSpeed=Number(store.get(START_SPEED_KEY));
+if(!PLAY_SPEEDS.includes(startSpeed))startSpeed=1;
+const startSpeedControls=document.querySelectorAll('[data-run-speed]');
+function syncStartSpeed(){
+ for(const b of startSpeedControls)b.setAttribute('aria-pressed',String(Number(b.dataset.runSpeed)===startSpeed));
+}
+function setStartSpeed(speed){
+ if(!PLAY_SPEEDS.includes(speed))return;
+ startSpeed=speed;
+ store.set(START_SPEED_KEY,String(speed));
+ syncStartSpeed();
+}
+for(const b of startSpeedControls)b.addEventListener('click',()=>setStartSpeed(Number(b.dataset.runSpeed)));
+syncStartSpeed();
 let playBudget=0,last=performance.now();
 function resetPlayClock(){playBudget=0;last=performance.now();}
 function syncPlaySpeed(){
@@ -754,7 +775,7 @@ function stepPlay(dt){
 }
 const needXp=lv=>Math.floor(5+lv*4+lv*lv*.5);
 function newGame(){
-  G={t:0,state:'play',playSpeed:1,diff:ddsEntry?.practiceDifficulty??selectedDiff,endless:selectedEndless&&!ddsEntry,endlessBossAt:180,kills:0,spawnAcc:0,nextElite:70,nextWave:60,bossTimes:[180,360,540],bossN:0,boss:null,banner:null,shake:0,
+  G={t:0,state:'play',playSpeed:startSpeed,diff:ddsEntry?.practiceDifficulty??selectedDiff,endless:selectedEndless&&!ddsEntry,endlessBossAt:180,kills:0,spawnAcc:0,nextElite:70,nextWave:60,bossTimes:[180,360,540],bossN:0,boss:null,banner:null,shake:0,
     P:{x:0,y:0,r:14,hp:100,maxHp:100,face:1,inv:0,lv:1,xp:0,next:needXp(1),mx:1,my:0,moving:false,regen:0},
     en:[],pr:[],eb:[],gems:[],items:[],fx:[],txt:[],weapons:{heart:{lv:1,cd:.3,evo:false}},passives:{}};
   hudDirty=true;
