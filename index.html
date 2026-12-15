@@ -177,7 +177,7 @@ h2{font-family:"Dela Gothic One",sans-serif;font-size:32px;line-height:1.05;marg
     <div class="dadada-title-menu"><button class="btn" id="optionsOpen">オプション</button><button class="btn" id="skillOpen">スキルツリー</button><button class="btn" id="howOpen">遊び方</button></div>
     <div class="ddsTitleBtns"><button id="ddsStart" class="btn" type="button">ボスステージ</button><button id="ddsBookOpen" class="btn" type="button">図鑑</button><button id="ddsPracticeOpen" class="btn" type="button">ボス練習</button></div>
     <p class="note" id="best"></p>
-    <p class="note" id="fan-work-notice">非公式の二次創作作品です <span class="title-build" aria-label="バージョン DDS-VIS01">Ver. DDS-VIS01</span></p>
+    <p class="note" id="fan-work-notice">非公式の二次創作作品です <span class="title-build" aria-label="バージョン DDS-VIS02">Ver. DDS-VIS02</span></p>
   </div>
 </div>
 
@@ -928,7 +928,7 @@ function applyChoice(c){const P=G.P;
 /* ---------- 画面遷移 ---------- */
 function showBest(){const b=store.get(bestKey(selectedDiff,''));$('best').textContent=b?'ベスト（'+DIFFICULTIES[selectedDiff].label+'）：'+b:'';}
 showBest();
-function startGame(){resetControlInput();ensureAudio();newGame();resetPlayClock();syncPlaySpeed();if(ddsEntry?.origin)storyRunInit(ddsEntry);else if(ddsEntry)ddsRunInit(ddsEntry);else {const id=ddsProgress.beaten.has(survivalAssist)?survivalAssist:null;if(id)G.support={assist:id,used:false,flash:null};ddsHud();}S=stats();activeMenu=null;[...menuPages,'result','pause','lvl'].forEach(i=>$(i).classList.add('hidden'));$('hud').classList.remove('hidden');}
+function startGame(){if(!ddsBattleArtReady())return;resetControlInput();ensureAudio();newGame();resetPlayClock();syncPlaySpeed();if(ddsEntry?.origin)storyRunInit(ddsEntry);else if(ddsEntry)ddsRunInit(ddsEntry);else {const id=ddsProgress.beaten.has(survivalAssist)?survivalAssist:null;if(id)G.support={assist:id,used:false,flash:null};ddsHud();}S=stats();activeMenu=null;[...menuPages,'result','pause','lvl'].forEach(i=>$(i).classList.add('hidden'));$('hud').classList.remove('hidden');}
 function showFinishConfirm(show){
   $('pauseActions').classList.toggle('hidden',show);
   $('endlessFinishConfirm').classList.toggle('hidden',!show);
@@ -1891,6 +1891,17 @@ for(const [id,url] of Object.entries(DDS_PIXEL_ROUNDTRIP)){
  img.onload=()=>{ddsOriginalPortraits.delete(id+':0');ddsOriginalPortraits.delete(id+':1');};
  ddsPixelProbeImages.set(id,img);img.src=url;
 }
+// Guard battle entry until the existing enemy artwork has loaded.
+function ddsBattleArtReady(){
+ const images=[...ddsPixelProbeImages.values(),...Object.values(PUMPKIN_ART),BAT_ART,LITTLE_GHOST_ART,LEGACY_WHITE_GHOST];
+ const missing=images.filter(img=>!img.complete||!img.naturalWidth);
+ if(!missing.length)return true;
+ // Keep the current menu visible. A second press after loading is safe.
+ const failed=missing.filter(img=>img.complete);
+ for(const img of failed){const src=img.src;img.removeAttribute('src');img.src=src;}
+ alert(failed.length?'敵の画像を読み込めませんでした。再読み込み中です。もう一度お試しください。':'敵の画像を読み込んでいます。少し待ってからもう一度お試しください。');
+ return false;
+}
 function ddsPixelFloat(id,t){
  const clock=Number.isFinite(t)?t:0;
  if(id==='spunky')return {height:5.1+2.1*Math.sin(clock*TAU/.83),beat:0};
@@ -2263,7 +2274,7 @@ function ddsDrawPose(c,id,x,y,size,dir,mode,t,headOnly=false,floatTime=t){
  }
  c.restore();return true;
 }
-function ddsFestDraw(c,x,y,width,dir,mode,t){
+function ddsFestDraw(c,x,y,width,dir,mode,t,battle=false){
  const m=ddsMotion('festival',mode,t);c.save();c.translate(x,y);c.scale(width/320,width/320);c.globalAlpha*=1-.7*m.fall;
  const a=ddsInk(c);a.e(0,24,146,46,'#332247','#ba83bd',2);
  a.p('M-60 -22V-73L0 -111 60 -73V-22Z','#743963','#432846',2);
@@ -2273,7 +2284,7 @@ function ddsFestDraw(c,x,y,width,dir,mode,t){
  const figures=ddsFestivalLayout();
  for(let i=0;i<figures.length;i++){
   const {id,x,y,size}=figures[i];
-  ddsDrawPose(c,id,x,y,size,dir,mode,t+((mode==='idle'||mode==='move')?(i%7)*.046:0));
+  (battle?ddsPixelScene:ddsDrawPose)(c,id,x,y,size,dir,mode,t+((mode==='idle'||mode==='move')?(i%7)*.046:0));
  }
  c.restore();return true;
 }
@@ -2308,7 +2319,7 @@ function ddsDrawEnemy(e){
  const dir=(charge||e.ddsTell||pre||pulse<.45)?(e.ddsAim??face):face;
  if(e.ddsId==='festival'){
   const size=Math.min(320,W*.68/SC,H*.76/SC);
-  ddsFestDraw(ctx,e.x,e.y,size,dir,mode,t);
+  ddsFestDraw(ctx,e.x,e.y,size,dir,mode,t,true);
   // The ring marks the original single hitbox at the center of the group.
   ctx.save();ctx.strokeStyle='#ffe7a9';ctx.lineWidth=1.6/SC;ctx.beginPath();ctx.arc(e.x,e.y,e.r,0,TAU);ctx.stroke();ctx.restore();
   return;
@@ -2320,14 +2331,14 @@ function ddsDrawEnemy(e){
  if(age<.45)ddsMotionMark(ctx,e.x,base,e.r,age/.45,e.col,'enter');
  if(pre)ddsMotionMark(ctx,e.x,base,e.r,ddsClamp(e.cd/.33),e.col,'cast');
  if(pulse<.23)ddsMotionMark(ctx,e.x,base,e.r,pulse/.23,e.col,'cast');
- ddsDrawPose(ctx,e.ddsId,e.x,base,ddsScaledSize(e.ddsId),dir,mode,t,false,e.ph);
+ ddsPixelScene(ctx,e.ddsId,e.x,base,ddsScaledSize(e.ddsId),dir,mode,t,false,e.ph);
  ctx.restore();
 }
 function ddsDrawFalls(){
  for(const a of G.dds?.falls??[]){
   const age=G.t-a.t;if(age<0||age>=.55)continue;
-  if(a.id==='festival')ddsFestDraw(ctx,a.x,a.y,Math.min(320,W*.68/SC,H*.76/SC),a.dir,'down',age);
-  else ddsDrawPose(ctx,a.id,a.x,a.y+24,ddsScaledSize(a.id),a.dir,'down',age);
+  if(a.id==='festival')ddsFestDraw(ctx,a.x,a.y,Math.min(320,W*.68/SC,H*.76/SC),a.dir,'down',age,true);
+  else ddsPixelScene(ctx,a.id,a.x,a.y+24,ddsScaledSize(a.id),a.dir,'down',age);
   ddsMotionMark(ctx,a.x,a.y+24,a.size*.32,age/.55,a.color,'down');
  }
 }
