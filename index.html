@@ -177,7 +177,7 @@ h2{font-family:"Dela Gothic One",sans-serif;font-size:32px;line-height:1.05;marg
     <div class="dadada-title-menu"><button class="btn" id="optionsOpen">オプション</button><button class="btn" id="skillOpen">スキルツリー</button><button class="btn" id="howOpen">遊び方</button></div>
     <div class="ddsTitleBtns"><button id="ddsStart" class="btn" type="button">ボスステージ</button><button id="ddsBookOpen" class="btn" type="button">図鑑</button><button id="ddsPracticeOpen" class="btn" type="button">ボス練習</button></div>
     <p class="note" id="best"></p>
-    <p class="note" id="fan-work-notice">非公式の二次創作作品です <span class="title-build" aria-label="バージョン DDS-MENU-GHOST03">Ver. DDS-MENU-GHOST03</span></p>
+    <p class="note" id="fan-work-notice">非公式の二次創作作品です <span class="title-build" aria-label="バージョン DDS-PARADE01">Ver. DDS-PARADE01</span></p>
   </div>
 </div>
 
@@ -2799,7 +2799,7 @@ for(const id of ['hall','museum','museum-arena','parade','garden']){
  const img=new Image();STORY_ART[id]=img;img.decoding='async';
  const refresh=()=>{if(activeMenu==='storyLandscapeMenu')storyLandscape();};
  img.addEventListener('load',refresh);img.addEventListener('error',()=>{img.storyFailed=true;refresh();});
- img.src='scenery/painted-'+id+'.webp';
+ img.src=id==='parade'?'scenery/painted-parade-street.webp':'scenery/painted-'+id+'.webp';
 }
 function storyArtKey(m){
  if(m.houseRoom==='hall')return 'hall';
@@ -2831,9 +2831,9 @@ function storyGardenLawnWash(c,m){
  }
  c.drawImage(wash,-1,-1,2,2);c.restore();
 }
-// Warm pools from the existing lamps. Draw before actors, and mirror with the street tile.
+// Warm pools painted onto the paving, anchored beneath the two illustrated lanterns.
 const paradeLampWashCache=new WeakMap();
-function storyParadeLampWash(c,size){
+function storyParadeLampWash(c,m){
  let tile=paradeLampWashCache.get(c);
  if(!tile){
   tile=document.createElement('canvas');tile.width=tile.height=96;
@@ -2844,24 +2844,28 @@ function storyParadeLampWash(c,size){
   fade.addColorStop(1,'rgba(233,192,130,0)');
   g.fillStyle=fade;g.fillRect(0,0,96,96);paradeLampWashCache.set(c,tile);
  }
- const w=size*.62,h=size*.54;
- for(const [x,y] of [[-.15,-.145],[.21,.14]])c.drawImage(tile,x*size-w/2,y*size-h/2,w,h);
+ const h=m.height*.54,w=m.height*.84,artW=m.height*2450/560;
+ c.save();c.beginPath();c.rect(-m.width/2,-m.height/2,m.width,m.height);c.clip();
+ for(const [u,v] of [[740/1834,-.31],[1025/1834,.31]]){
+  const x=(u-.5)*artW,y=v*m.height;
+  c.drawImage(tile,x-w/2,y-h/2,w,h);
+ }
+ c.restore();
 }
 function storyPaintBitmap(c,m,cx,cy,xr,yr){
  const key=storyArtKey(m),img=STORY_ART[key];
  if(!img?.naturalWidth)return false;
  const hw=m.width/2,hh=m.height/2;
- const left=Math.max(-hw,cx-xr),right=Math.min(hw,cx+xr);
  c.fillStyle='#191625';c.fillRect(cx-xr,cy-yr,xr*2,yr*2);
  if(key==='parade'){
-  // Fit the paved strip to the playable height; buildings and eaves remain beyond it.
-  const paintedHeight=m.height/.49,size=paintedHeight;
+  // One continuous street: never mirror or repeat buildings. Match both curbs to play bounds.
+  const iw=img.naturalWidth,ih=img.naturalHeight;
+  const top=ih*253/858,bottom=ih*620/858,framing=m.height*.518,artW=m.height*2450/560;
   c.save();c.beginPath();c.rect(-hw,cy-yr,m.width,yr*2);c.clip();
-  for(let i=Math.floor((left+size/2)/size);i<=Math.floor((right+size/2)/size);i++){
-   c.save();c.translate(i*size,0);if(Math.abs(i)%2)c.scale(-1,1);
-   c.drawImage(img,-size/2,-paintedHeight*.49,size+.25,paintedHeight);storyParadeLampWash(c,size);c.restore();
-  }
-  c.restore();
+  c.drawImage(img,0,0,iw,top,-artW/2,-hh-framing,artW,framing);
+  c.drawImage(img,0,top,iw,bottom-top,-artW/2,-hh,artW,m.height);
+  c.drawImage(img,0,bottom,iw,ih-bottom,-artW/2,hh,artW,framing);
+  c.restore();storyParadeLampWash(c,m);
   return true;
  }
  if(key==='garden'){
