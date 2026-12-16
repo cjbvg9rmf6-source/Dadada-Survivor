@@ -177,7 +177,7 @@ h2{font-family:"Dela Gothic One",sans-serif;font-size:32px;line-height:1.05;marg
     <div class="dadada-title-menu"><button class="btn" id="optionsOpen">オプション</button><button class="btn" id="skillOpen">スキルツリー</button><button class="btn" id="howOpen">遊び方</button></div>
     <div class="ddsTitleBtns"><button id="ddsStart" class="btn" type="button">ボスステージ</button><button id="ddsBookOpen" class="btn" type="button">図鑑</button><button id="ddsPracticeOpen" class="btn" type="button">ボス練習</button></div>
     <p class="note" id="best"></p>
-    <p class="note" id="fan-work-notice">非公式の二次創作作品です <span class="title-build" aria-label="バージョン DDS-FROST01">Ver. DDS-FROST01</span></p>
+    <p class="note" id="fan-work-notice">非公式の二次創作作品です <span class="title-build" aria-label="バージョン DDS-MENU-GHOST03">Ver. DDS-MENU-GHOST03</span></p>
   </div>
 </div>
 
@@ -535,7 +535,7 @@ const WEAPONS={
   heart:{name:'ハートショット',g:'心',pair:'might',desc:'近くの敵へツギハギのハートを撃つ',lv:['', '', '弾数＋1・威力アップ・連射アップ', '威力アップ・連射アップ', '弾数＋1・威力アップ・連射アップ・敵2体にヒット', '威力アップ・連射アップ'],evo:'ハートレイン',evoDesc:'5方向へ貫通ハートを高速連射'},
   feather:{name:'羽根サークル',g:'羽',pair:'area',desc:'羽根が周りを回って敵を切る',lv:['', '', '羽根＋1・威力アップ・回転範囲と速度アップ', '羽根＋1・威力アップ・回転範囲と速度アップ', '羽根＋1・威力アップ・回転範囲と速度アップ', '羽根＋1・威力アップ・回転範囲と速度アップ'],evo:'駄天翼の円舞',evoDesc:'大きな羽根8枚が高速回転'},
   skull:{name:'ドクロボム',g:'骨',pair:'cool',desc:'群れへドクロを投げて爆発させる',lv:['', '', '爆発範囲が大きく拡大・威力アップ・連射アップ', '同時投げ＋1・範囲と威力アップ・連射アップ', '範囲と威力アップ・連射アップ', '範囲と威力アップ・連射アップ'],evo:'ドクロ大花火',evoDesc:'4発同時・特大の爆発'},
-  circle:{name:'ナントカ結界',g:'陣',pair:'hp',desc:'足元の魔法陣が触れた敵を削る',lv:['', '', '範囲と威力アップ', '範囲と威力アップ', '範囲と威力アップ', '範囲と威力アップ'],evo:'すんごい！結界',evoDesc:'範囲拡大・敵を鈍足化・吸収回復'},
+  circle:{name:'ナントカの魔方陣',g:'陣',pair:'hp',desc:'足元の魔法陣が触れた敵を削る',lv:['', '', '範囲と威力アップ', '範囲と威力アップ', '範囲と威力アップ', '範囲と威力アップ'],evo:'すんごい！結界',evoDesc:'範囲拡大・敵を鈍足化・吸収回復'},
   ring:{name:'エンジェリング',g:'輪',pair:'speed',desc:'進む方向へ天使の輪を投げる。輪は駄天使のもとへ戻ってくる。',lv:['', '', '飛距離と威力アップ・連射アップ', '同時投げ＋1・飛距離と威力アップ・連射アップ', '飛距離と威力アップ・連射アップ', '飛距離と威力アップ・連射大幅アップ'],evo:'エンゲージリンク',evoDesc:'4方向へ同時に投げる'},
   thunder:{name:'天雷',g:'雷',pair:'magnet',desc:'画面内の敵にランダムで雷を落とす',lv:['', '', '落雷＋1・威力アップ・連射アップ', '落雷＋1・威力アップ・連射アップ', '落雷＋1・威力アップ・連射アップ', '落雷＋1・威力アップ・連射アップ'],evo:'大震天雷',evoDesc:'落雷+3・周りの敵も感電'}
 };
@@ -1102,13 +1102,46 @@ function drawLittleGhost(e){
 }
 const LEGACY_WHITE_GHOST=new Image();
 LEGACY_WHITE_GHOST.src='data:image/webp;base64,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';
+// Tint the existing pixel frames once. The alpha, outline and facial details stay unchanged.
+let roundGhostVolumeAtlas=null;
+function roundGhostShadedAtlas(){
+ if(roundGhostVolumeAtlas)return roundGhostVolumeAtlas;
+ if(LEGACY_WHITE_GHOST.naturalWidth!==256||LEGACY_WHITE_GHOST.naturalHeight!==64)return LEGACY_WHITE_GHOST;
+ try{
+  const a=document.createElement('canvas');a.width=256;a.height=64;
+  const c=a.getContext('2d');c.drawImage(LEGACY_WHITE_GHOST,0,0);
+  const p=c.getImageData(0,0,256,64), v=p.data;
+  for(let f=0;f<4;f++){
+   let x0=64,x1=0,y0=64,y1=0;
+   for(let y=0;y<64;y++)for(let x=0;x<64;x++){
+    if(v[(y*256+f*64+x)*4+3]<150)continue;
+    x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);
+   }
+   const w=x1-x0||1,h=y1-y0||1;
+   for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
+    const k=(y*256+f*64+x)*4,L=(v[k]*2+v[k+1]*5+v[k+2])/8;
+    if(!v[k+3]||L<126)continue;
+    const u=(x-x0)/w,t=(y-y0)/h;
+    const light=Math.max(0,1-Math.hypot((u-.34)*1.7,(t-.27)*2.0));
+    const shadow=Math.max(0,.80*u+.77*t-.32);
+    const folds=t>.53?Math.max(0,1-Math.abs(u+.55*t-.86)*11)*(t-.53)*12:0;
+    const shade=L<170?.55:1;
+    v[k]+=shade*(8*light-34*shadow-folds);
+    v[k+1]+=shade*(9*light-27*shadow-folds);
+    v[k+2]+=shade*(8*light-12*shadow-folds*.4);
+   }
+  }
+  c.putImageData(p,0,0);return roundGhostVolumeAtlas=a;
+ }catch{return roundGhostVolumeAtlas=LEGACY_WHITE_GHOST;}
+}
+
 function drawLegacyWhiteGhost(e){
  if(!LEGACY_WHITE_GHOST.naturalWidth)return;
  const frame=Math.floor(Math.max(0,e.ph)*5)%4,size=e.r*3.4;
  ctx.save();
  ctx.imageSmoothingEnabled=false;
  if(e.flash>0)ctx.filter='brightness(1.7)';
- ctx.drawImage(LEGACY_WHITE_GHOST,frame*64,0,64,64,e.x-size/2,e.y-size/2,size,size);
+ ctx.drawImage(roundGhostShadedAtlas(),frame*64,0,64,64,e.x-size/2,e.y-size/2,size,size);
  ctx.restore();
 }
 function dEnemy(e){
@@ -1411,7 +1444,15 @@ function ddsLoad(){let p={};try{p=JSON.parse(store.get(ddsSaveKey)||'{}')||{};}c
  beaten:new Set(ddsIds.filter(k=>Array.isArray(p.beaten)&&p.beaten.includes(k))),
  cleared:new Set([1,2,3,4,5].filter(k=>Array.isArray(p.cleared)&&p.cleared.includes(k)))};}
 let ddsProgress=ddsLoad(),ddsLevel=1,ddsAssist=null,ddsDiff=false,ddsEntry=null,ddsReturn='title',ddsPick=null,ddsPage=0;
-let survivalAssist=null,practiceBoss='lantern',practiceDifficulty='normal';
+const DDS_ASSIST_PREF='dada_dds_assist_v1';
+function restoreAssist(){return validAssist(store.get(DDS_ASSIST_PREF));}
+function validAssist(id){return ddsProgress.beaten.has(id)?id:null;}
+function selectAssist(id){
+ const picked=validAssist(id);
+ if(id&&!picked)return;
+ ddsAssist=survivalAssist=picked;store.set(DDS_ASSIST_PREF,picked||'');
+}
+let survivalAssist=restoreAssist(),practiceBoss='lantern',practiceDifficulty='normal';
 function ddsSave(){store.set(ddsSaveKey,JSON.stringify(Object.fromEntries(Object.entries(ddsProgress).map(([k,v])=>[k,[...v]]))));}
 function ddsRoster(l,roll=Math.random){return l===5?ddsRush.slice():[...ddsMid[l],...({1:['dullahan'],2:[roll()<.5?'youko':'succubus'],3:['alucard'],4:['fallen','master']})[l]];}
 function ddsGoStages(){selectedEndless=false;ddsEntry=null;menuShow('ddsStage','ddsStage1');}
@@ -1436,11 +1477,12 @@ function ddsShowBook(){
  layout.innerHTML=ids.map((k,i)=>ddsProgress.seen.has(k)?'<button class="ddsTile" data-dds-book="'+k+'" aria-label="'+ddsData[k][0]+'">'+ddsImg(k)+'<span>'+ddsData[k][0]+'</span></button>':'<span class="ddsTile ddsLocked" aria-label="未遭遇 '+(i+1)+'">？</span>').join('');
 }
 function ddsChoose(l){
- ddsLevel=l;ddsAssist=null;
+ ddsLevel=l;ddsAssist=restoreAssist();
  $('ddsAssistHeading').textContent='Lv.'+l+' のアシスト';
  const options=ddsIds.filter(k=>ddsProgress.beaten.has(k));
  const select=$('ddsAssistSelect');
  select.innerHTML='<option value="">アシストなし</option>'+options.map(k=>'<option value="'+k+'">'+ddsData[k][0]+'</option>').join('');
+ select.value=ddsAssist||'';
  $('ddsAssistLocked').textContent=options.length?'討伐した仲間を1体連れていけます。':'ボスを倒すと選べる仲間が増えます。';
  ddsShowAssist();menuShow('ddsAssist','ddsAssistSelect');
 }
@@ -1451,7 +1493,7 @@ function refreshSurvivalAssist(){
  const show=ddsEntry?.origin?storyGate(4):!ddsEntry;
  box.classList.toggle('hidden',!show);
  if(!show)return;
- if(!ddsProgress.beaten.has(survivalAssist))survivalAssist=null;
+ survivalAssist=restoreAssist();
  select.innerHTML='<option value="">アシストなし</option>'+ddsIds.filter(id=>ddsProgress.beaten.has(id)).map(id=>'<option value="'+id+'">'+ddsData[id][0]+'</option>').join('');
  select.value=survivalAssist||'';
  const d=ddsData[survivalAssist];
@@ -2526,11 +2568,11 @@ $('ddsPracticeOpen').addEventListener('click',openBossPractice);
 $('ddsPracticeSelect').addEventListener('change',e=>{practiceBoss=e.target.value;updatePracticeInfo();});
 $('ddsPracticeGo').addEventListener('click',startBossPractice);
 $('ddsPracticeBack').addEventListener('click',()=>menuShow('title','ddsPracticeOpen'));
-$('survivalAssistSelect').addEventListener('change',e=>{survivalAssist=ddsProgress.beaten.has(e.target.value)?e.target.value:null;refreshSurvivalAssist();});
+$('survivalAssistSelect').addEventListener('change',e=>{selectAssist(e.target.value);refreshSurvivalAssist();});
 $('ddsBookOpen').addEventListener('click',()=>ddsBook());
 $('ddsStageBack').addEventListener('click',()=>menuShow('title','ddsStart'));
 $('ddsStageList').addEventListener('click',e=>{const b=e.target.closest('[data-dds-level]');if(b)ddsChoose(+b.dataset.ddsLevel);});
-$('ddsAssistSelect').addEventListener('change',e=>{const k=e.target.value;ddsAssist=ddsProgress.beaten.has(k)?k:null;ddsShowAssist();});
+$('ddsAssistSelect').addEventListener('change',e=>{selectAssist(e.target.value);e.target.value=ddsAssist||'';ddsShowAssist();});
 $('ddsAssistBack').addEventListener('click',ddsGoStages);
 $('ddsAssistGo').addEventListener('click',ddsStartConfig);
 $('ddsBookBack').addEventListener('click',()=>{if(ddsPick){const id=ddsPick;ddsPick=null;ddsShowBook();$('ddsBookList').querySelector('[data-dds-book="'+id+'"]')?.focus({preventScroll:true});return;}menuShow(ddsReturn,ddsReturn==='title'?'ddsBookOpen':'ddsStageBook');});
