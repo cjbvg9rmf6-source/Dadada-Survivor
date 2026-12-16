@@ -177,7 +177,7 @@ h2{font-family:"Dela Gothic One",sans-serif;font-size:32px;line-height:1.05;marg
     <div class="dadada-title-menu"><button class="btn" id="optionsOpen">オプション</button><button class="btn" id="skillOpen">スキルツリー</button><button class="btn" id="howOpen">遊び方</button></div>
     <div class="ddsTitleBtns"><button id="ddsStart" class="btn" type="button">ボスステージ</button><button id="ddsBookOpen" class="btn" type="button">図鑑</button><button id="ddsPracticeOpen" class="btn" type="button">ボス練習</button></div>
     <p class="note" id="best"></p>
-    <p class="note" id="fan-work-notice">非公式の二次創作作品です <span class="title-build" aria-label="バージョン DDS-SCYTHE04">Ver. DDS-SCYTHE04</span></p>
+    <p class="note" id="fan-work-notice">非公式の二次創作作品です <span class="title-build" aria-label="バージョン DDS-LANTERN-PULSE-P2">Ver. DDS-LANTERN-PULSE-P2</span></p>
   </div>
 </div>
 
@@ -899,7 +899,7 @@ function update(dt){
   G.en=G.en.filter(e=>!e.dead);
   if(G.story){for(const e of G.en)storyKeep(e);if(G.story.stage==null&&(!G.boss||G.boss.dead))G.boss=G.en.find(e=>e.boss)||null;}
   // 敵弾
-  for(const b of G.eb){if(b.kind==='iceFall'){ddsIceStep(b,P,dt);continue;}if(b.kind==='skeletonScythe'){b.life=Math.max(0,b.life-dt);continue;}if(b.kind){if(!ddsEnemyStep(b,dt))continue;}else{b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;}if((b.x-P.x)**2+(b.y-P.y)**2<(b.r+P.r)**2&&P.inv<=0){damage(b.dmg*(DIFFICULTIES[G.diff]?.damage??1));b.life=0}}
+  for(const b of G.eb){if(b.kind==='iceFall'){ddsIceStep(b,P,dt);continue;}if(b.kind==='skeletonScythe'){b.life=Math.max(0,b.life-dt);continue;}if(b.kind==='lanternPulse'){ddsLanternPulseStep(b,P,dt);continue;}if(b.kind){if(!ddsEnemyStep(b,dt))continue;}else{b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;}if((b.x-P.x)**2+(b.y-P.y)**2<(b.r+P.r)**2&&P.inv<=0){damage(b.dmg*(DIFFICULTIES[G.diff]?.damage??1));b.life=0}}
   G.eb=G.eb.filter(b=>b.life>0);
   // 経験値
   const mag=70*S.magnet;let got=0;
@@ -1716,6 +1716,34 @@ const DDS_ENEMY_MOVES={
  master:['紅の交差弾','ruby','#ffb185',2.63],
  witch:['お仕置きフルスイング','hex','#ff8fc8',2.48],
 };
+const DDS_LANTERN_PULSE={trigger:97,radius:86,travel:.28,fade:.12,width:8,damage:10};
+const ddsLampEase=k=>{k=Math.max(0,Math.min(1,k));return k*k*(3-2*k);};
+function ddsLanternLift(e,time){
+ if(e.ddsTell?.lanternPulse)return ddsLampEase((.40-e.cd)/.32);
+ const since=time-(e.ddsLampCast??-Infinity);
+ return since>=0&&since<.45?1-ddsLampEase((since-.10)/.35):-1;
+}
+function ddsLanternPulseReady(e,p){return Math.hypot(p.x-e.x,p.y-e.y)<=DDS_LANTERN_PULSE.trigger;}
+function ddsLanternPulseStep(b,p,dt){
+ const o=DDS_LANTERN_PULSE,prev=b.age;b.age+=dt;const r=Math.hypot(p.x-b.x,p.y-b.y);
+ if(!b.hit&&prev<o.travel&&p.inv<=0&&r-p.r<=Math.min(b.age/o.travel,1)*o.radius+o.width&&r+p.r>=prev/o.travel*o.radius-o.width){
+  b.hit=true;damage(o.damage*(DIFFICULTIES[G.diff]?.damage??1));
+ }
+ b.life=Math.max(0,o.travel+o.fade-b.age);
+}
+function ddsLanternPulseDraw(c,x,y,age,warn){
+ const o=DDS_LANTERN_PULSE,k=warn?Math.max(0,Math.min(1,age)):Math.min(1,age/o.travel);
+ c.save();c.translate(x,y);c.beginPath();
+ if(warn){
+  c.arc(0,0,o.radius,0,TAU);c.fillStyle='rgba(255,155,66,.11)';c.fill();c.setLineDash([4,5]);c.strokeStyle='rgba(255,200,104,'+(.52+.38*k)+')';c.lineWidth=2;c.stroke();
+  c.setLineDash([]);c.beginPath();c.arc(0,0,9+18*k,0,TAU);c.fillStyle='rgba(255,195,109,'+(.12+.20*k)+')';c.fill();
+ }else{
+  const alpha=Math.max(0,1-Math.max(0,age-o.travel)/o.fade);
+  c.arc(0,0,Math.max(1,k*o.radius),0,TAU);c.strokeStyle='rgba(255,135,55,'+(.42*alpha)+')';c.lineWidth=12;c.stroke();
+  c.strokeStyle='rgba(255,229,161,'+(.91*alpha)+')';c.lineWidth=3;c.stroke();
+ }
+ c.restore();
+}
 function ddsAttack(e,target,dt){
  const m=DDS_ENEMY_MOVES[e.ddsId];if(!m)return;
  if(e.ddsId==='dullahan'&&(e.ddsCharge||e.ddsRecover>0))return;
@@ -1728,7 +1756,7 @@ function ddsAttack(e,target,dt){
  if(e.cd>0){
   if(e.cd<wind&&!e.ddsTell){
    const a=Math.atan2(target.y-e.y,target.x-e.x);
-   e.ddsTell={a,x:target.x,y:target.y,sx:e.x,sy:e.y,scythe:e.ddsId==='skeleton'&&ddsScytheNear(target,e)};
+   e.ddsTell={a,x:target.x,y:target.y,sx:e.x,sy:e.y,scythe:e.ddsId==='skeleton'&&ddsScytheNear(target,e),lanternPulse:e.ddsId==='lantern'&&ddsLanternPulseReady(e,target)};
    e.ddsAim=ddsDirection(Math.cos(a),Math.sin(a),e.ddsFace);
   }
   return;
@@ -1746,7 +1774,12 @@ function ddsAttack(e,target,dt){
  const fan=(n,step,v,o={})=>{for(let i=0;i<n;i++)shot(a+(i-(n-1)/2)*step,v,o);};
  const ring=(n,v,o={},offset=0)=>{for(let i=0;i<n;i++)shot(a+i*2*p/n+offset,v,o);};
  switch(e.ddsId){
-  case 'lantern':shot(a,126,{r:8,turn:.37,turnAfter:.38});shot(a+.18,154,{wait:.23,turn:-.31,turnAfter:.25});break;
+  case 'lantern':
+   if(pinned.lanternPulse??ddsLanternPulseReady(e,target)){
+    e.ddsLampCast=G.t;
+    if(G.eb.length<104)G.eb.push({kind:'lanternPulse',x:pinned.sx??e.x,y:pinned.sy??e.y,age:0,life:DDS_LANTERN_PULSE.travel+DDS_LANTERN_PULSE.fade,hit:false});
+   }else{shot(a,126,{r:8,turn:.37,turnAfter:.38});shot(a+.18,154,{wait:.23,turn:-.31,turnAfter:.25});}
+   break;
   case 'frost':fan(3,.26,115,{acc:37,r:7});break;
   case 'specter':for(const s of [-1,1])shot(a+s*.48,149,{turn:-s*.47,turnAfter:.24,r:7});shot(a,105,{wait:.28});break;
   case 'marie':for(const s of [-1,1])shot(a-s*.25,171,{lat:s*30,turn:s*.59,turnAfter:.40});shot(a,195,{wait:.49,r:5});break;
@@ -1817,7 +1850,7 @@ const ddsShotShapes={
 };
 const ddsShotPaths=new Map();
 function ddsDrawShot(c,b){
- if(b.kind==='iceFall'){ddsDrawIce(c,b);return;}if(b.kind==='skeletonScythe'){ddsScytheArc(c,b.x,b.y,b.a,1-b.life/.23,false);return;}
+ if(b.kind==='iceFall'){ddsDrawIce(c,b);return;}if(b.kind==='skeletonScythe'){ddsScytheArc(c,b.x,b.y,b.a,1-b.life/.23,false);return;}if(b.kind==='lanternPulse'){ddsLanternPulseDraw(c,b.x,b.y,b.age,false);return;}
  if(b.wait>0)return;
  c.save();c.translate(b.x,b.y);
  if(!['heart','ghost','halo','seal','howl','bubble','snowball'].includes(b.kind))c.rotate(b.ang);
@@ -1836,6 +1869,7 @@ function ddsDrawShot(c,b){
  c.restore();
 }
 function ddsEnemyTell(c,e){
+ if(e.ddsTell?.lanternPulse){const z=e.ddsTell;ddsLanternPulseDraw(c,z.sx,z.sy,1-e.cd/.40,true);return;}
  if(e.ddsTell?.scythe){
    const z=e.ddsTell;ddsScytheArc(c,z.sx,z.sy,z.a,Math.max(0,1-e.cd/.40),true);return;
  }
@@ -2123,7 +2157,35 @@ function ddsPaintLanternShortBandage(c,part,t,back=false){
 }
 
 const ddsLanternWingLayers=[];
-function ddsDrawLanternWings(c,raw,cell,f,t){
+// Idle cel coordinates for the original glove, handle and decorated lamp.
+// Separate the held prop from the body, but never separate it from the glove.
+const DDS_LAMP_CELS=[
+ {x:34,y:77,sx:44,sy:72,dx:-6,dy:-19,poly:[[29,73],[35,71],[41,74],[40,79],[38,82],[41,88],[40,97],[40,100],[24,100],[24,90],[28,84],[29,80],[27,77]]},
+ {x:85,y:82,sx:75,sy:77,dx:8,dy:-23,poly:[[79,77],[87,74],[94,78],[93,83],[91,86],[97,92],[97,106],[78,106],[77,95],[80,89],[81,86],[78,83]]},
+ {x:89,y:75,sx:79,sy:70,dx:6,dy:-17,poly:[[82,73],[87,68],[95,69],[98,74],[96,78],[95,80],[101,85],[103,92],[99,97],[89,98],[86,95],[86,86],[89,81],[85,80]]}
+];
+function ddsSeparateHeldLamp(body,cell){
+ const spot=DDS_LAMP_CELS[cell],make=()=>{const a=document.createElement('canvas');a.width=a.height=120;return a;};
+ const still=make(),held=make(),sc=still.getContext('2d'),hc=held.getContext('2d');
+ const mask=new Path2D();spot.poly.forEach(([x,y],i)=>i?mask.lineTo(x,y):mask.moveTo(x,y));mask.closePath();
+ sc.drawImage(body,0,0);sc.globalCompositeOperation='destination-out';sc.fill(mask);
+ hc.save();hc.clip(mask);hc.drawImage(body,0,0);hc.restore();
+ return {still,held,spot};
+}
+function ddsDrawLampLift(c,arm,lift){
+ const {still,held,spot:{x,y,sx,sy,dx,dy}}=arm;
+ const qx=Math.round(dx*lift),qy=Math.round(dy*lift);
+ if(!qx&&!qy)return false;
+ const ex=Math.round((sx+x+qx)*.5+Math.sign(dx)*4),ey=Math.round((sy+y+qy)*.5+4);
+ c.save();c.lineJoin='round';c.lineCap='round';
+ for(const [width,color] of [[8,'#241b31'],[5,'#684d79'],[2,'#91749b']]){
+   c.lineWidth=width;c.strokeStyle=color;c.beginPath();
+   c.moveTo(sx,sy);c.lineTo(ex,ey);c.lineTo(x+qx,y+qy);c.stroke();
+ }
+ c.restore();
+ c.drawImage(still,0,0);c.drawImage(held,qx,qy);return true;
+}
+function ddsDrawLanternWings(c,raw,cell,f,t,lift=-1){
  let layer=ddsLanternWingLayers[cell];
  if(!layer){
    const surface=()=>{const n=document.createElement('canvas');n.width=n.height=120;return n};
@@ -2145,7 +2207,7 @@ function ddsDrawLanternWings(c,raw,cell,f,t){
      wc.putImageData(wp,0,0);bc.putImageData(bp,0,0);
      return {wing,pivot,side:pivot<60?-1:1};
    });
-   layer=ddsLanternWingLayers[cell]={body,wings,bandage};
+   layer=ddsLanternWingLayers[cell]={body,wings,bandage,lamp:null};
  }
  const beat=Math.sin((Number.isFinite(t)?t:0)*Math.PI*2/.66)*.31;
  c.save();c.translate(-f/2,-f*.93);c.scale(f/120,f/120);
@@ -2156,18 +2218,18 @@ function ddsDrawLanternWings(c,raw,cell,f,t){
    c.drawImage(wing,0,0);c.restore();
  }
  if(cell%3!==2)ddsPaintLanternShortBandage(c,layer.bandage,t);
- c.drawImage(layer.body,0,0);
+ if(lift<0||cell>2||!ddsDrawLampLift(c,layer.lamp??=ddsSeparateHeldLamp(layer.body,cell),lift))c.drawImage(layer.body,0,0);
  if(cell%3===2)ddsPaintLanternShortBandage(c,layer.bandage,t,true);
  ddsPaintLanternBandage(c,layer.bandage,t);c.restore();
 }
 
-function ddsPixelScene(c,id,x,y,size,dir,mode,t,headOnly,floatTime=t){
+function ddsPixelScene(c,id,x,y,size,dir,mode,t,headOnly,floatTime=t,lampLift=-1){
  if(mode==='move'&&!headOnly&&ddsDrawWalk(c,id,x,y,size,dir,t))return true;
  const raw=ddsPixelProbeImages.get(id);if(!raw?.complete||!raw.naturalWidth)return false;
  const grid=(id==='specter'||id==='lantern'||id==='frost'||id==='skeleton')?3:1;
  const d=(dir+8)%8,m=ddsMotion(id,mode,t),f=size/1.13;
  const axis=d===0?0:d===4?2:1;
- const casting=mode==='cast'&&t%DDS_SPAN.cast>DDS_SPAN.cast*.18;
+ const casting=lampLift<0&&mode==='cast'&&t%DDS_SPAN.cast>DDS_SPAN.cast*.18;
  const cell=axis+(casting?3:0);
  c.save();c.translate(x,y);c.imageSmoothingEnabled=false;
  if(headOnly){
@@ -2187,11 +2249,11 @@ function ddsPixelScene(c,id,x,y,size,dir,mode,t,headOnly,floatTime=t){
      ddsPixelWing(c,fall>.35?-.85:air.beat,axis);
      c.restore();
    }
-   if(id==='lantern')ddsDrawLanternWings(c,raw,cell,f,floatTime);else c.drawImage(raw,cell*40*grid,0,40*grid,40*grid,-f/2,-f*.93,f,f);
+   if(id==='lantern')ddsDrawLanternWings(c,raw,cell,f,floatTime,lampLift);else c.drawImage(raw,cell*40*grid,0,40*grid,40*grid,-f/2,-f*.93,f,f);
    if(id==='alucard')ddsPixelFace(c,cell,-f/2,-f*.93,f/40);
    if(mode==='hit'){
      c.globalCompositeOperation='screen';c.globalAlpha=.19;
-     if(id==='lantern')ddsDrawLanternWings(c,raw,cell,f,floatTime);else c.drawImage(raw,cell*40*grid,0,40*grid,40*grid,-f/2,-f*.93,f,f);
+     if(id==='lantern')ddsDrawLanternWings(c,raw,cell,f,floatTime,lampLift);else c.drawImage(raw,cell*40*grid,0,40*grid,40*grid,-f/2,-f*.93,f,f);
      if(id==='alucard'){c.globalCompositeOperation='source-over';c.globalAlpha=1;ddsPixelFace(c,cell,-f/2,-f*.93,f/40);}
    }
  }
@@ -2549,7 +2611,8 @@ function ddsDrawEnemy(e){
  if(age<.45)ddsMotionMark(ctx,e.x,base,e.r,age/.45,e.col,'enter');
  if(pre)ddsMotionMark(ctx,e.x,base,e.r,ddsClamp(e.cd/.33),e.col,'cast');
  if(pulse<.23)ddsMotionMark(ctx,e.x,base,e.r,pulse/.23,e.col,'cast');
- if(!ddsSkeletonPreview(ctx,e,base,dir,mode,t))ddsPixelScene(ctx,e.ddsId,e.x,base,ddsScaledSize(e.ddsId),dir,mode,t,false,e.ph);
+ const lampLift=e.ddsId==='lantern'?ddsLanternLift(e,G.t):-1;
+ if(!ddsSkeletonPreview(ctx,e,base,dir,mode,t))ddsPixelScene(ctx,e.ddsId,e.x,base,ddsScaledSize(e.ddsId),dir,lampLift>=0?'idle':mode,t,false,e.ph,lampLift);
  ctx.restore();
 }
 function ddsDrawFalls(){
