@@ -177,7 +177,7 @@ h2{font-family:"Dela Gothic One",sans-serif;font-size:32px;line-height:1.05;marg
     <div class="dadada-title-menu"><button class="btn" id="optionsOpen">オプション</button><button class="btn" id="skillOpen">スキルツリー</button><button class="btn" id="howOpen">遊び方</button></div>
     <div class="ddsTitleBtns"><button id="ddsStart" class="btn" type="button">ボスステージ</button><button id="ddsBookOpen" class="btn" type="button">図鑑</button><button id="ddsPracticeOpen" class="btn" type="button">ボス練習</button></div>
     <p class="note" id="best"></p>
-    <p class="note" id="fan-work-notice">非公式の二次創作作品です <span class="title-build" aria-label="バージョン DDS-DATENSHI-HALO01">Ver. DDS-DATENSHI-HALO01</span></p>
+    <p class="note" id="fan-work-notice">非公式の二次創作作品です <span class="title-build" aria-label="バージョン DDS-RESULT-STAGE01">Ver. DDS-RESULT-STAGE01</span></p>
   </div>
 </div>
 
@@ -321,6 +321,17 @@ h2{font-family:"Dela Gothic One",sans-serif;font-size:32px;line-height:1.05;marg
 .storyArea{display:grid;gap:3px;align-content:center;text-align:left;line-height:1.2;padding:6px!important;border-color:var(--zone);background:#2d1c3d}
 .storyArea strong{font-size:14px;color:#fff0dc}.storyArea span,.storyArea small{font-size:13px}.storyArea small{color:#d7bfdc}
 .storyMenu .btn:disabled{opacity:.63}#storyUnlock{color:#e8cbef;font-size:14px}
+#rClearedStage{margin:4px 0 2px;color:var(--ink);font-weight:800;font-size:clamp(14px,3.8vw,18px);line-height:1.3}
+#result h2{margin-bottom:6px}
+@media (max-height:420px) {
+ #result .panel{padding:10px 12px;width:min(100%,560px)}
+ #result h2{font-size:26px}
+ #result .stats{margin:6px 0;gap:4px;grid-template-columns:repeat(4,minmax(0,1fr))}
+ #result .stats div{padding:3px 6px}
+ #result .stats b{font-size:18px}
+ #result .result-actions{display:flex;gap:6px}
+ #result .btn{min-height:44px;margin:4px 0;padding:6px;flex:1;font-size:clamp(13px,2.7vw,17px)}
+}
 #result #storyContinue:not(.hidden){display:inline-block}#title .dada-run-modes .btn:disabled,#title .ddsTitleBtns .btn:disabled{opacity:.70}
 @media(max-height:430px) and (orientation:landscape){
 .storyMenu .panel{padding:7px 10px}.storyMenu .btn{min-height:38px}.storyMenu h2{font-size:20px;margin:0}.storyMenu p{margin:3px 0}.storyMenu .storyNav,.storyMenu .storyActions{margin-block:4px}
@@ -446,10 +457,11 @@ h2{font-family:"Dela Gothic One",sans-serif;font-size:32px;line-height:1.05;marg
 <div id="result" class="screen hidden">
   <div class="panel">
     <h2 id="resTitle" tabindex="-1">ゲームオーバー</h2>
+    <p id="rClearedStage" class="hidden"></p>
     <p class="note" id="runDifficulty"></p><div class="stats"><div>生存時間<b id="rTime"></b></div><div>レベル<b id="rLv"></b></div><div>撃破数<b id="rKill"></b></div><div>覚醒<b id="rEvo"></b></div></div>
     <div id="rSlots" style="display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin-bottom:8px"></div>
-    <button class="btn main hidden" id="storyContinue" type="button">次のステージへ</button><button class="btn main" id="again">もう一度</button>
-    <button class="btn" id="back">タイトルへ</button>
+    <div class="result-actions"><button class="btn main hidden" id="storyContinue" type="button">次のステージへ</button><button class="btn main" id="again">もう一度</button>
+    <button class="btn" id="back">タイトルへ</button></div>
   </div>
 </div>
 
@@ -1046,6 +1058,10 @@ function endGame(win,manual=false,preview=false){if(!G||G.state==='over'||G.stat
   $('runDifficulty').textContent=(practice?'練習：'+ddsData[z.practice][0]+'／':z?'ボス Lv.'+z.level+'／':G.endless?'無制限サバイバル／':'')+DIFFICULTIES[G.diff].label;$('resTitle').textContent=manual?'サバイバル終了':win?(practice?'練習クリア！':(z||G.story)?'ステージクリア！':'生き残った！'):'ゲームオーバー';$('rTime').textContent=fmt(G.endless||practice||z?.level===5?G.t:Math.min(G.t,GOAL));$('rLv').textContent=G.P.lv;$('rKill').textContent=G.kills;
   $('rEvo').textContent=Object.values(G.weapons).filter(w=>w.evo).length;$('rSlots').innerHTML=slotsHTML();
   if(G.story){if(G.won&&!preview)storyRecord(G.story);storyResult();}
+  const clearedStage=$('rClearedStage'),name=G.won?resultStageName():'';
+  clearedStage.textContent=name?'クリア：'+name:'';
+  clearedStage.classList.toggle('hidden',!name);
+  if(name)$('runDifficulty').textContent=DIFFICULTIES[G.diff].label;
   const sec=Math.floor(G.endless?G.t:Math.min(G.t,GOAL)),bs=+(store.get(bestKey(G.diff,'_s',G.endless))||-1),bk=+(store.get(bestKey(G.diff,'_k',G.endless))||0);
   if(!preview&&!z&&!G.story&&(sec>bs||(sec===bs&&G.kills>bk))){store.set(bestKey(G.diff,'_s',G.endless),sec);store.set(bestKey(G.diff,'_k',G.endless),G.kills);store.set(bestKey(G.diff,'',G.endless),fmt(sec)+'・撃破'+G.kills+'・Lv'+G.P.lv)}
   if(!G.won){showFinalResult();return;}
@@ -1559,7 +1575,7 @@ function ddsStartConfig(){selectedEndless=false;ddsEntry={level:ddsLevel,assist:
 function ddsRunInit(opts){
  const l=opts.level,assist=ddsProgress.beaten.has(opts.assist)?opts.assist:null;
  const practice=opts.practice??null;
- const queue=practice?[practice]:ddsRoster(l);G.dds={level:l,queue,next:practice?0:l===5?3:16,round:0,total:queue.length,assist,used:false,flash:null,cleared:false,practice};
+ const queue=practice?[practice]:ddsRoster(l);G.dds={level:l,queue,finalBoss:queue.at(-1),next:practice?0:l===5?3:16,round:0,total:queue.length,assist,used:false,flash:null,cleared:false,practice};
  if(practice){
   G.P.maxHp=G.P.hp=140;
   G.weapons.heart.lv=4;G.weapons.circle={lv:3,cd:0,evo:false};
@@ -3549,6 +3565,18 @@ function storyShowLandscape(){
  const sel=$('storyLandscapePick');
  if(!sel.options.length)sel.innerHTML=AREAS.map(a=>'<option value="'+a.id+'">'+storyName(a)+(a.id==='house'?'：墓場':'')+'</option>'+(a.id==='house'?'<option value="house-hall">ゴーストリック・ハウス：屋敷内</option>':'')).join('')+'<option value="legacy">画風の基準：従来の墓場</option>';
  menuShow('storyLandscapeMenu','storyLandscapePick');storyLandscape();
+}
+function resultStageName(){
+ const m=G.story,z=G.dds;
+ if(m){
+  const name=storyName(m.area);
+  if(!m.stage)return name;
+  const place=m.houseRoom?(m.houseRoom==='hall'?'屋敷内':'墓場'):m.area.motif;
+  return 'ステージ '+m.stage.n+'：'+name+'（'+place+'）';
+ }
+ if(!z||z.practice)return '';
+ const boss=z.level===5?'ボスラッシュ':ddsData[z.finalBoss]?.[0];
+ return 'ボスステージ Lv.'+z.level+(boss?'：'+boss:'');
 }
 function storyResult(){
  const m=G.story,s=m.stage;
