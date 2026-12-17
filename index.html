@@ -177,7 +177,7 @@ h2{font-family:"Dela Gothic One",sans-serif;font-size:32px;line-height:1.05;marg
     <div class="dadada-title-menu"><button class="btn" id="optionsOpen">オプション</button><button class="btn" id="skillOpen">スキルツリー</button><button class="btn" id="howOpen">遊び方</button></div>
     <div class="ddsTitleBtns"><button id="ddsStart" class="btn" type="button">ボスステージ</button><button id="ddsBookOpen" class="btn" type="button">図鑑</button><button id="ddsPracticeOpen" class="btn" type="button">ボス練習</button></div>
     <p class="note" id="best"></p>
-    <p class="note" id="fan-work-notice">非公式の二次創作作品です <span class="title-build" aria-label="バージョン DDS-DULLAHAN-ART-P5">Ver. DDS-DULLAHAN-ART-P5</span></p>
+    <p class="note" id="fan-work-notice">非公式の二次創作作品です <span class="title-build" aria-label="バージョン DDS-DATENSHI-HALO01">Ver. DDS-DATENSHI-HALO01</span></p>
   </div>
 </div>
 
@@ -486,6 +486,42 @@ const HERO_DIAG_EYES={};
 for(const key of ['idle','walk','hurt','win']){
  const im=new Image();im.src='./hero-diag-eyes-'+key+'.webp';HERO_DIAG_EYES[key]=im;
 }
+// Warm ivory and charcoal are the two parts of the same halo; retain every source frame.
+const DATENSHI_HALO={ivory:'#fff5e8',ivoryShade:'#bbafa2',black:'#26242a',blackShade:'#55515a'};
+const heroHaloCache=new WeakMap(),heroHaloRecent=new Map();
+function recolorHeroHalo(data,w,h){
+ const rows=[];const eligible=(r,g,b,a)=>a>185&&r>=58&&r<179&&r>=g+5&&g>=b+11&&g>44;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  const j=(y*w+x)*4;if(eligible(data[j],data[j+1],data[j+2],data[j+3]))rows.push(y);
+ }
+ if(rows.length<20)return 0;
+ const split=rows[rows.length>>1];let changes=0;
+ for(let y=rows[0];y<=rows[rows.length-1];y++)for(let x=0;x<w;x++){
+  const j=(y*w+x)*4,r=data[j],g=data[j+1],b=data[j+2],a=data[j+3];
+  if(!eligible(r,g,b,a))continue;
+  const glow=Math.max(0,Math.min(1,(g-44)/95));
+  if(y<split){const i=Math.round(192+glow*62);data[j]=i;data[j+1]=i-8;data[j+2]=i-17;}
+  else{const i=Math.round(23+glow*30);data[j]=i;data[j+1]=i-1;data[j+2]=i+3;}
+  changes++;
+ }
+ return changes;
+}
+function heroHaloFrame(im,f,row){
+ let cache=heroHaloCache.get(im);
+ if(!cache){cache=new Map();heroHaloCache.set(im,cache);}
+ const key=row*16+f;
+ if(!cache.has(key)){
+  const tile=document.createElement('canvas');tile.width=tile.height=256;
+  const cc=tile.getContext('2d',{willReadFrequently:true});
+  cc.drawImage(im,f*256,row*256,256,256,0,0,256,256);
+  const sample=cc.getImageData(80,43,96,30);
+  if(recolorHeroHalo(sample.data,sample.width,sample.height))cc.putImageData(sample,80,43);
+  cache.set(key,tile);
+  heroHaloRecent.set(tile,[cache,key]);
+  if(heroHaloRecent.size>36){const old=heroHaloRecent.keys().next().value;const [group,id]=heroHaloRecent.get(old);group.delete(id);heroHaloRecent.delete(old);}
+ }
+ const tile=cache.get(key);heroHaloRecent.delete(tile);heroHaloRecent.set(tile,[cache,key]);return tile;
+}
 function drawBuiltinPlayer(c,x,y,face,t,moving,h,mx=0,my=0,state=''){
   const mode=state==='win'?'win':state==='hurt'?'hurt':moving?'walk':'idle';
   const dir=dirFromMove(face,mx,my,moving);
@@ -501,7 +537,7 @@ function drawBuiltinPlayer(c,x,y,face,t,moving,h,mx=0,my=0,state=''){
   const n=im.naturalWidth/256,rate=mode==='walk'?10:mode==='hurt'?8:5,f=Math.floor(t*rate)%n;
   const d=h*512/360, base=y+h*.45;
   c.save();c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.ellipse(x,base,h*.26,h*.08,0,0,TAU);c.fill();
-  c.imageSmoothingEnabled=false;c.drawImage(im,f*256,idx*256,256,256,x-d/2,base-d*451/512-heroWingLift(t,rate,n,h),d,d);
+  c.imageSmoothingEnabled=false;c.drawImage(heroHaloFrame(im,f,idx),x-d/2,base-d*451/512-heroWingLift(t,rate,n,h),d,d);
 
   c.restore();return true;
 }
@@ -1166,7 +1202,7 @@ function drawDatenshiHalo(c,x,y,r,angle,lv=1,evo=false){
   c.scale(scale*pulse,scale*pulse);
   c.globalAlpha=.18+.04*flair;c.fillStyle=evo?'#ff7fe8':'#fff4cf';c.beginPath();c.arc(0,0,54+flair*5,0,TAU);c.fill();
   // Two interlocking, tapered half-ring pieces, matching Datenshi's halo.
-  const pieces=[{d:[-45,0,-48,-37,43,-39,45,-5,39,10,17,14,3,6,27,7,34,-4,28,-14,9,-25,-30,-18,-30,0],fill:'#fff8eb',shade:'#c4b9ae'}, {d:[45,0,48,37,-43,39,-45,5,-39,-10,-17,-14,-3,-6,-27,-7,-34,4,-28,14,-9,25,30,18,30,0],fill:'#28252d',shade:'#57515d'}];
+  const pieces=[{d:[-45,0,-48,-37,43,-39,45,-5,39,10,17,14,3,6,27,7,34,-4,28,-14,9,-25,-30,-18,-30,0],fill:DATENSHI_HALO.ivory,shade:DATENSHI_HALO.ivoryShade}, {d:[45,0,48,37,-43,39,-45,5,-39,-10,-17,-14,-3,-6,-27,-7,-34,4,-28,14,-9,25,30,18,30,0],fill:DATENSHI_HALO.black,shade:DATENSHI_HALO.blackShade}];
   const drawPiece=(piece,index,gradient)=>{
     const d=piece.d;c.beginPath();c.moveTo(d[0],d[1]);for(let i=2;i<d.length;i+=6)c.bezierCurveTo(...d.slice(i,i+6));c.closePath();
     c.lineJoin='round';
@@ -2139,7 +2175,7 @@ function ddsDrawShot(c,b){
  else {c.beginPath();c.arc(0,0,.84,0,Math.PI*2);c.fill();c.stroke();}
  if(b.kind==='mirror'){c.strokeStyle='#fff5ff';c.lineWidth=.16;c.beginPath();c.moveTo(-.34,.56);c.lineTo(.44,-.61);c.moveTo(-.6,.07);c.lineTo(-.23,-.54);c.stroke();}
  if(b.kind==='ice'){c.strokeStyle='#e9fcff';c.lineWidth=.12;c.beginPath();c.moveTo(.97,.4);c.lineTo(-.09,.15);c.lineTo(1,-1.18);c.moveTo(-.09,.15);c.lineTo(-.94,.75);c.stroke();}
- if(b.kind==='halo'){c.strokeStyle='#fff8f3';c.beginPath();c.ellipse(0,0,.88,.62,0,Math.PI,2*Math.PI);c.stroke();c.strokeStyle='#382344';c.beginPath();c.ellipse(0,0,.88,.62,0,0,Math.PI);c.stroke();}
+ if(b.kind==='halo'){c.strokeStyle=DATENSHI_HALO.ivory;c.beginPath();c.ellipse(0,0,.88,.62,0,Math.PI,2*Math.PI);c.stroke();c.strokeStyle=DATENSHI_HALO.black;c.beginPath();c.ellipse(0,0,.88,.62,0,0,Math.PI);c.stroke();}
  if(b.kind==='spark'||b.kind==='firework'||b.kind==='orb'||b.kind==='snowball'){c.fillStyle='#fffcf3';c.beginPath();c.arc(-.26,-.29,.23,0,Math.PI*2);c.fill();}
  c.restore();
 }
@@ -2946,7 +2982,7 @@ function ddsDrawPose(c,id,x,y,size,dir,mode,t,headOnly=false,floatTime=t){
    else p('M-20 -15 -15 -25 0 -19 15 -25 20 -15Z',shade);
   }
   if(form==='bolts'){p('M-20 -18H20V-15H-20ZM-13 -29H12L14 -18H-14Z','#202a3d',shade,1.55);l('M-11 -21H10','#72a374',2);}
-  if(form==='halo'){p('M-15 -11Q-26 -9 -25 5L-24 13 -19 6 -16 -2M14 -10Q26 -7 23 8L21 14 18 5 15 -1',hair,shade,1.3);l('M-17 -14 -14 -8 -9 -12','#fff8e9',2.5);e(0,-31,13,4,null,'#201829',4.5);l('M-12 -31Q-8 -37 5 -34 12 -32 11 -30','#fff8e7',2.2);}
+  if(form==='halo'){p('M-15 -11Q-26 -9 -25 5L-24 13 -19 6 -16 -2M14 -10Q26 -7 23 8L21 14 18 5 15 -1',hair,shade,1.3);l('M-17 -14 -14 -8 -9 -12','#fff8e9',2.5);e(0,-31,13,4,null,DATENSHI_HALO.black,4.5);l('M-12 -31Q-8 -37 5 -34 12 -32 11 -30',DATENSHI_HALO.ivory,2.2);}
   if(form==='bolts'){p('M-21 -12 -12 -17 15 -18 22 -12 13 -11 8 -7 2 -11 -6 -7 -13 -12Z',hair,null);for(const sg of [-1,1]){e(sg*23,-1,4,4,light,shade,1.5);}l('M-10 5 -6 8 -4 4 -1 7',shade,1.4);}
   if(form==='tails'&&!back){p('M-19 -9Q-29 -19 -23 -26L-17 -30 -9 -24 -4 -27 4 -23 11 -29 18 -25Q27 -26 25 -17L16 -8 11 -15 6 -11 1 -17 -6 -10 -9 -16 -15 -9Z',hair,shade,1.6);}
   if(form==='cat'&&!back){
