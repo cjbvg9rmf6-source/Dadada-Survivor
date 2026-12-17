@@ -177,7 +177,7 @@ h2{font-family:"Dela Gothic One",sans-serif;font-size:32px;line-height:1.05;marg
     <div class="dadada-title-menu"><button class="btn" id="optionsOpen">オプション</button><button class="btn" id="skillOpen">スキルツリー</button><button class="btn" id="howOpen">遊び方</button></div>
     <div class="ddsTitleBtns"><button id="ddsStart" class="btn" type="button">ボスステージ</button><button id="ddsBookOpen" class="btn" type="button">図鑑</button><button id="ddsPracticeOpen" class="btn" type="button">ボス練習</button></div>
     <p class="note" id="best"></p>
-    <p class="note" id="fan-work-notice">非公式の二次創作作品です <span class="title-build" aria-label="バージョン DDS-RESULT-STAGE01">Ver. DDS-RESULT-STAGE01</span></p>
+    <p class="note" id="fan-work-notice">非公式の二次創作作品です <span class="title-build" aria-label="バージョン DDS-DULLAHAN-FIT01">Ver. DDS-DULLAHAN-FIT01</span></p>
   </div>
 </div>
 
@@ -2647,7 +2647,7 @@ function ddsDullArtStompFrame(axis,frame){
  const f=frame/16,side=axis===1,front=axis===0;
  const out=Object.assign(document.createElement('canvas'),{width:raw.width+24,height:110});
  const c=out.getContext('2d');c.imageSmoothingEnabled=false;c.translate(12,30);
- if(frame===0){c.drawImage(raw,0,0);return out;}
+ if(frame===0){c.drawImage(raw,0,0);ddsDullArtStompFrames.set(id,out);return out;}
  if(axis===2){
   // Viewed from behind, the forelegs are occluded. Raise the rider and
   // upper horse together, blending into the planted hind legs without a seam.
@@ -2688,12 +2688,36 @@ function ddsDullArtStompFrame(axis,frame){
  if(side)fore(2);else if(front){fore(0);fore(1);}
  ddsDullArtStompFrames.set(id,out);return out;
 }
+const ddsDullStompInkRows=new WeakMap();
+function ddsDullStompRows(img){
+ let rows=ddsDullStompInkRows.get(img);
+ if(rows)return rows;
+ const w=img.width,h=img.height,a=img.getContext('2d').getImageData(0,0,w,h).data;
+ let top=h,bottom=0;
+ for(let i=3;i<a.length;i+=4)if(a[i]){const y=Math.floor(i/(w*4));top=Math.min(top,y);bottom=Math.max(bottom,y+1);}
+ rows={top,bottom};ddsDullStompInkRows.set(img,rows);return rows;
+}
+function ddsDullStompFit(c,img,x,y,u,impact){
+ // Fit only the visible rearing sprite. Keep the bottom of the artwork
+ // in place so planted hooves, warning and damage locations don't slide.
+ const m=c.getTransform();
+ const nativeY=m.d*u*(1-impact);
+ if(m.b!==0||nativeY<=0)return {scale:1,anchor:0};
+ const {top,bottom}=ddsDullStompRows(img);
+ if(top>=bottom)return {scale:1,anchor:0};
+ const origin=m.b*x+m.d*y+m.f,edge=4*DPR;
+ const upperY=origin+(top-110)*nativeY,groundY=origin+(bottom-110)*nativeY;
+ if(upperY>=edge||groundY<=edge)return {scale:1,anchor:0};
+ return {scale:Math.min(1,(groundY-edge)/(groundY-upperY)),anchor:(bottom-110)*u};
+}
 function ddsDullDrawArtStomp(c,x,y,size,dir,lift,impact){
  const d=(dir+8)%8,axis=d===0?0:d===4?2:1,frame=Math.round(lift*16);
  const img=ddsDullArtStompFrame(axis,frame);if(!img)return false;
- const u=(size/1.13)*.74/80;
+ const u=(size/1.13)*.74/80,fit=ddsDullStompFit(c,img,x,y,u,impact);
  c.save();c.translate(x,y);if(axis===1&&d<5)c.scale(-1,1);
- c.scale(1+impact*.45,1-impact);c.imageSmoothingEnabled=false;
+ c.scale(1+impact*.45,1-impact);
+ if(fit.scale<1){c.translate(0,fit.anchor);c.scale(1,fit.scale);c.translate(0,-fit.anchor);}
+ c.imageSmoothingEnabled=false;
  c.drawImage(img,-img.width*u/2,-110*u,img.width*u,img.height*u);
  c.restore();return true;
 }
