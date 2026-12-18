@@ -177,7 +177,7 @@ h2{font-family:"Dela Gothic One",sans-serif;font-size:32px;line-height:1.05;marg
     <div class="dadada-title-menu"><button class="btn" id="optionsOpen">オプション</button><button class="btn" id="skillOpen">スキルツリー</button><button class="btn" id="howOpen">遊び方</button></div>
     <div class="ddsTitleBtns"><button id="ddsStart" class="btn" type="button">ボスステージ</button><button id="ddsBookOpen" class="btn" type="button">図鑑</button><button id="ddsPracticeOpen" class="btn" type="button">ボス練習</button></div>
     <p class="note" id="best"></p>
-    <p class="note" id="fan-work-notice">非公式の二次創作作品です <span class="title-build" aria-label="バージョン DDS-DULLAHAN-DIAG01">Ver. DDS-DULLAHAN-DIAG01</span></p>
+    <p class="note" id="fan-work-notice">非公式の二次創作作品です <span class="title-build" aria-label="バージョン DDS-MARIE-SPECTER01">Ver. DDS-MARIE-SPECTER01</span></p>
   </div>
 </div>
 
@@ -932,7 +932,7 @@ function update(dt){
     const goal=storyGardenSteer(G.story,e,P),gx=goal.x-e.x,gy=goal.y-e.y,gd=Math.hypot(gx,gy)||1;
     let vx=gx/gd*s,vy=gy/gd*s;if(e.type==='bat'){const w=Math.sin(e.ph*6)*60;vx+=-dy/d*w;vy+=dx/d*w}
     const walkX=e.x,walkY=e.y;
-    const uniqueMove=ddsDullahanMotion(e,P,dt)||!!e.ddsTell?.snowGust;
+    const uniqueMove=ddsDullahanMotion(e,P,dt)||!!e.ddsTell?.snowGust||!!e.ddsTell?.marieBeam||ddsSpecterMotion(e,P,dt);
     if(!uniqueMove){e.x+=(vx+e.kx)*dt;e.y+=(vy+e.ky)*dt;}if(e.ddsId)ddsTrackWalk(e,walkX,walkY);const dmp=Math.max(0,1-9*dt);e.kx*=dmp;e.ky*=dmp;
     if(e.ddsId)ddsAttack(e,P,dt);else if(e.boss){e.cd-=dt;if(e.cd<=0){e.cd=2.6;const n=14,o=rnd(0,TAU);for(let i=0;i<n;i++){const a=o+i/n*TAU;G.eb.push({x:e.x,y:e.y,vx:Math.cos(a)*150,vy:Math.sin(a)*150,r:7,life:5,dmg:12})}}}
     if(!e.boss&&d>VR*1.6){const a=Math.atan2(dy,dx)+rnd(-.5,.5);e.x=P.x+Math.cos(a)*(VR+30);e.y=P.y+Math.sin(a)*(VR+30)}
@@ -947,7 +947,7 @@ function update(dt){
   G.en=G.en.filter(e=>!e.dead);
   if(G.story){for(const e of G.en)storyKeep(e);if(G.story.stage==null&&(!G.boss||G.boss.dead))G.boss=G.en.find(e=>e.boss)||null;}
   // 敵弾
-  for(const b of G.eb){if(b.kind==='iceFall'){ddsIceStep(b,P,dt);continue;}if(b.kind==='skeletonScythe'||b.kind==='snowGust'||b.kind==='dullStomp'){b.life=Math.max(0,b.life-dt);continue;}if(b.kind==='lanternPulse'){ddsLanternPulseStep(b,P,dt);continue;}if(b.kind==='spunkyFuse'){ddsSpunkyStep(b,P,dt);continue;}if(b.kind==='frostToss'){ddsFrostTossStep(b,P,dt);continue;}if(b.kind){if(!ddsEnemyStep(b,dt))continue;}else{b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;}if((b.x-P.x)**2+(b.y-P.y)**2<(b.r+P.r)**2&&P.inv<=0){damage(b.dmg*(DIFFICULTIES[G.diff]?.damage??1));b.life=0}}
+  for(const b of G.eb){if(b.kind==='iceFall'){ddsIceStep(b,P,dt);continue;}if(b.kind==='skeletonScythe'||b.kind==='snowGust'||b.kind==='dullStomp'||b.kind==='marieBeam'){b.life=Math.max(0,b.life-dt);continue;}if(b.kind==='lanternPulse'){ddsLanternPulseStep(b,P,dt);continue;}if(b.kind==='spunkyFuse'){ddsSpunkyStep(b,P,dt);continue;}if(b.kind==='frostToss'){ddsFrostTossStep(b,P,dt);continue;}if(b.kind){if(!ddsEnemyStep(b,dt))continue;}else{b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;}if((b.x-P.x)**2+(b.y-P.y)**2<(b.r+P.r)**2&&P.inv<=0){damage(b.dmg*(DIFFICULTIES[G.diff]?.damage??1));b.life=0}}
   G.eb=G.eb.filter(b=>b.life>0);
   // 経験値
   const mag=70*S.magnet;let got=0;
@@ -2038,10 +2038,98 @@ function ddsSnowGustPose(c,e,base,dir,t){
  ddsPixelScene(c,e.ddsId,0,0,ddsScaledSize(e.ddsId),dir,'cast',pre?.12:t,false,e.ph);
  c.restore();return true;
 }
+const DDS_MARIE_BEAM={near:119,reach:185,half:39,upper:50,mirrorLift:29,wind:.74,fade:.36,damage:12};
+function ddsMarieBeamNear(e,p){return Math.hypot(p.x-e.x,p.y-e.y)<=DDS_MARIE_BEAM.near;}
+function ddsMarieMirror(z){
+ const sy=z.sy-DDS_MARIE_BEAM.mirrorLift,a=Math.atan2(z.y-sy,z.x-z.sx);
+ return {a,side:Math.cos(a)<0?-1:1,x:z.sx+Math.cos(a)*10,y:sy+Math.sin(a)*10};
+}
+function ddsMarieBeamHit(b,p){
+ const o=DDS_MARIE_BEAM,x=p.x-b.x,y=p.y-b.y,ax=Math.cos(b.a),ay=Math.sin(b.a),u=x*ax+y*ay,v=(-x*ay+y*ax)*b.side;
+ const du=u-Math.min(o.reach,Math.max(0,u)),dv=Math.max(0,-o.upper-v,v-o.half);
+ return p.inv<=0&&du*du+dv*dv<=p.r*p.r;
+}
+function ddsMarieBeamDraw(c,b,k,warn){
+ const o=DDS_MARIE_BEAM,q=ddsClamp(k);
+ c.save();c.translate(b.x,b.y);c.rotate(b.a);c.scale(1,b.side);
+ const top=-o.upper,span=o.upper+o.half,shift=(o.half-o.upper)/2;
+ if(warn){
+  c.fillStyle='rgba(242,151,219,.22)';c.fillRect(0,top,o.reach,span);
+  c.strokeStyle='#ffd7f4';c.lineWidth=1.7;c.setLineDash([6,4]);c.strokeRect(0,top,o.reach,span);c.setLineDash([]);
+  // Charge glow is painted inside the glass by the sprite renderer.
+ }else{
+  c.globalAlpha*=1-q;
+  const grad=c.createLinearGradient(0,top,0,o.half);
+  grad.addColorStop(0,'rgba(252,127,220,.14)');grad.addColorStop(.08,'#ffa6e7');grad.addColorStop(.5,'#fff6fc');grad.addColorStop(.85,'#ffa6e7');grad.addColorStop(1,'rgba(252,127,220,.14)');
+  // Keep the full warning/hit footprint; taper only the drawn mouth at the frame.
+  c.beginPath();c.moveTo(0,top+9);c.lineTo(15,top);c.lineTo(o.reach,top);
+  c.lineTo(o.reach,o.half);c.lineTo(15,o.half);c.lineTo(0,o.half-8);c.closePath();
+  c.clip();c.fillStyle=grad;c.fillRect(0,top,o.reach,span);
+  const seam=c.createLinearGradient(0,0,32,0);
+  seam.addColorStop(0,'rgba(219,241,255,.60)');seam.addColorStop(.42,'rgba(242,205,255,.21)');seam.addColorStop(1,'rgba(242,205,255,0)');
+  c.fillStyle=seam;c.fillRect(0,top,32,span);
+ }
+ c.restore();
+}
+function ddsMarieBeamPose(c,e,base,dir,mode,t){
+ const pre=e.ddsTell?.marieBeam,age=G.t-(e.ddsBeamCast??-10);
+ if(!pre&&age>=DDS_MARIE_BEAM.fade)return false;
+ const q=pre?ddsLampEase(1-e.cd/DDS_MARIE_BEAM.wind):1-ddsLampEase(age/DDS_MARIE_BEAM.fade);
+ const z=pre?e.ddsTell:e.ddsBeamAnchor,a=ddsMarieMirror(z).a;
+ c.save();c.translate(e.x-Math.cos(a)*(pre?2:6)*q,base-2*q);c.scale(1,1+.032*q);
+ ddsPixelScene(c,e.ddsId,0,0,ddsScaledSize(e.ddsId),dir,mode,t,false,e.ph,-1,null,{charge:q,fire:!pre});
+ c.restore();return true;
+}
+const DDS_SPECTER_SPIN={near:101,reach:126,wind:.57,speed:425,recover:.32,damage:12};
+function ddsSpecterNear(e,p){return Math.hypot(p.x-e.x,p.y-e.y)<=DDS_SPECTER_SPIN.near;}
+function ddsSpecterMotion(e,p,dt){
+ if(e.ddsId!=='specter')return false;
+ const d=e.ddsSpin,o=DDS_SPECTER_SPIN;
+ if(d){
+  const x=e.x,y=e.y;
+  d.progress=Math.min(o.reach,d.progress+o.speed*dt*(e.slow>0?.72:1));
+  e.x=d.x+Math.cos(d.a)*d.progress;e.y=d.y+Math.sin(d.a)*d.progress;e.kx=e.ky=0;
+  if(G.story)storyKeep(e,x,y);
+  if(!d.hit&&p.inv<=0&&ddsDistanceToLineSquared(p.x,p.y,x,y,e.x,e.y)<=(e.r+p.r)**2){
+   d.hit=true;damage(o.damage*(DIFFICULTIES[G.diff]?.damage??1));
+  }
+  if(d.progress>=o.reach){e.ddsSpinLastAim=d.a;e.ddsSpin=null;e.ddsSpinRecover=o.recover;}
+  return true;
+ }
+ if(e.ddsSpinRecover>0){e.ddsSpinRecover=Math.max(0,e.ddsSpinRecover-dt);e.kx=e.ky=0;return true;}
+ if(e.ddsTell?.specterSpin){e.kx=e.ky=0;return true;}
+ return false;
+}
+function ddsSpecterTell(c,e,z){
+ const q=ddsClamp(1-e.cd/DDS_SPECTER_SPIN.wind),r=e.r,R=DDS_SPECTER_SPIN.reach;
+ c.save();c.translate(z.sx,z.sy);c.rotate(z.a);
+ c.beginPath();c.roundRect(-r,-r,R+2*r,2*r,r);c.fillStyle='rgba(126,64,193,.27)';c.fill();
+ c.strokeStyle='rgba(27,12,47,.84)';c.lineWidth=4.5;c.stroke();
+ c.setLineDash([5,4]);c.strokeStyle='#ead7ff';c.lineWidth=1.8;c.stroke();c.setLineDash([]);
+ c.strokeStyle='rgba(255,237,255,'+(.44+.50*q)+')';
+ for(let x=27;x<R;x+=33){c.beginPath();c.moveTo(x-4,-6);c.lineTo(x+4,0);c.lineTo(x-4,6);c.stroke();}
+ c.restore();
+}
+function ddsSpecterSpinDraw(c,e,base,dir,t){
+ const o=DDS_SPECTER_SPIN,d=e.ddsSpin,pre=e.ddsTell?.specterSpin,rec=e.ddsSpinRecover??0;
+ if(!d&&!pre&&!rec)return false;
+ const size=ddsScaledSize(e.ddsId),k=d?ddsClamp(d.progress/o.reach):pre?ddsClamp(1-e.cd/o.wind):ddsClamp(rec/o.recover);
+ const center=size*.39,turn=d?8*k:0,face=d?(dir+Math.round(turn))%8:dir;
+ const width=d?.83+.17*Math.abs(Math.cos(turn*Math.PI/4)):1;
+ const aim=d?.a??(pre?e.ddsTell.a:e.ddsSpinLastAim??0),ax=Math.cos(aim),ay=Math.sin(aim);
+ const lead=d?.88+.12*Math.sin(Math.PI*k):pre?.62*ddsLampEase(k):.88*ddsLampEase(k);
+ // Ease the lean at the side/back crossings so the horizontal turn does not read as a somersault.
+ // The launch still leads head-first; translation and the contact capsule are unchanged.
+ const pitch=(d?.96-.48*Math.sin(Math.PI*k)**2:.96)*ax*lead;
+ if(d){c.save();c.translate(e.x,e.y);c.rotate(d.a);c.beginPath();c.ellipse(-e.r*.62,0,e.r*1.28,e.r*.72,0,.25,Math.PI*1.55);c.strokeStyle='#e6c7ff';c.lineWidth=2.5;c.stroke();c.restore();}
+ c.save();c.translate(e.x+ax*(d?9:pre?5:7)*lead,base-center-(d?6:pre?-3:0)+ay*10*lead);c.rotate(pitch);c.scale(width*(1+(pre?.06:0)*k),1-(pre?.10:0)*k-.17*Math.abs(ay)*lead);
+ ddsPixelScene(c,e.ddsId,0,center,size,face,'cast',t,false,e.ph);c.restore();return true;
+}
 function ddsAttack(e,target,dt){
  const m=DDS_ENEMY_MOVES[e.ddsId];if(!m)return;
  if(e.ddsId==='dullahan'&&(e.ddsCharge||e.ddsRecover>0))return;
- const wind=e.ddsId==='dullahan'?(e.ddsTell?.dullStomp||!e.ddsTell&&ddsDullStompNear(e,target)?DDS_DULL_STOMP.wind:DDS_CHARGE.windup):e.ddsId==='snow'?(e.ddsTell?.snowGust||!e.ddsTell&&ddsSnowNear(e,target)?DDS_SNOW_GUST.wind:.52):.40;
+ if(e.ddsId==='specter'&&(e.ddsSpin||e.ddsSpinRecover>0))return;
+ const wind=e.ddsId==='dullahan'?(e.ddsTell?.dullStomp||!e.ddsTell&&ddsDullStompNear(e,target)?DDS_DULL_STOMP.wind:DDS_CHARGE.windup):e.ddsId==='snow'?(e.ddsTell?.snowGust||!e.ddsTell&&ddsSnowNear(e,target)?DDS_SNOW_GUST.wind:.52):e.ddsId==='specter'&&(e.ddsTell?.specterSpin||!e.ddsTell&&ddsSpecterNear(e,target))?DDS_SPECTER_SPIN.wind:e.ddsId==='marie'&&(e.ddsTell?.marieBeam||!e.ddsTell&&ddsMarieBeamNear(e,target))?DDS_MARIE_BEAM.wind:.40;
  e.cd-=dt;
  if(e.ddsId==='dullahan'&&!e.ddsTell&&e.cd<=wind){
   if(Math.hypot(target.x-e.x,target.y-e.y)>DDS_CHARGE.range-25){e.cd=wind;return;}
@@ -2050,7 +2138,7 @@ function ddsAttack(e,target,dt){
  if(e.cd>0){
   if(e.cd<wind&&!e.ddsTell){
    const a=Math.atan2(target.y-e.y,target.x-e.x);
-   e.ddsTell={a,x:target.x,y:target.y,sx:e.x,sy:e.y,scythe:e.ddsId==='skeleton'&&ddsScytheNear(target,e),lanternPulse:e.ddsId==='lantern'&&ddsLanternPulseReady(e,target),spunkyFuse:e.ddsId==='spunky'&&ddsSpunkyNear(e,target),frostToss:e.ddsId==='frost'&&ddsFrostTossNear(e,target),snowGust:e.ddsId==='snow'&&ddsSnowNear(e,target),dullStomp:e.ddsId==='dullahan'&&ddsDullStompNear(e,target)};
+   e.ddsTell={a,x:target.x,y:target.y,sx:e.x,sy:e.y,scythe:e.ddsId==='skeleton'&&ddsScytheNear(target,e),lanternPulse:e.ddsId==='lantern'&&ddsLanternPulseReady(e,target),spunkyFuse:e.ddsId==='spunky'&&ddsSpunkyNear(e,target),frostToss:e.ddsId==='frost'&&ddsFrostTossNear(e,target),specterSpin:e.ddsId==='specter'&&ddsSpecterNear(e,target),marieBeam:e.ddsId==='marie'&&ddsMarieBeamNear(e,target),snowGust:e.ddsId==='snow'&&ddsSnowNear(e,target),dullStomp:e.ddsId==='dullahan'&&ddsDullStompNear(e,target)};
    e.ddsAim=ddsDirection(Math.cos(a),Math.sin(a),e.ddsFace);
   }
   return;
@@ -2081,8 +2169,18 @@ function ddsAttack(e,target,dt){
     if(G.eb.length<104)G.eb.push({kind:'frostToss',x:pinned.x,y:pinned.y,sx,sy,age:0,life:DDS_FROST_TOSS.flight+DDS_FROST_TOSS.fade});
    }else fan(3,.26,115,{acc:37,r:7});
    break;
-  case 'specter':for(const s of [-1,1])shot(a+s*.48,149,{turn:-s*.47,turnAfter:.24,r:7});shot(a,105,{wait:.28});break;
-  case 'marie':for(const s of [-1,1])shot(a-s*.25,171,{lat:s*30,turn:s*.59,turnAfter:.40});shot(a,195,{wait:.49,r:5});break;
+  case 'specter':
+   if(pinned.specterSpin??ddsSpecterNear(e,target))e.ddsSpin={a,x:e.x,y:e.y,progress:0,hit:false};
+   else{for(const s of [-1,1])shot(a+s*.48,149,{turn:-s*.47,turnAfter:.24,r:7});shot(a,105,{wait:.28});}
+   break;
+  case 'marie':
+   if(pinned.marieBeam??ddsMarieBeamNear(e,target)){
+    const z={...pinned,sx:pinned.sx??e.x,sy:pinned.sy??e.y};
+    const b={kind:'marieBeam',...ddsMarieMirror(z),life:DDS_MARIE_BEAM.fade};
+    e.ddsBeamCast=G.t;e.ddsBeamAnchor=z;
+    if(G.eb.length<104){G.eb.push(b);if(ddsMarieBeamHit(b,target))damage(DDS_MARIE_BEAM.damage*(DIFFICULTIES[G.diff]?.damage??1));}
+   }else{for(const s of [-1,1])shot(a-s*.25,171,{lat:s*30,turn:s*.59,turnAfter:.40});shot(a,195,{wait:.49,r:5});}
+   break;
   case 'spunky':
    if(pinned.spunkyFuse??ddsSpunkyNear(e,target)){
     e.ddsFuseCast=G.t;
@@ -2173,6 +2271,7 @@ const ddsShotShapes={
 };
 const ddsShotPaths=new Map();
 function ddsDrawShot(c,b){
+ if(b.kind==='marieBeam'){ddsMarieBeamDraw(c,b,1-b.life/DDS_MARIE_BEAM.fade,false);return;}
  if(b.kind==='dullStomp'){ddsDullStompDraw(c,b,1-b.life/DDS_DULL_STOMP.fade,false);return;}
  if(b.kind==='snowGust'){ddsSnowGustDraw(c,b,1-b.life/DDS_SNOW_GUST.fade,false);return;}
  if(b.kind==='spunkyFuse'){ddsSpunkyDraw(c,b.nodes,b.age,false);return;}
@@ -2196,6 +2295,8 @@ function ddsDrawShot(c,b){
  c.restore();
 }
 function ddsEnemyTell(c,e){
+ if(e.ddsTell?.marieBeam){ddsMarieBeamDraw(c,ddsMarieMirror(e.ddsTell),1-e.cd/DDS_MARIE_BEAM.wind,true);return;}
+ if(e.ddsTell?.specterSpin){ddsSpecterTell(c,e,e.ddsTell);return;}
  if(e.ddsTell?.dullStomp){const z=e.ddsTell;ddsDullStompDraw(c,{...ddsDullStompPoint(z),a:z.a},1-e.cd/DDS_DULL_STOMP.wind,true);return;}
  if(e.ddsTell?.snowGust){ddsSnowGustDraw(c,e.ddsTell,1-e.cd/DDS_SNOW_GUST.wind,true);return;}
  if(e.ddsTell?.spunkyFuse){ddsSpunkyDraw(c,ddsSpunkyNodes(e.ddsTell),0,true);return;}
@@ -2769,7 +2870,7 @@ function ddsDullArtReaction(c,x,y,size,dir,mode,t,headOnly){
  const ok=ddsDullStandArt(c,0,0,size,dir);c.restore();return ok;
 }
 
-function ddsPixelScene(c,id,x,y,size,dir,mode,t,headOnly,floatTime=t,lampLift=-1,frostPose=null){
+function ddsPixelScene(c,id,x,y,size,dir,mode,t,headOnly,floatTime=t,lampLift=-1,frostPose=null,marieGlass=null){
  if(id==='dullahan'&&ddsDullArtReaction(c,x,y,size,dir,mode,t,headOnly))return true;
  if(id==='dullahan'&&mode==='move'&&!headOnly&&ddsDullDrawGait(c,x,y,size,dir,t/DDS_SPAN.move,false))return true;
  if(mode==='move'&&!headOnly&&ddsDrawWalk(c,id,x,y,size,dir,t))return true;
@@ -2799,6 +2900,17 @@ function ddsPixelScene(c,id,x,y,size,dir,mode,t,headOnly,floatTime=t,lampLift=-1
      c.restore();
    }
    if(id==='lantern')ddsDrawLanternWings(c,raw,cell,f,floatTime,lampLift);else c.drawImage(raw,cell*40*grid,0,40*grid,40*grid,-f/2,-f*.93,f,f);
+   if(marieGlass&&id==='marie'&&axis!==2){
+    // Bounds fitted to the front and profile glass in the existing 40px atlas.
+    const u=f/40,cx=axis===0?20:23,rx=axis===0?7.2:2.4,cy=20.4,ry=10.7;
+    c.save();c.translate(-f/2,-f*.93);
+    c.beginPath();c.ellipse(cx*u,cy*u,rx*u,ry*u,0,0,TAU);c.clip();
+    const sheen=c.createLinearGradient(0,(cy-ry)*u,0,(cy+ry)*u);
+    sheen.addColorStop(0,'#e4f4ff');sheen.addColorStop(.23,'#d7c9ff');sheen.addColorStop(1,'#8c66d5');
+    c.globalCompositeOperation='screen';c.globalAlpha=marieGlass.charge*(marieGlass.fire?.54:.40);
+    c.fillStyle=sheen;c.fillRect((cx-rx)*u,(cy-ry)*u,2*rx*u,2*ry*u);
+    c.restore();
+   }
    if(id==='alucard')ddsPixelFace(c,cell,-f/2,-f*.93,f/40);
    if(frostPose?.held&&frostPose.windup){
     const [hx,hy]=DDS_FROST_HAND[axis];
@@ -3168,7 +3280,7 @@ function ddsDrawEnemy(e){
  if(pulse<.23)ddsMotionMark(ctx,e.x,base,e.r,pulse/.23,e.col,'cast');
  const lampLift=e.ddsId==='lantern'?ddsLanternLift(e,G.t):-1;
  const frostPose=e.ddsId==='frost'?ddsFrostTossPose(e,G.t):null;
- if(!(e.ddsId==='spunky'&&ddsSpunkyPose(ctx,e,base,dir,mode,t))&&!(e.ddsId==='snow'&&ddsSnowGustPose(ctx,e,base,dir,t))&&!(e.ddsId==='dullahan'&&ddsDullStompPose(ctx,e,base,dir,t))&&!(e.ddsId==='dullahan'&&charge&&(ddsDullDrawGait(ctx,e.x,base,ddsScaledSize(e.ddsId),dir,charge.progress/118,true)||ddsDrawWalk(ctx,'dullahan',e.x,base,ddsScaledSize(e.ddsId),dir,charge.progress/118*DDS_SPAN.move,true)))&&!ddsSkeletonPreview(ctx,e,base,dir,mode,t))ddsPixelScene(ctx,e.ddsId,e.x,base,ddsScaledSize(e.ddsId),dir,lampLift>=0||frostPose?'idle':mode,t,false,e.ph,lampLift,frostPose);
+ if(!(e.ddsId==='spunky'&&ddsSpunkyPose(ctx,e,base,dir,mode,t))&&!(e.ddsId==='marie'&&ddsMarieBeamPose(ctx,e,base,dir,mode,t))&&!(e.ddsId==='specter'&&ddsSpecterSpinDraw(ctx,e,base,dir,t))&&!(e.ddsId==='snow'&&ddsSnowGustPose(ctx,e,base,dir,t))&&!(e.ddsId==='dullahan'&&ddsDullStompPose(ctx,e,base,dir,t))&&!(e.ddsId==='dullahan'&&charge&&(ddsDullDrawGait(ctx,e.x,base,ddsScaledSize(e.ddsId),dir,charge.progress/118,true)||ddsDrawWalk(ctx,'dullahan',e.x,base,ddsScaledSize(e.ddsId),dir,charge.progress/118*DDS_SPAN.move,true)))&&!ddsSkeletonPreview(ctx,e,base,dir,mode,t))ddsPixelScene(ctx,e.ddsId,e.x,base,ddsScaledSize(e.ddsId),dir,lampLift>=0||frostPose?'idle':mode,t,false,e.ph,lampLift,frostPose);
  ctx.restore();
 }
 function ddsDrawFalls(){
