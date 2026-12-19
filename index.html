@@ -177,7 +177,7 @@ h2{font-family:"Dela Gothic One",sans-serif;font-size:32px;line-height:1.05;marg
     <div class="dadada-title-menu"><button class="btn" id="optionsOpen">オプション</button><button class="btn" id="skillOpen">スキルツリー</button><button class="btn" id="howOpen">遊び方</button></div>
     <div class="ddsTitleBtns"><button id="ddsStart" class="btn" type="button">ボスステージ</button><button id="ddsBookOpen" class="btn" type="button">図鑑</button><button id="ddsPracticeOpen" class="btn" type="button">ボス練習</button></div>
     <p class="note" id="best"></p>
-    <p class="note" id="fan-work-notice">非公式の二次創作作品です <span class="title-build" aria-label="バージョン DDS-CAT-LANTERN03">Ver. DDS-CAT-LANTERN03</span></p>
+    <p class="note" id="fan-work-notice">非公式の二次創作作品です <span class="title-build" aria-label="バージョン DDS-SURVIVAL-TIMER01">Ver. DDS-SURVIVAL-TIMER01</span></p>
   </div>
 </div>
 
@@ -216,7 +216,7 @@ h2{font-family:"Dela Gothic One",sans-serif;font-size:32px;line-height:1.05;marg
 <ol class="how-steps" role="list">
 <li><strong>1. 動いてよける</strong><span>画面を押したまま指をずらすと移動。攻撃は自動。</span></li>
 <li><strong>2. 拾って強くなる</strong><span>敵が落とす経験値に近づく。レベルが上がったら強化を1つ選ぶ。</span></li>
-<li><strong>3. ウェーブを突破</strong><span>次のステージが開きます。4ステージごとにボス戦です。</span></li>
+<li><strong>3. 時間まで生き残る</strong><span>初戦は敵を全滅。4面ごとのボス戦はボスと残りの敵を倒す。それ以外は残り時間が0でクリア。</span></li>
 </ol>
 <p class="hint">PC：WASD／矢印キーで移動、Escで一時停止</p>
 <button id="howPlay" class="btn main" type="button">ステージを選ぶ</button>
@@ -1089,7 +1089,8 @@ $('sound').addEventListener('click',toggleSound);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){resetControlInput();pauseGame()}});
 function slotsHTML(){let h='';for(const k in G.weapons){const w=G.weapons[k];h+=`<span class="sl ${w.evo?'e':'w'}">${iconHTML(w.evo?'evo':'weapon',k,WEAPONS[k].g)}<b>${w.evo?'★':w.lv}</b></span>`}
   for(const k in G.passives)h+=`<span class="sl p">${iconHTML('passive',k,PASSIVES[k].g)}<b>${G.passives[k]}</b></span>`;return h}
-function hud(dt){hudT-=dt;if(hudT>0&&!hudDirty)return;hudT=.1;const P=G.P;$('xpf').style.width=(P.xp/P.next*100)+'%';$('lv').textContent='Lv '+P.lv;$('time').textContent=fmt(G.t)+(G.endless||G.dds?.practice||G.dds?.level===5?' ∞':'');$('kills').textContent='撃破 '+G.kills;
+function hud(dt){hudT-=dt;if(hudT>0&&!hudDirty)return;hudT=.1;const P=G.P;$('xpf').style.width=(P.xp/P.next*100)+'%';$('lv').textContent='Lv '+P.lv;const survive=G.story?.stage?.goal==='survive'?G.story.stage:null;
+ $('time').textContent=survive?'残り '+fmt(Math.max(0,Math.ceil(survive.duration-G.t))):fmt(G.t)+(G.endless||G.dds?.practice||G.dds?.level===5?' ∞':'');$('kills').textContent='撃破 '+G.kills;
   if(hudDirty){$('slots').innerHTML=slotsHTML();hudDirty=false}}
 
 /* ---------- 描画 ---------- */
@@ -3476,14 +3477,17 @@ const AREAS=Object.freeze([
 const STORY_BOSSES=Object.freeze(ddsRush.slice());
 const STORY_STAGES=Object.freeze(STORY_BOSSES.flatMap((id,chapter)=>Array.from({length:4},(_,slot)=>{
  const n=chapter*4+slot+1,area=AREAS[Math.floor(chapter/3)%AREAS.length],boss=slot===3?id:null,pressure=1+(n-1)*.0115;
- const count=boss?3:3+Math.floor((n-1)/28),cadence=slot===0?9:slot===1?10:12;
+ const goal=n===1?'intro':boss?'boss':'survive';
+ const duration=goal==='survive'?Math.min(108,54+slot*8+Math.floor(chapter/3)*5):0;
+ const count=goal==='survive'?Math.ceil(duration/11):3;
+ const cadence=goal==='survive'?duration/count:slot===0?9:slot===1?10:12;
  const waves=Array.from({length:count},(_,i)=>{
   const amount=5+slot*2+Math.floor(chapter*.34)+i+(boss?1:0),mix=chapter<2?['ghost','bat']:chapter<5?['ghost','bat','pumpprincess']:['ghost','bat','pumpprincess','pumpking','wraith'];
   return Object.freeze({at:2+i*cadence,types:Object.freeze(Array.from({length:amount},(_,j)=>{
    const k=(j+i+chapter+slot)%mix.length;return mix[k]==='wraith'&&(j+slot)%4!==0?'pumpking':mix[k];
   }))});
  });
- return Object.freeze({n,chapter:chapter+1,slot:slot+1,area,boss,pressure,waves:Object.freeze(waves),bossAt:waves.at(-1).at+10});
+ return Object.freeze({n,chapter:chapter+1,slot:slot+1,area,boss,goal,duration,pressure,waves:Object.freeze(waves),bossAt:waves.at(-1).at+10});
 })));
 function readStory(){
  let v={};try{v=JSON.parse(store.get(STORY_KEY)||'{}')||{};}catch{}
@@ -3543,7 +3547,7 @@ function storyRunInit(entry){
  const layout=s?.boss?{width:820,height:820}:indoors?(s?{width:1050,height:940}:{width:1450,height:1320}):a;
  const id=storyGate(4)&&ddsProgress.beaten.has(survivalAssist)?survivalAssist:null;
  const houseRoom=a.id==='house'?(s?(s.slot>=3?'hall':'yard'):(entry.houseRoom==='hall'?'hall':'yard')):null;
- const run=G.story={stage:s??null,area:a,houseRoom,width:layout.width,height:layout.height,wave:0,timer:0,bossBeat:0,assist:id,pressure:s?.pressure??1.05};
+ const run=G.story={stage:s??null,area:a,houseRoom,width:layout.width,height:layout.height,wave:0,timer:0,bossBeat:0,reinforcements:0,assist:id,pressure:s?.pressure??1.05};
  if(a.id==='garden')run.tables=storyGardenTables(run);
  if(houseRoom==='hall')G.P.y=-Math.min(160,layout.height/5);
  const bosses=s?(s.boss?[s.boss]:[]):a.bosses;
@@ -3652,6 +3656,22 @@ function storySpawn(dt){
   while(m.wave<s.waves.length&&G.t>=s.waves[m.wave].at){
    const wave=s.waves[m.wave++];wave.types.forEach((t,i)=>storyMinion(t,i,wave.types.length));
   }
+  // A strong build should face another wave, not skip the rest of the survival timer.
+  const windowEnd=s.goal==='survive'?s.duration:0;
+  if(G.t>=5&&G.t<windowEnd){
+   const ratio=G.t/windowEnd,cap=Math.min(108,24+s.chapter*2+Math.round(23*ratio));
+   const live=G.en.reduce((n,e)=>n+(!e.dead&&!e.boss?1:0),0);
+   const rate=(.90+1.35*ratio)*(DIFFICULTIES[G.diff]?.rate??1);
+   m.timer=Math.min(2,m.timer+rate*dt);
+   if(live<cap&&m.timer>=1){
+    const amount=Math.min(cap-live,1+(live<5?2:0)+(ratio>.66?1:0));
+    m.timer-=1;
+    for(let i=0;i<amount;i++){
+     const index=m.reinforcements++,type=s.chapter<=2?(index%4===0?'bat':'ghost'):pickType(G.t+(s.chapter-1)*5);
+     storyMinion(type,index,9);
+    }
+   }
+  }
   if(s.boss&&!m.bossBeat&&G.t>=s.bossAt){storySpawnBoss();m.bossBeat=1;}
  }else{
   while(m.bossBeat<m.area.beats.length&&G.t>=m.area.beats[m.bossBeat]){storySpawnBoss();m.bossBeat++;}
@@ -3663,11 +3683,18 @@ function storySpawn(dt){
 }
 function storyWin(){
  const m=G.story,s=m.stage;
- if(s)return m.wave===s.waves.length&&(!s.boss||!!G.dds?.cleared)&&!G.en.some(e=>!e.dead);
+ if(s){
+  if(s.goal==='survive')return G.t>=s.duration;
+  return m.wave===s.waves.length&&(!s.boss||!!G.dds?.cleared)&&!G.en.some(e=>!e.dead);
+ }
  return G.t>=m.area.seconds&&!!G.dds?.cleared;
 }
 function storyGoalText(stage,area){
- if(stage)return stage.boss?'ボスを倒そう｜'+ddsData[stage.boss][0]+'と残りの敵を撃破':'すべての敵を倒そう';
+ if(stage){
+  if(stage.goal==='intro')return 'すべての敵を倒そう｜攻撃と経験値回収の練習';
+  if(stage.goal==='boss')return 'ボスを倒そう｜'+ddsData[stage.boss][0]+'と残りの敵を撃破';
+  return stage.duration+'秒生き残ろう｜敵を倒して強化しながら耐久';
+ }
  return (area.seconds/60)+'分生き残れ｜出現するボスをすべて倒そう';
 }
 // Four original canvas sets. Decorations are non-solid, so movement and boss geometry stay unchanged.
