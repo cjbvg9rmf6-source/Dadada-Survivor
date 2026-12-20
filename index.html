@@ -177,7 +177,7 @@ h2{font-family:"Dela Gothic One",sans-serif;font-size:32px;line-height:1.05;marg
     <div class="dadada-title-menu"><button class="btn" id="optionsOpen">オプション</button><button class="btn" id="skillOpen">スキルツリー</button><button class="btn" id="howOpen">遊び方</button></div>
     <div class="ddsTitleBtns"><button id="ddsStart" class="btn" type="button">ボスステージ</button><button id="ddsBookOpen" class="btn" type="button">図鑑</button><button id="ddsPracticeOpen" class="btn" type="button">ボス練習</button></div>
     <p class="note" id="best"></p>
-    <p class="note" id="fan-work-notice">非公式の二次創作作品です <span class="title-build" aria-label="バージョン DDS-GOTHIC8-02">Ver. DDS-GOTHIC8-02</span></p>
+    <p class="note" id="fan-work-notice">非公式の二次創作作品です <span class="title-build" aria-label="バージョン DDS-SPUNKY8-01">Ver. DDS-SPUNKY8-01</span></p>
   </div>
 </div>
 
@@ -3003,6 +3003,13 @@ function ddsDrawRefDuo(c,id,x,y,size,dir,mode,t,headOnly,floatTime,lampLift){
 }
 
 function ddsPixelScene(c,id,x,y,size,dir,mode,t,headOnly,floatTime=t,lampLift=-1,frostPose=null,marieGlass=null){
+ if(id==='spunky'&&!headOnly){
+  const m=ddsMotion(id,mode,t),air=ddsPixelFloat(id,floatTime),fall=m.fall;
+  const bob=Math.round(air.height*(1-fall))*size/(1.13*40)+(mode==='hit'||mode==='down'?m.lift*.38:0);
+  c.save();c.globalAlpha*=1-.55*fall;
+  const drawn=ddsDrawGothic(c,id,x,y-bob+fall*11,size,dir,mode);
+  c.restore();if(drawn)return true;
+ }
  if(ddsDrawRefDuo(c,id,x,y,size,dir,mode,t,headOnly,floatTime,lampLift))return true;
  if(id==='dullahan'&&ddsDullArtReaction(c,x,y,size,dir,mode,t,headOnly))return true;
  if(id==='dullahan'&&mode==='move'&&!headOnly&&ddsDullDrawGait(c,x,y,size,dir,t/DDS_SPAN.move,false))return true;
@@ -3388,15 +3395,15 @@ function ddsSkeletonPreview(c,e,base,dir,mode,t){
  c.restore();return true;
 }
 
-const ddsGothicCells={"succubus":[[0,0,225,212],[442,0,442,529],[884,0,289,529],[1326,0,371,529],[0,529,224,212],[442,529,370,529],[884,529,157,212],[1326,529,437,527]],"alucard":[[0,0,182,165],[433,0,433,541],[866,0,350,540],[1299,0,366,540],[0,541,142,164],[433,541,365,540],[866,541,146,161],[1299,541,427,540]],"snow":[[0,0,157,223],[342,0,342,547],[684,0,299,546],[1026,0,319,548],[0,548,142,223],[342,548,310,548],[684,548,157,220],[1026,548,327,547]],"youko":[[0,0,218,213],[391,0,391,368],[782,0,347,376],[1173,0,353,368],[0,376,212,209],[391,376,363,369],[782,376,212,218],[1173,376,386,368]],"lich":[[0,0,187,217],[401,0,368,473],[802,0,247,473],[1203,0,401,606],[0,606,184,217],[401,606,375,606],[802,606,195,217],[1203,606,333,473]],"mummy":[[0,0,257,210],[448,0,448,388],[896,0,182,208],[1344,0,352,382],[0,388,250,207],[448,388,375,383],[896,388,319,387],[1344,388,431,387]],"stein":[[0,0,177,206],[413,0,413,529],[826,0,170,206],[1239,0,370,532],[0,533,144,206],[413,533,362,532],[826,533,342,533],[1239,533,410,533]],"siren":[[0,0,229,212],[325,0,325,393],[650,0,287,397],[975,0,263,395],[0,397,228,212],[325,397,317,397],[650,397,205,212],[975,397,312,394]],"skeleton":[[0,0,215,220],[565,0,323,358],[1130,0,540,589],[1695,0,323,353],[0,595,221,215],[565,595,517,593],[1130,595,206,215],[1695,595,565,595]],"jiangshi":[[0,0,137,205],[771,0,771,1129],[1542,0,267,381],[2313,0,259,382],[0,1129,137,197],[771,1129,267,382],[1542,1129,157,205],[2313,1129,270,382]],"ghoul":[[0,0,208,210],[779,0,515,587],[1558,0,779,1042],[2337,0,684,821],[0,1042,193,210],[779,1042,521,586],[1558,1042,172,210],[2337,1042,699,810]],"yeti":[[0,0,158,168],[158,0,917,1020],[1075,0,146,168],[1221,0,296,346],[0,1020,153,168],[153,1020,656,776],[809,1020,313,345],[1122,1020,330,349]],"werewolf":[[0,0,227,211],[227,0,1036,1157],[1263,0,309,387],[1572,0,332,382],[0,1157,218,209],[218,1157,320,377],[538,1157,212,212],[750,1157,355,388]]},ddsGothicImages=new Map();
+const ddsGothicCells={"succubus":[[0,0,225,212],[442,0,442,529],[884,0,289,529],[1326,0,371,529],[0,529,224,212],[442,529,370,529],[884,529,157,212],[1326,529,437,527]],"alucard":[[0,0,182,165],[433,0,433,541],[866,0,350,540],[1299,0,366,540],[0,541,142,164],[433,541,365,540],[866,541,146,161],[1299,541,427,540]],"snow":[[0,0,157,223],[342,0,342,547],[684,0,299,546],[1026,0,319,548],[0,548,142,223],[342,548,310,548],[684,548,157,220],[1026,548,327,547]],"youko":[[0,0,218,213],[391,0,391,368],[782,0,347,376],[1173,0,353,368],[0,376,212,209],[391,376,363,369],[782,376,212,218],[1173,376,386,368]],"lich":[[0,0,187,217],[401,0,368,473],[802,0,247,473],[1203,0,401,606],[0,606,184,217],[401,606,375,606],[802,606,195,217],[1203,606,333,473]],"mummy":[[0,0,257,210],[448,0,448,388],[896,0,182,208],[1344,0,352,382],[0,388,250,207],[448,388,375,383],[896,388,319,387],[1344,388,431,387]],"stein":[[0,0,177,206],[413,0,413,529],[826,0,170,206],[1239,0,370,532],[0,533,144,206],[413,533,362,532],[826,533,342,533],[1239,533,410,533]],"siren":[[0,0,229,212],[325,0,325,393],[650,0,287,397],[975,0,263,395],[0,397,228,212],[325,397,317,397],[650,397,205,212],[975,397,312,394]],"skeleton":[[0,0,215,220],[565,0,323,358],[1130,0,540,589],[1695,0,323,353],[0,595,221,215],[565,595,517,593],[1130,595,206,215],[1695,595,565,595]],"jiangshi":[[0,0,137,205],[771,0,771,1129],[1542,0,267,381],[2313,0,259,382],[0,1129,137,197],[771,1129,267,382],[1542,1129,157,205],[2313,1129,270,382]],"ghoul":[[0,0,208,210],[779,0,515,587],[1558,0,779,1042],[2337,0,684,821],[0,1042,193,210],[779,1042,521,586],[1558,1042,172,210],[2337,1042,699,810]],"yeti":[[0,0,158,168],[158,0,917,1020],[1075,0,146,168],[1221,0,296,346],[0,1020,153,168],[153,1020,656,776],[809,1020,313,345],[1122,1020,330,349]],"werewolf":[[0,0,227,211],[227,0,1036,1157],[1263,0,309,387],[1572,0,332,382],[0,1157,218,209],[218,1157,320,377],[538,1157,212,212],[750,1157,355,388]],"spunky":[[0,0,177,214],[177,0,352,486],[529,0,334,474],[863,0,320,499],[0,499,179,214],[179,499,795,1079],[974,499,151,195],[1125,499,332,493]]},ddsGothicImages=new Map();
 const ddsGothicReady=Promise.all(Object.keys(ddsGothicCells).map(id=>new Promise(done=>{
  const im=new Image();
  im.onload=()=>{ddsGothicImages.set(id,im);done(true)};
  im.onerror=()=>done(false);
- im.src='costumes/'+id+'.webp?v=DDS-GOTHIC8-02';
+ im.src='costumes/'+id+'.webp?v=DDS-SPUNKY8-01';
 })));
 function ddsDrawGothic(c,id,x,foot,height,dir,mode){
- if(id!=='snow'&&mode!=='idle'&&mode!=='move')return false;
+ if(id!=='snow'&&id!=='spunky'&&mode!=='idle'&&mode!=='move')return false;
  const im=ddsGothicImages.get(id), r=ddsGothicCells[id]?.[dir];if(!im||!r)return false;
  const [sx,sy,sw,sh]=r,H=height*.78,W=H*sw/sh;
  c.save();c.imageSmoothingEnabled=true;c.drawImage(im,sx,sy,sw,sh,x-W/2,foot-H,W,H);c.restore();return true;
@@ -3432,7 +3439,7 @@ function ddsDrawEnemy(e){
  if(pulse<.23)ddsMotionMark(ctx,e.x,base,e.r,pulse/.23,e.col,'cast');
  const lampLift=e.ddsId==='lantern'?ddsLanternLift(e,G.t):-1;
  const frostPose=e.ddsId==='frost'?ddsFrostTossPose(e,G.t):null;
- if(!ddsDrawGothic(ctx,e.ddsId,e.x,base,ddsScaledSize(e.ddsId),dir,mode)&&!(e.ddsId==='spunky'&&ddsSpunkyPose(ctx,e,base,dir,mode,t))&&!(e.ddsId==='marie'&&ddsMarieBeamPose(ctx,e,base,dir,mode,t))&&!(e.ddsId==='specter'&&ddsSpecterSpinDraw(ctx,e,base,dir,t))&&!(e.ddsId==='snow'&&ddsSnowGustPose(ctx,e,base,dir,t))&&!(e.ddsId==='dullahan'&&ddsDullStompPose(ctx,e,base,dir,t))&&!(e.ddsId==='dullahan'&&charge&&(ddsDullDrawGait(ctx,e.x,base,ddsScaledSize(e.ddsId),dir,charge.progress/118,true)||ddsDrawWalk(ctx,'dullahan',e.x,base,ddsScaledSize(e.ddsId),dir,charge.progress/118*DDS_SPAN.move,true)))&&!ddsSkeletonPreview(ctx,e,base,dir,mode,t))ddsPixelScene(ctx,e.ddsId,e.x,base,ddsScaledSize(e.ddsId),dir,lampLift>=0||frostPose?'idle':mode,t,false,e.ph,lampLift,frostPose);
+ if(!(e.ddsId!=='spunky'&&ddsDrawGothic(ctx,e.ddsId,e.x,base,ddsScaledSize(e.ddsId),dir,mode))&&!(e.ddsId==='spunky'&&ddsSpunkyPose(ctx,e,base,dir,mode,t))&&!(e.ddsId==='marie'&&ddsMarieBeamPose(ctx,e,base,dir,mode,t))&&!(e.ddsId==='specter'&&ddsSpecterSpinDraw(ctx,e,base,dir,t))&&!(e.ddsId==='snow'&&ddsSnowGustPose(ctx,e,base,dir,t))&&!(e.ddsId==='dullahan'&&ddsDullStompPose(ctx,e,base,dir,t))&&!(e.ddsId==='dullahan'&&charge&&(ddsDullDrawGait(ctx,e.x,base,ddsScaledSize(e.ddsId),dir,charge.progress/118,true)||ddsDrawWalk(ctx,'dullahan',e.x,base,ddsScaledSize(e.ddsId),dir,charge.progress/118*DDS_SPAN.move,true)))&&!ddsSkeletonPreview(ctx,e,base,dir,mode,t))ddsPixelScene(ctx,e.ddsId,e.x,base,ddsScaledSize(e.ddsId),dir,lampLift>=0||frostPose?'idle':mode,t,false,e.ph,lampLift,frostPose);
  ctx.restore();
 }
 function ddsDrawFalls(){
