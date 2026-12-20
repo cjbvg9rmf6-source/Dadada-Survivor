@@ -177,7 +177,7 @@ h2{font-family:"Dela Gothic One",sans-serif;font-size:32px;line-height:1.05;marg
     <div class="dadada-title-menu"><button class="btn" id="optionsOpen">オプション</button><button class="btn" id="skillOpen">スキルツリー</button><button class="btn" id="howOpen">遊び方</button></div>
     <div class="ddsTitleBtns"><button id="ddsStart" class="btn" type="button">ボスステージ</button><button id="ddsBookOpen" class="btn" type="button">図鑑</button><button id="ddsPracticeOpen" class="btn" type="button">ボス練習</button></div>
     <p class="note" id="best"></p>
-    <p class="note" id="fan-work-notice">非公式の二次創作作品です <span class="title-build" aria-label="バージョン DDS-SURVIVAL-TIMER01">Ver. DDS-SURVIVAL-TIMER01</span></p>
+    <p class="note" id="fan-work-notice">非公式の二次創作作品です <span class="title-build" aria-label="バージョン DDS-GOTHIC8-01">Ver. DDS-GOTHIC8-01</span></p>
   </div>
 </div>
 
@@ -3355,6 +3355,19 @@ function ddsSkeletonPreview(c,e,base,dir,mode,t){
  c.restore();return true;
 }
 
+const ddsGothicCells={"succubus":[[0,0,225,212],[442,0,442,529],[884,0,289,529],[1326,0,371,529],[0,529,224,212],[442,529,370,529],[884,529,157,212],[1326,529,437,527]],"alucard":[[0,0,182,165],[433,0,433,541],[866,0,350,540],[1299,0,366,540],[0,541,142,164],[433,541,365,540],[866,541,146,161],[1299,541,427,540]],"snow":[[0,0,157,223],[342,0,342,547],[684,0,299,546],[1026,0,319,548],[0,548,142,223],[342,548,310,548],[684,548,157,220],[1026,548,327,547]],"youko":[[0,0,218,213],[391,0,391,368],[782,0,347,376],[1173,0,353,368],[0,376,212,209],[391,376,363,369],[782,376,212,218],[1173,376,386,368]],"lich":[[0,0,187,217],[401,0,368,473],[802,0,247,473],[1203,0,401,606],[0,606,184,217],[401,606,375,606],[802,606,195,217],[1203,606,333,473]],"mummy":[[0,0,257,210],[448,0,448,388],[896,0,182,208],[1344,0,352,382],[0,388,250,207],[448,388,375,383],[896,388,319,387],[1344,388,431,387]],"stein":[[0,0,177,206],[413,0,413,529],[826,0,170,206],[1239,0,370,532],[0,533,144,206],[413,533,362,532],[826,533,342,533],[1239,533,410,533]]},ddsGothicImages=new Map();
+const ddsGothicReady=Promise.all(Object.keys(ddsGothicCells).map(id=>new Promise(done=>{
+ const im=new Image();
+ im.onload=()=>{ddsGothicImages.set(id,im);done(true)};
+ im.onerror=()=>done(false);
+ im.src='costumes/'+id+'.webp?v=DDS-GOTHIC8-01';
+})));
+function ddsDrawGothic(c,id,x,foot,height,dir,mode){
+ if(id!=='snow'&&mode!=='idle'&&mode!=='move')return false;
+ const im=ddsGothicImages.get(id), r=ddsGothicCells[id]?.[dir];if(!im||!r)return false;
+ const [sx,sy,sw,sh]=r,H=height*.78,W=H*sw/sh;
+ c.save();c.imageSmoothingEnabled=true;c.drawImage(im,sx,sy,sw,sh,x-W/2,foot-H,W,H);c.restore();return true;
+}
 function ddsDrawEnemy(e){
  const P=G.P, dx=P.x-e.x,dy=P.y-e.y,age=G.t-(e.ddsBorn??0);
  const pulse=G.t-(e.ddsCast??-10),charge=e.ddsCharge,pre=e.cd>0&&e.cd<.40;
@@ -3380,7 +3393,7 @@ function ddsDrawEnemy(e){
  if(pulse<.23)ddsMotionMark(ctx,e.x,base,e.r,pulse/.23,e.col,'cast');
  const lampLift=e.ddsId==='lantern'?ddsLanternLift(e,G.t):-1;
  const frostPose=e.ddsId==='frost'?ddsFrostTossPose(e,G.t):null;
- if(!(e.ddsId==='spunky'&&ddsSpunkyPose(ctx,e,base,dir,mode,t))&&!(e.ddsId==='marie'&&ddsMarieBeamPose(ctx,e,base,dir,mode,t))&&!(e.ddsId==='specter'&&ddsSpecterSpinDraw(ctx,e,base,dir,t))&&!(e.ddsId==='snow'&&ddsSnowGustPose(ctx,e,base,dir,t))&&!(e.ddsId==='dullahan'&&ddsDullStompPose(ctx,e,base,dir,t))&&!(e.ddsId==='dullahan'&&charge&&(ddsDullDrawGait(ctx,e.x,base,ddsScaledSize(e.ddsId),dir,charge.progress/118,true)||ddsDrawWalk(ctx,'dullahan',e.x,base,ddsScaledSize(e.ddsId),dir,charge.progress/118*DDS_SPAN.move,true)))&&!ddsSkeletonPreview(ctx,e,base,dir,mode,t))ddsPixelScene(ctx,e.ddsId,e.x,base,ddsScaledSize(e.ddsId),dir,lampLift>=0||frostPose?'idle':mode,t,false,e.ph,lampLift,frostPose);
+ if(!ddsDrawGothic(ctx,e.ddsId,e.x,base,ddsScaledSize(e.ddsId),dir,mode)&&!(e.ddsId==='spunky'&&ddsSpunkyPose(ctx,e,base,dir,mode,t))&&!(e.ddsId==='marie'&&ddsMarieBeamPose(ctx,e,base,dir,mode,t))&&!(e.ddsId==='specter'&&ddsSpecterSpinDraw(ctx,e,base,dir,t))&&!(e.ddsId==='snow'&&ddsSnowGustPose(ctx,e,base,dir,t))&&!(e.ddsId==='dullahan'&&ddsDullStompPose(ctx,e,base,dir,t))&&!(e.ddsId==='dullahan'&&charge&&(ddsDullDrawGait(ctx,e.x,base,ddsScaledSize(e.ddsId),dir,charge.progress/118,true)||ddsDrawWalk(ctx,'dullahan',e.x,base,ddsScaledSize(e.ddsId),dir,charge.progress/118*DDS_SPAN.move,true)))&&!ddsSkeletonPreview(ctx,e,base,dir,mode,t))ddsPixelScene(ctx,e.ddsId,e.x,base,ddsScaledSize(e.ddsId),dir,lampLift>=0||frostPose?'idle':mode,t,false,e.ph,lampLift,frostPose);
  ctx.restore();
 }
 function ddsDrawFalls(){
