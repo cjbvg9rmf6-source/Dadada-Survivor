@@ -177,7 +177,7 @@ h2{font-family:"Dela Gothic One",sans-serif;font-size:32px;line-height:1.05;marg
     <div class="dadada-title-menu"><button class="btn" id="optionsOpen">オプション</button><button class="btn" id="skillOpen">スキルツリー</button><button class="btn" id="howOpen">遊び方</button></div>
     <div class="ddsTitleBtns"><button id="ddsStart" class="btn" type="button">ボスステージ</button><button id="ddsBookOpen" class="btn" type="button">図鑑</button><button id="ddsPracticeOpen" class="btn" type="button">ボス練習</button></div>
     <p class="note" id="best"></p>
-    <p class="note" id="fan-work-notice">非公式の二次創作作品です <span class="title-build" aria-label="バージョン DDS-SPUNKY8-01">Ver. DDS-SPUNKY8-01</span></p>
+    <p class="note" id="fan-work-notice">非公式の二次創作作品です <span class="title-build" aria-label="バージョン DDS-LONGLOOP01">Ver. DDS-LONGLOOP01</span></p>
   </div>
 </div>
 
@@ -3632,6 +3632,12 @@ function storyGardenTables(m){
 function storyOnTable(m,x,y,r){
  return m.tables?.find(b=>x>b.x0-r&&x<b.x1+r&&y>b.y0-r&&y<b.y1+r);
 }
+function storyLongLoopAxis(m){
+ if(m.stage?.boss||m.stage?.n===100)return null;
+ if(m.area.id==='museum'&&m.height>m.width)return 'y';
+ if(m.area.id==='parade'&&m.width>m.height)return 'x';
+ return null;
+}
 function storyKeep(o,fromX,fromY){
  const m=G.story;
  if(m.stage?.n===100){
@@ -3643,7 +3649,11 @@ function storyKeep(o,fromX,fromY){
   return;
  }
  const {width,height}=m,r=o.r??0,hx=width/2-r,hy=height/2-r;
- const x=clamp(o.x,-hx,hx),y=clamp(o.y,-hy,hy);
+ const loopAxis=o===G.P?storyLongLoopAxis(m):null;
+ // Keep progression and collision rules identical; only a player crossing a long edge loops.
+ const wrap=(v,h)=>v<-h||v>h?((v+h)%(2*h)+2*h)%(2*h)-h:v;
+ const x=loopAxis==='x'?wrap(o.x,hx):clamp(o.x,-hx,hx);
+ const y=loopAxis==='y'?wrap(o.y,hy):clamp(o.y,-hy,hy);
  o.x=x;o.y=y;
  if(!m.tables)return;
  const pad=r+1,b=storyOnTable(m,x,y,pad);
@@ -3870,7 +3880,48 @@ function storyPaintBitmap(c,m,cx,cy,xr,yr){
  c.restore();
  return true;
 }
-function storyScenery(m,cx,cy){storyPaint(ctx,m,cx,cy,W/(2*SC)+4,H/(2*SC)+4);}
+// Reconcile the two original floor tones at the loop, without changing the map art.
+const museumLoopLightCache=new Map();
+function storyMuseumLoopLight(c,m,half,y){
+ const img=STORY_ART.museum;
+ if(!img?.naturalWidth)return;
+ const depth=42,key=m.height+':'+half;
+ let tile=museumLoopLightCache.get(key);
+ if(!tile){
+  const w=img.naturalWidth,h=img.naturalHeight;
+  const top=Math.floor(h*(.5-half/m.height)),bottom=Math.floor(h*(.5+half/m.height));
+  tile=document.createElement('canvas');tile.width=w;tile.height=64;
+  const g=tile.getContext('2d');if(!g)return;
+  g.drawImage(img,0,top,w,1,0,0,w,64);
+  g.globalAlpha=.5;g.drawImage(img,0,bottom,w,1,0,0,w,64);g.globalAlpha=1;
+  g.globalCompositeOperation='destination-in';
+  const shade=g.createLinearGradient(0,0,0,64);
+  for(const [stop,alpha] of [[0,0],[.22,.24],[.5,1],[.78,.24],[1,0]])
+   shade.addColorStop(stop,'rgba(0,0,0,'+alpha+')');
+  g.fillStyle=shade;g.fillRect(0,0,w,64);
+  museumLoopLightCache.set(key,tile);
+ }
+ const [x,,w]=storyMuseumBounds(m,img);
+ c.drawImage(tile,x,y-depth,w,2*depth);
+}
+function storyScenery(m,cx,cy){
+ const xr=W/(2*SC)+4,yr=H/(2*SC)+4;
+ const axis=storyLongLoopAxis(m),p=G.P;
+ if(!axis){storyPaint(ctx,m,cx,cy,xr,yr);return;}
+ const horizontal=axis==='x',half=(horizontal?m.width:m.height)/2-p.r,period=2*half;
+ const center=horizontal?cx:cy,view=horizontal?xr:yr;
+ for(let j=Math.floor((center-view+half)/period);j<=Math.floor((center+view+half)/period);j++){
+  const shift=j*period;
+  ctx.save();ctx.beginPath();
+  if(horizontal){ctx.translate(shift,0);ctx.rect(-half,cy-yr,period,2*yr);}
+  else{ctx.translate(0,shift);ctx.rect(cx-xr,-half,2*xr,period);}
+  ctx.clip();
+  storyPaint(ctx,m,cx-(horizontal?shift:0),cy-(horizontal?0:shift),xr,yr);
+  ctx.restore();
+ }
+ if(!horizontal)for(let j=Math.ceil((cy-yr-half-42)/period);j<=Math.floor((cy+yr-half+42)/period);j++)
+  storyMuseumLoopLight(ctx,m,half,j*period+half);
+}
 const festivalPoles=[[-430,-242],[-412,238],[0,-480],[0,480],[424,-239],[419,244]];
 let festivalSurface;
 function festivalFloor(c,cx,cy,xr,yr){
