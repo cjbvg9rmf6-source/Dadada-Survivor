@@ -177,7 +177,7 @@ h2{font-family:"Dela Gothic One",sans-serif;font-size:32px;line-height:1.05;marg
     <div class="dadada-title-menu"><button class="btn" id="optionsOpen">オプション</button><button class="btn" id="skillOpen">スキルツリー</button><button class="btn" id="howOpen">遊び方</button></div>
     <div class="ddsTitleBtns"><button id="ddsStart" class="btn" type="button">ボスステージ</button><button id="ddsBookOpen" class="btn" type="button">図鑑</button><button id="ddsPracticeOpen" class="btn" type="button">ボス練習</button></div>
     <p class="note" id="best"></p>
-    <p class="note" id="fan-work-notice">非公式の二次創作作品です <span class="title-build" aria-label="バージョン DDS-ATK2-01">Ver. DDS-ATK2-01</span></p>
+    <p class="note" id="fan-work-notice">非公式の二次創作作品です <span class="title-build" aria-label="バージョン DDS-CASTART-01">Ver. DDS-CASTART-01</span></p>
   </div>
 </div>
 
@@ -3482,6 +3482,30 @@ function ddsDrawGothic(c,id,x,foot,height,dir,mode){
  const [sx,sy,sw,sh]=r,H=height*.78,W=H*sw/sh;
  c.save();c.imageSmoothingEnabled=true;c.drawImage(im,sx,sy,sw,sh,x-W/2,foot-H,W,H);c.restore();return true;
 }
+// Keep the same eight-direction costume during attacks, without reflecting body art.
+function ddsDrawCostumeCast(c,e,foot,height,dir,mode,pulse){
+ const id=e.ddsId;
+ if(mode!=='cast'&&!e.ddsTell&&!e.ddsSpin||id==='snow'||id==='spunky'||!ddsGothicImages.has(id))return false;
+ const z=e.ddsTell, spec=DDS_CLOSE[id];
+ const wind=z?.closeAlt?spec[3]:z?.marieBeam?DDS_MARIE_BEAM.wind:z?.dullStomp?DDS_DULL_STOMP.wind:z?.scythe?.40:z?.specterSpin?DDS_SPECTER_SPIN.wind:.40;
+ const windup=z?ddsLampEase(1-ddsClamp(e.cd/wind)):0;
+ const swing=z?0:1-ddsLampEase(ddsClamp(pulse/.27));
+ let x=e.x,y=foot,d=dir;
+ const a=z?.a??(Math.PI/2-dir*Math.PI/4);
+ if(z?.dullStomp){
+  const q=ddsClamp(1-e.cd/wind);
+  y-=15*(q<.71?ddsLampEase(q/.71):q<.88?1:1-ddsLampEase((q-.88)/.12));
+ }else if(e.ddsSpin){
+  const q=ddsClamp(e.ddsSpin.progress/DDS_SPECTER_SPIN.reach);
+  d=(dir+Math.floor(q*8))%8;
+  y-=7*Math.sin(Math.PI*q);
+ }else if(!e.ddsCharge){
+  const n=-3*windup+5*Math.max(0,swing);
+  x+=Math.cos(a)*n;
+  y+=Math.sin(a)*n-3*windup;
+ }
+ return ddsDrawGothic(c,id,x,y,height,d,'idle');
+}
 function ddsDrawEnemy(e){
  const P=G.P, dx=P.x-e.x,dy=P.y-e.y,age=G.t-(e.ddsBorn??0);
  const sleeping=e.festSleeping===true,wake=G.t-(e.festAwakeAt??-10);
@@ -3515,7 +3539,7 @@ function ddsDrawEnemy(e){
  const frostPose=e.ddsId==='frost'?ddsFrostTossPose(e,G.t):null;
  const hoverAtlas=(e.ddsId==='fallen'||e.ddsId==='fairy'||e.ddsId==='specter'||e.ddsId==='witchBase')?ddsPixelFloat(e.ddsId,G.t):null;
  const atlasBase=base-(hoverAtlas?Math.round(hoverAtlas.height)*ddsScaledSize(e.ddsId)/(1.13*40):0);
- if(!(e.ddsId!=='spunky'&&ddsDrawGothic(ctx,e.ddsId,e.x,atlasBase,ddsScaledSize(e.ddsId),dir,mode))&&!(e.ddsId==='spunky'&&ddsSpunkyPose(ctx,e,base,dir,mode,t))&&!(e.ddsId==='marie'&&ddsMarieBeamPose(ctx,e,base,dir,mode,t))&&!(e.ddsId==='specter'&&ddsSpecterSpinDraw(ctx,e,base,dir,t))&&!(e.ddsId==='snow'&&ddsSnowGustPose(ctx,e,base,dir,t))&&!(e.ddsId==='dullahan'&&ddsDullStompPose(ctx,e,base,dir,t))&&!(e.ddsId==='dullahan'&&charge&&(ddsDullDrawGait(ctx,e.x,base,ddsScaledSize(e.ddsId),dir,charge.progress/118,true)||ddsDrawWalk(ctx,'dullahan',e.x,base,ddsScaledSize(e.ddsId),dir,charge.progress/118*DDS_SPAN.move,true)))&&!ddsSkeletonPreview(ctx,e,base,dir,mode,t))ddsPixelScene(ctx,e.ddsId,e.x,base,ddsScaledSize(e.ddsId),dir,lampLift>=0||frostPose?'idle':mode,t,false,e.ph,lampLift,frostPose);
+ if(!ddsDrawCostumeCast(ctx,e,atlasBase,ddsScaledSize(e.ddsId),dir,mode,pulse)&&!(e.ddsId!=='spunky'&&ddsDrawGothic(ctx,e.ddsId,e.x,atlasBase,ddsScaledSize(e.ddsId),dir,mode))&&!(e.ddsId==='spunky'&&ddsSpunkyPose(ctx,e,base,dir,mode,t))&&!(e.ddsId==='marie'&&ddsMarieBeamPose(ctx,e,base,dir,mode,t))&&!(e.ddsId==='specter'&&ddsSpecterSpinDraw(ctx,e,base,dir,t))&&!(e.ddsId==='snow'&&ddsSnowGustPose(ctx,e,base,dir,t))&&!(e.ddsId==='dullahan'&&ddsDullStompPose(ctx,e,base,dir,t))&&!(e.ddsId==='dullahan'&&charge&&(ddsDullDrawGait(ctx,e.x,base,ddsScaledSize(e.ddsId),dir,charge.progress/118,true)||ddsDrawWalk(ctx,'dullahan',e.x,base,ddsScaledSize(e.ddsId),dir,charge.progress/118*DDS_SPAN.move,true)))&&!ddsSkeletonPreview(ctx,e,base,dir,mode,t))ddsPixelScene(ctx,e.ddsId,e.x,base,ddsScaledSize(e.ddsId),dir,lampLift>=0||frostPose?'idle':mode,t,false,e.ph,lampLift,frostPose);
  ctx.restore();
 }
 function ddsDrawFalls(){
