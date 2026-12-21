@@ -177,7 +177,7 @@ h2{font-family:"Dela Gothic One",sans-serif;font-size:32px;line-height:1.05;marg
     <div class="dadada-title-menu"><button class="btn" id="optionsOpen">オプション</button><button class="btn" id="skillOpen">スキルツリー</button><button class="btn" id="howOpen">遊び方</button></div>
     <div class="ddsTitleBtns"><button id="ddsStart" class="btn" type="button">ボスステージ</button><button id="ddsBookOpen" class="btn" type="button">図鑑</button><button id="ddsPracticeOpen" class="btn" type="button">ボス練習</button></div>
     <p class="note" id="best"></p>
-    <p class="note" id="fan-work-notice">非公式の二次創作作品です <span class="title-build" aria-label="バージョン DDS-CASTART-01">Ver. DDS-CASTART-01</span></p>
+    <p class="note" id="fan-work-notice">非公式の二次創作作品です <span class="title-build" aria-label="バージョン DDS-FINAL108-01">Ver. DDS-FINAL108-01</span></p>
   </div>
 </div>
 
@@ -248,7 +248,7 @@ h2{font-family:"Dela Gothic One",sans-serif;font-size:32px;line-height:1.05;marg
 </style>
 <section id="ddsStage" class="screen hidden ddsPage" aria-labelledby="ddsStageHeading"><div class="panel">
 <h2 id="ddsStageHeading">ボスステージ</h2><p class="note">ボスに会うと図鑑登録。倒すとアシスト解禁。</p>
-<div id="ddsStageList"><button class="btn" id="ddsStage1" data-dds-level="1" type="button"><b>Lv.1</b><span>デュラハン<small>中ボス5体</small></span></button><button class="btn" id="ddsStage2" data-dds-level="2" type="button"><b>Lv.2</b><span>妖狐 or サキュバス<small>中ボス5体</small></span></button><button class="btn" id="ddsStage3" data-dds-level="3" type="button"><b>Lv.3</b><span>アルカード<small>中ボス8体</small></span></button><button class="btn" id="ddsStage4" data-dds-level="4" type="button"><b>Lv.4</b><span>マスターアルカード<small>セイレーン・駄天使</small></span></button><button class="btn" id="ddsStage5" data-dds-level="5" type="button"><b>Lv.5</b><span>ボスラッシュ<small>全27戦・時間無制限</small></span></button></div><p class="note">Lv.5は時間無制限。全ボス討伐でクリア。</p>
+<div id="ddsStageList"><button class="btn" id="ddsStage1" data-dds-level="1" type="button"><b>Lv.1</b><span>デュラハン<small>中ボス5体</small></span></button><button class="btn" id="ddsStage2" data-dds-level="2" type="button"><b>Lv.2</b><span>妖狐 or サキュバス<small>中ボス5体</small></span></button><button class="btn" id="ddsStage3" data-dds-level="3" type="button"><b>Lv.3</b><span>アルカード<small>中ボス8体</small></span></button><button class="btn" id="ddsStage4" data-dds-level="4" type="button"><b>Lv.4</b><span>マスターアルカード<small>セイレーン・駄天使</small></span></button><button class="btn" id="ddsStage5" data-dds-level="5" type="button"><b>Lv.5</b><span>ボスラッシュ<small>全26戦・時間無制限</small></span></button></div><p class="note">Lv.5は時間無制限。全ボス討伐でクリア。</p>
 <div class="runSpeedChoice" role="group" aria-label="ゲーム開始時の速度"><span>速度</span><button type="button" data-run-speed="1" aria-label="1倍速" aria-pressed="true">1×</button><button type="button" data-run-speed="2" aria-label="2倍速" aria-pressed="false">2×</button><button type="button" data-run-speed="4" aria-label="4倍速" aria-pressed="false">4×</button></div><div class="ddsActions"><button id="ddsStageBook" class="btn" type="button">図鑑</button><button id="ddsStageBack" class="btn" type="button">戻る</button></div></div></section>
 <section id="ddsPractice" class="screen hidden ddsPage" aria-labelledby="ddsPracticeHeading"><div class="panel">
 <h2 id="ddsPracticeHeading">ボス練習</h2>
@@ -1520,15 +1520,15 @@ const ddsData={
  festival:['フェスティバル','#f0b0ff',1300,'回収範囲 +30%','真夜中のお祭り','周囲にダメージ・経験値を引き寄せる',{magnet:1.30},'gather','spiral'],
  witch:['ぶち切れた魔女','#ff87de',2700,'攻撃間隔 −14%','お仕置きフルスイング','周囲に大ダメージ・敵弾を消す',{cool:.86},'clear','double']
 };
-const ddsGroups={"level1":["lantern","frost","specter","marie","spunky"],"level2":["snow","witchBase","catgirl","doll","fairy"],"level3":["jiangshi","stein","skeleton","mummy","ghoul","werewolf","yeti","lich"],"level4":["siren"],"rank1":["dullahan"],"rank2":["youko","succubus"],"rank3":["alucard"],"rank4":["fallen"],"link1":["festival"],"rank6":["master"],"dds":["witch"]};
+const ddsGroups={"level1":["lantern","frost","specter","marie","spunky"],"level2":["snow","witchBase","catgirl","doll","fairy"],"level3":["jiangshi","stein","skeleton","mummy","ghoul","werewolf","yeti","lich"],"level4":["siren"],"rank1":["dullahan"],"rank2":["youko","succubus"],"rank3":["alucard"],"rank4":["fallen"],"link1":["festival"],"rank6":["master"]};
 const ddsMid=[null,ddsGroups.level1,ddsGroups.level2,ddsGroups.level3,ddsGroups.level4];
 const ddsBookPages=[
  ['Lv.1',[...ddsMid[1],'dullahan']],['Lv.2',[...ddsMid[2],...ddsGroups.rank2]],
  ['Lv.3 前半',ddsMid[3].slice(0,5)],['Lv.3 後半',[...ddsMid[3].slice(5),'alucard']],
- ['Lv.4・特別',['siren','fallen','festival','master','witch']]
+ ['Lv.4・特別',['siren','fallen','festival','master']]
 ];
 const ddsIds=ddsBookPages.flatMap(([,ids])=>ids);
-const ddsRush=[...ddsMid[1],'dullahan',...ddsMid[2],...ddsGroups.rank2,...ddsMid[3],'alucard',...ddsMid[4],'fallen','festival','master','witch'];
+const ddsRush=[...ddsMid[1],'dullahan',...ddsMid[2],...ddsGroups.rank2,...ddsMid[3],'alucard',...ddsMid[4],'fallen','festival','master'];
 function ddsClassification(id){
  const k=Object.keys(ddsGroups).find(k=>ddsGroups[k].includes(id));
  return k==='dds'?'DDS特別形態':k.startsWith('level')?'レベル '+k.at(-1):k.startsWith('rank')?'ランク '+k.at(-1):'リンク '+k.at(-1);
@@ -3166,6 +3166,7 @@ function ddsFestivalLayout(){
 }
 
 function ddsDrawPose(c,id,x,y,size,dir,mode,t,headOnly=false,floatTime=t){
+ if(!headOnly&&ddsDrawCostumeMotion(c,id,x,y,size,dir,mode,t))return true;
  if(ddsPixelScene(c,id,x,y,size,dir,mode,t,headOnly,floatTime))return true;
  const z=ddsCels[id];if(!z)return false;
  const [hair,shade,skin,cloth,light,,form]=z, m=ddsMotion(id,mode,t);
@@ -3506,6 +3507,14 @@ function ddsDrawCostumeCast(c,e,foot,height,dir,mode,pulse){
  }
  return ddsDrawGothic(c,id,x,y,height,d,'idle');
 }
+function ddsDrawCostumeMotion(c,id,x,foot,height,dir,mode,t){
+ if(id==='spunky'||!ddsGothicImages.has(id))return false;
+ const down=mode==='down'?ddsClamp(t/.55):0;
+ const lift=mode==='hit'?3:mode==='cast'?3*Math.sin(Math.PI*ddsClamp(t/.8)):mode==='move'?1.5*Math.sin(t*14):0;
+ c.save();c.globalAlpha*=1-down;
+ const shown=ddsDrawGothic(c,id,x,foot-lift+7*down,height,dir,'idle');
+ c.restore();return shown;
+}
 function ddsDrawEnemy(e){
  const P=G.P, dx=P.x-e.x,dy=P.y-e.y,age=G.t-(e.ddsBorn??0);
  const sleeping=e.festSleeping===true,wake=G.t-(e.festAwakeAt??-10);
@@ -3539,14 +3548,14 @@ function ddsDrawEnemy(e){
  const frostPose=e.ddsId==='frost'?ddsFrostTossPose(e,G.t):null;
  const hoverAtlas=(e.ddsId==='fallen'||e.ddsId==='fairy'||e.ddsId==='specter'||e.ddsId==='witchBase')?ddsPixelFloat(e.ddsId,G.t):null;
  const atlasBase=base-(hoverAtlas?Math.round(hoverAtlas.height)*ddsScaledSize(e.ddsId)/(1.13*40):0);
- if(!ddsDrawCostumeCast(ctx,e,atlasBase,ddsScaledSize(e.ddsId),dir,mode,pulse)&&!(e.ddsId!=='spunky'&&ddsDrawGothic(ctx,e.ddsId,e.x,atlasBase,ddsScaledSize(e.ddsId),dir,mode))&&!(e.ddsId==='spunky'&&ddsSpunkyPose(ctx,e,base,dir,mode,t))&&!(e.ddsId==='marie'&&ddsMarieBeamPose(ctx,e,base,dir,mode,t))&&!(e.ddsId==='specter'&&ddsSpecterSpinDraw(ctx,e,base,dir,t))&&!(e.ddsId==='snow'&&ddsSnowGustPose(ctx,e,base,dir,t))&&!(e.ddsId==='dullahan'&&ddsDullStompPose(ctx,e,base,dir,t))&&!(e.ddsId==='dullahan'&&charge&&(ddsDullDrawGait(ctx,e.x,base,ddsScaledSize(e.ddsId),dir,charge.progress/118,true)||ddsDrawWalk(ctx,'dullahan',e.x,base,ddsScaledSize(e.ddsId),dir,charge.progress/118*DDS_SPAN.move,true)))&&!ddsSkeletonPreview(ctx,e,base,dir,mode,t))ddsPixelScene(ctx,e.ddsId,e.x,base,ddsScaledSize(e.ddsId),dir,lampLift>=0||frostPose?'idle':mode,t,false,e.ph,lampLift,frostPose);
+ if(!(mode==='hit'&&ddsDrawCostumeMotion(ctx,e.ddsId,e.x,atlasBase,ddsScaledSize(e.ddsId),dir,mode,t))&&!ddsDrawCostumeCast(ctx,e,atlasBase,ddsScaledSize(e.ddsId),dir,mode,pulse)&&!(e.ddsId!=='spunky'&&ddsDrawGothic(ctx,e.ddsId,e.x,atlasBase,ddsScaledSize(e.ddsId),dir,mode))&&!(e.ddsId==='spunky'&&ddsSpunkyPose(ctx,e,base,dir,mode,t))&&!(e.ddsId==='marie'&&ddsMarieBeamPose(ctx,e,base,dir,mode,t))&&!(e.ddsId==='specter'&&ddsSpecterSpinDraw(ctx,e,base,dir,t))&&!(e.ddsId==='snow'&&ddsSnowGustPose(ctx,e,base,dir,t))&&!(e.ddsId==='dullahan'&&ddsDullStompPose(ctx,e,base,dir,t))&&!(e.ddsId==='dullahan'&&charge&&(ddsDullDrawGait(ctx,e.x,base,ddsScaledSize(e.ddsId),dir,charge.progress/118,true)||ddsDrawWalk(ctx,'dullahan',e.x,base,ddsScaledSize(e.ddsId),dir,charge.progress/118*DDS_SPAN.move,true)))&&!ddsSkeletonPreview(ctx,e,base,dir,mode,t))ddsPixelScene(ctx,e.ddsId,e.x,base,ddsScaledSize(e.ddsId),dir,lampLift>=0||frostPose?'idle':mode,t,false,e.ph,lampLift,frostPose);
  ctx.restore();
 }
 function ddsDrawFalls(){
  for(const a of G.dds?.falls??[]){
   const age=G.t-a.t;if(age<0||age>=.55)continue;
   if(a.id==='festival')ddsFestDraw(ctx,a.x,a.y,Math.min(320,W*.68/SC,H*.76/SC),a.dir,'down',age,true);
-  else ddsPixelScene(ctx,a.id,a.x,a.y+24,ddsScaledSize(a.id),a.dir,'down',age);
+  else if(!ddsDrawCostumeMotion(ctx,a.id,a.x,a.y+24,ddsScaledSize(a.id),a.dir,'down',age))ddsPixelScene(ctx,a.id,a.x,a.y+24,ddsScaledSize(a.id),a.dir,'down',age);
   ddsMotionMark(ctx,a.x,a.y+24,a.size*.32,age/.55,a.color,'down');
  }
 }
@@ -3633,7 +3642,7 @@ const AREAS=Object.freeze([
  {id:'parade',name:'パレード',motif:'夜の街道',shape:'横長',width:2450,height:560,seconds:900,beats:[300,600,900],bosses:['spunky','witchBase','youko'],gate:12,ink:'#271524',tile:'#382b38',accent:'#fcc27d'},
  {id:'garden',name:'ガーデン',motif:'墓場でのお茶会',shape:'正方形',width:730,height:730,seconds:480,beats:[120,240,360,420,480],bosses:['snow','fairy','succubus','siren','master'],gate:16,ink:'#162221',tile:'#293c34',accent:'#eebecc'}
 ].map(a=>Object.freeze({...a,beats:Object.freeze(a.beats),bosses:Object.freeze(a.bosses)})));
-const STORY_BOSSES=Object.freeze(ddsRush.slice());
+const STORY_BOSSES=Object.freeze([...ddsRush.slice(0,-1),null,'master']);
 const STORY_STAGES=Object.freeze(STORY_BOSSES.flatMap((id,chapter)=>Array.from({length:4},(_,slot)=>{
  const n=chapter*4+slot+1,area=AREAS[Math.floor(chapter/3)%AREAS.length],boss=slot===3?id:null,pressure=1+(n-1)*.0115;
  const goal=n===1?'intro':boss?'boss':'survive';
