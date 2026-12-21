@@ -177,7 +177,7 @@ h2{font-family:"Dela Gothic One",sans-serif;font-size:32px;line-height:1.05;marg
     <div class="dadada-title-menu"><button class="btn" id="optionsOpen">オプション</button><button class="btn" id="skillOpen">スキルツリー</button><button class="btn" id="howOpen">遊び方</button></div>
     <div class="ddsTitleBtns"><button id="ddsStart" class="btn" type="button">ボスステージ</button><button id="ddsBookOpen" class="btn" type="button">図鑑</button><button id="ddsPracticeOpen" class="btn" type="button">ボス練習</button></div>
     <p class="note" id="best"></p>
-    <p class="note" id="fan-work-notice">非公式の二次創作作品です <span class="title-build" aria-label="バージョン DDS-FINAL108-01">Ver. DDS-FINAL108-01</span></p>
+    <p class="note" id="fan-work-notice">非公式の二次創作作品です <span class="title-build" aria-label="バージョン DDS-STORYHP-01">Ver. DDS-STORYHP-01</span></p>
   </div>
 </div>
 
@@ -3833,7 +3833,7 @@ function storySpawnBoss(){
   storyKeep(e);
   const s=G.story.stage;
   // Small early-chapter health ramp; late chapters retain the established sprites and attack patterns.
-  const b=s?(.70+(s.pressure-1)*.80):(1+index*.17);
+  const b=s?Math.max(1,.70+(s.pressure-1)*.80):(1+index*.17);
   e.hp=e.max=Math.round(e.max*b);e.dmg*=s?Math.min(1.40,.86+(s.pressure-1)*.42):1+index*.09;
  }
 }
