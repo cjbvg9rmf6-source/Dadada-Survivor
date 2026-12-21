@@ -177,7 +177,7 @@ h2{font-family:"Dela Gothic One",sans-serif;font-size:32px;line-height:1.05;marg
     <div class="dadada-title-menu"><button class="btn" id="optionsOpen">オプション</button><button class="btn" id="skillOpen">スキルツリー</button><button class="btn" id="howOpen">遊び方</button></div>
     <div class="ddsTitleBtns"><button id="ddsStart" class="btn" type="button">ボスステージ</button><button id="ddsBookOpen" class="btn" type="button">図鑑</button><button id="ddsPracticeOpen" class="btn" type="button">ボス練習</button></div>
     <p class="note" id="best"></p>
-    <p class="note" id="fan-work-notice">非公式の二次創作作品です <span class="title-build" aria-label="バージョン DDS-GOTHIC8-03">Ver. DDS-GOTHIC8-03</span></p>
+    <p class="note" id="fan-work-notice">非公式の二次創作作品です <span class="title-build" aria-label="バージョン DDS-ATK2-01">Ver. DDS-ATK2-01</span></p>
   </div>
 </div>
 
@@ -938,7 +938,7 @@ function update(dt){
     let vx=gx/gd*s,vy=gy/gd*s;if(e.type==='bat'){const w=Math.sin(e.ph*6)*60;vx+=-dy/d*w;vy+=dx/d*w}
     const walkX=e.x,walkY=e.y;
     const uniqueMove=ddsDullahanMotion(e,P,dt)||!!e.ddsTell?.snowGust||!!e.ddsTell?.marieBeam||ddsSpecterMotion(e,P,dt);
-    if(!uniqueMove){e.x+=(vx+e.kx)*dt;e.y+=(vy+e.ky)*dt;}if(e.ddsId)ddsTrackWalk(e,walkX,walkY);const dmp=Math.max(0,1-9*dt);e.kx*=dmp;e.ky*=dmp;
+    if(!uniqueMove&&!e.ddsTell?.closeAlt){e.x+=(vx+e.kx)*dt;e.y+=(vy+e.ky)*dt;}if(e.ddsId)ddsTrackWalk(e,walkX,walkY);const dmp=Math.max(0,1-9*dt);e.kx*=dmp;e.ky*=dmp;
     if(e.ddsId)ddsAttack(e,P,dt);else if(e.boss){e.cd-=dt;if(e.cd<=0){e.cd=2.6;const n=14,o=rnd(0,TAU);for(let i=0;i<n;i++){const a=o+i/n*TAU;G.eb.push({x:e.x,y:e.y,vx:Math.cos(a)*150,vy:Math.sin(a)*150,r:7,life:5,dmg:12})}}}
     if(!e.boss&&d>VR*1.6){const a=Math.atan2(dy,dx)+rnd(-.5,.5);e.x=P.x+Math.cos(a)*(VR+30);e.y=P.y+Math.sin(a)*(VR+30)}
     if(G.story)storyKeep(e,walkX,walkY);
@@ -952,7 +952,7 @@ function update(dt){
   G.en=G.en.filter(e=>!e.dead);
   if(G.story){for(const e of G.en)storyKeep(e);if(G.story.stage==null&&(!G.boss||G.boss.dead))G.boss=G.en.find(e=>e.boss)||null;}
   // 敵弾
-  for(const b of G.eb){if(b.kind==='iceFall'){ddsIceStep(b,P,dt);continue;}if(b.kind==='skeletonScythe'||b.kind==='snowGust'||b.kind==='dullStomp'||b.kind==='marieBeam'){b.life=Math.max(0,b.life-dt);continue;}if(b.kind==='lanternPulse'){ddsLanternPulseStep(b,P,dt);continue;}if(b.kind==='spunkyFuse'){ddsSpunkyStep(b,P,dt);continue;}if(b.kind==='frostToss'){ddsFrostTossStep(b,P,dt);continue;}if(b.kind){if(!ddsEnemyStep(b,dt))continue;}else{b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;}if((b.x-P.x)**2+(b.y-P.y)**2<(b.r+P.r)**2&&P.inv<=0){damage(b.dmg*(DIFFICULTIES[G.diff]?.damage??1));b.life=0}}
+  for(const b of G.eb){if(b.kind==='iceFall'){ddsIceStep(b,P,dt);continue;}if(b.kind==='closeTell'||b.kind==='skeletonScythe'||b.kind==='snowGust'||b.kind==='dullStomp'||b.kind==='marieBeam'){b.life=Math.max(0,b.life-dt);continue;}if(b.kind==='lanternPulse'){ddsLanternPulseStep(b,P,dt);continue;}if(b.kind==='spunkyFuse'){ddsSpunkyStep(b,P,dt);continue;}if(b.kind==='frostToss'){ddsFrostTossStep(b,P,dt);continue;}if(b.kind){if(!ddsEnemyStep(b,dt))continue;}else{b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;}if((b.x-P.x)**2+(b.y-P.y)**2<(b.r+P.r)**2&&P.inv<=0){damage(b.dmg*(DIFFICULTIES[G.diff]?.damage??1));b.life=0}}
   G.eb=G.eb.filter(b=>b.life>0);
   // 経験値
   const mag=70*S.magnet;let got=0;
@@ -2188,11 +2188,76 @@ function ddsSpecterSpinDraw(c,e,base,dir,t){
  c.save();c.translate(e.x+ax*(d?9:pre?5:7)*lead,base-center-(d?6:pre?-3:0)+ay*10*lead);c.rotate(pitch);c.scale(width*(1+(pre?.06:0)*k),1-(pre?.10:0)*k-.17*Math.abs(ay)*lead);
  ddsPixelScene(c,e.ddsId,0,center,size,face,'cast',t,false,e.ph);c.restore();return true;
 }
+// Independent close-range attacks. Existing ranged volleys are unchanged.
+const DDS_CLOSE={
+ // label, pattern, near trigger, windup, primary reach, secondary extent, damage, color
+ master:['玉座の蝙蝠返し','wings',109,.72,54,62,13,'#f587a3'],
+ witchBase:['ほうき払い','fan',94,.56,118,.86,12,'#f3a6d0'],
+ catgirl:['猫爪の挟み打ち','twin',85,.48,54,28,11,'#ffba77'],
+ doll:['花束の仕掛け','mark',98,.70,45,0,11,'#f3a9ce'],
+ fairy:['羽音の花粉輪','ring',95,.64,39,88,10,'#f6d77c'],
+ jiangshi:['お札の前方封じ','lane',95,.64,123,23,11,'#edb6fa'],
+ stein:['怪力の地割れ','wedge',100,.75,142,42,13,'#c8eb9f'],
+ mummy:['足元の包帯十字','cross',89,.65,102,16,11,'#f0e4b9'],
+ ghoul:['大爪の薙ぎ払い','fan',94,.56,117,1.20,12,'#b9e797'],
+ werewolf:['狼爪の二連線','rails',101,.60,135,14,13,'#f0b495'],
+ yeti:['雪山の踏み割り','disk',102,.73,73,33,13,'#a9e3ff'],
+ lich:['呪いの狭間','ring',110,.72,50,113,12,'#d1aff3'],
+ siren:['泡の引き波','twin',105,.66,60,31,12,'#8ee9df'],
+ youko:['狐火の挟み撃ち','wings',105,.61,61,54,11,'#ffac8a'],
+ succubus:['誘惑の扇','fan',106,.69,128,1.05,12,'#ff9bd1'],
+ alucard:['真紅の三日月','arc',112,.62,61,120,12,'#ff778e'],
+ fallen:['天使の輪の内返し','cross',108,.70,119,18,12,'#f3bfec']
+};
+function ddsClosePath(c,o){
+ const [,type,, ,r,w]=o,p=Math.PI;
+ if(type==='fan'){c.moveTo(0,0);c.arc(0,0,r,-w,w);c.closePath();}
+ else if(type==='ring'||type==='arc'){
+  const a=type==='arc'?1.01:p;
+  c.arc(0,0,w,-a,a);
+  c.arc(0,0,r,a,-a,true);c.closePath();
+ }else if(type==='lane')c.rect(4,-w,r-4,w*2);
+ else if(type==='rails'){c.rect(2,-40-w,r,w*2);c.rect(2,40-w,r,w*2);}
+ else if(type==='cross'){c.moveTo(-r,-w);c.lineTo(-w,-w);c.lineTo(-w,-r);c.lineTo(w,-r);c.lineTo(w,-w);c.lineTo(r,-w);c.lineTo(r,w);c.lineTo(w,w);c.lineTo(w,r);c.lineTo(-w,r);c.lineTo(-w,w);c.lineTo(-r,w);c.closePath();}
+ else if(type==='wedge'){c.moveTo(3,-9);c.lineTo(r,-w);c.lineTo(r,w);c.lineTo(3,9);c.closePath();}
+ else if(type==='wings'||type==='twin'){
+  const d=type==='wings'?r*.70:r*.52,front=type==='wings'?w*.59:r;
+  c.moveTo(front+w,d);c.ellipse(front,d,w,w*.53,.27,0,2*p);
+  c.moveTo(front+w,-d);c.ellipse(front,-d,w,w*.53,-.27,0,2*p);
+ }else{c.arc(type==='mark'?0:w,0,r,0,2*p);}
+}
+function ddsCloseZone(id,z){
+ const o=DDS_CLOSE[id],aim=o[1]==='mark'?0:z.a;
+ return {kind:'closeTell',id,x:o[1]==='mark'?z.x:z.sx,y:o[1]==='mark'?z.y:z.sy,a:aim,life:.42};
+}
+function ddsCloseHit(c,b,P){
+ c.save();c.setTransform(1,0,0,1,0,0);c.translate(b.x,b.y);c.rotate(b.a);c.beginPath();ddsClosePath(c,DDS_CLOSE[b.id]);
+ const sample=[[0,0],[P.r*.62,0],[-P.r*.62,0],[0,P.r*.62],[0,-P.r*.62]];
+ const hit=sample.some(([u,v])=>c.isPointInPath(P.x+u,P.y+v,'evenodd'));
+ c.restore();c.beginPath();return hit;
+}
+function ddsCloseDraw(c,b,t,warn){
+ const o=DDS_CLOSE[b.id],alpha=warn?.26+.27*t:Math.max(0,1-t);
+ c.save();c.translate(b.x,b.y);c.rotate(b.a);c.beginPath();ddsClosePath(c,o);
+ c.globalAlpha=alpha*(warn?.31:.53);c.fillStyle=o[7];c.fill('evenodd');
+ c.globalAlpha=alpha;c.strokeStyle=warn?o[7]:'#fff1d9';c.lineWidth=warn?2.1:3.6;
+ if(warn)c.setLineDash([7,5]);c.stroke();c.setLineDash([]);
+ if(b.id==='master'&&!warn){
+  for(const s of [-1,1])for(let i=0;i<3;i++){
+   const u=t+.14*i,x=16+u*87,y=s*(15+u*56);
+   c.beginPath();c.moveTo(x-13,y-3);c.lineTo(x-4,y);c.lineTo(x,y-4);c.lineTo(x+4,y);c.lineTo(x+13,y-3);
+   c.lineTo(x+8,y+5);c.lineTo(x,y+2);c.lineTo(x-8,y+5);c.closePath();c.fill();
+  }
+ }
+ c.restore();
+}
+
 function ddsAttack(e,target,dt){
  const m=DDS_ENEMY_MOVES[e.ddsId];if(!m)return;
  if(e.ddsId==='dullahan'&&(e.ddsCharge||e.ddsRecover>0))return;
  if(e.ddsId==='specter'&&(e.ddsSpin||e.ddsSpinRecover>0))return;
- const wind=e.ddsId==='dullahan'?(e.ddsTell?.dullStomp||!e.ddsTell&&ddsDullStompNear(e,target)?DDS_DULL_STOMP.wind:DDS_CHARGE.windup):e.ddsId==='snow'?(e.ddsTell?.snowGust||!e.ddsTell&&ddsSnowNear(e,target)?DDS_SNOW_GUST.wind:.52):e.ddsId==='specter'&&(e.ddsTell?.specterSpin||!e.ddsTell&&ddsSpecterNear(e,target))?DDS_SPECTER_SPIN.wind:e.ddsId==='marie'&&(e.ddsTell?.marieBeam||!e.ddsTell&&ddsMarieBeamNear(e,target))?DDS_MARIE_BEAM.wind:.40;
+ const close=DDS_CLOSE[e.ddsId],closeNow=!!close&&(e.ddsTell?.closeAlt??(Math.hypot(target.x-e.x,target.y-e.y)<=close[2]));
+ const wind=closeNow?close[3]:e.ddsId==='dullahan'?(e.ddsTell?.dullStomp||!e.ddsTell&&ddsDullStompNear(e,target)?DDS_DULL_STOMP.wind:DDS_CHARGE.windup):e.ddsId==='snow'?(e.ddsTell?.snowGust||!e.ddsTell&&ddsSnowNear(e,target)?DDS_SNOW_GUST.wind:.52):e.ddsId==='specter'&&(e.ddsTell?.specterSpin||!e.ddsTell&&ddsSpecterNear(e,target))?DDS_SPECTER_SPIN.wind:e.ddsId==='marie'&&(e.ddsTell?.marieBeam||!e.ddsTell&&ddsMarieBeamNear(e,target))?DDS_MARIE_BEAM.wind:.40;
  e.cd-=dt;
  if(e.ddsId==='dullahan'&&!e.ddsTell&&e.cd<=wind){
   if(Math.hypot(target.x-e.x,target.y-e.y)>DDS_CHARGE.range-25){e.cd=wind;return;}
@@ -2201,13 +2266,20 @@ function ddsAttack(e,target,dt){
  if(e.cd>0){
   if(e.cd<wind&&!e.ddsTell){
    const a=Math.atan2(target.y-e.y,target.x-e.x);
-   e.ddsTell={a,x:target.x,y:target.y,sx:e.x,sy:e.y,scythe:e.ddsId==='skeleton'&&ddsScytheNear(target,e),lanternPulse:e.ddsId==='lantern'&&ddsLanternPulseReady(e,target),spunkyFuse:e.ddsId==='spunky'&&ddsSpunkyNear(e,target),frostToss:e.ddsId==='frost'&&ddsFrostTossNear(e,target),specterSpin:e.ddsId==='specter'&&ddsSpecterNear(e,target),marieBeam:e.ddsId==='marie'&&ddsMarieBeamNear(e,target),snowGust:e.ddsId==='snow'&&ddsSnowNear(e,target),dullStomp:e.ddsId==='dullahan'&&ddsDullStompNear(e,target)};
+   e.ddsTell={a,x:target.x,y:target.y,sx:e.x,sy:e.y,closeAlt:closeNow,scythe:e.ddsId==='skeleton'&&ddsScytheNear(target,e),lanternPulse:e.ddsId==='lantern'&&ddsLanternPulseReady(e,target),spunkyFuse:e.ddsId==='spunky'&&ddsSpunkyNear(e,target),frostToss:e.ddsId==='frost'&&ddsFrostTossNear(e,target),specterSpin:e.ddsId==='specter'&&ddsSpecterNear(e,target),marieBeam:e.ddsId==='marie'&&ddsMarieBeamNear(e,target),snowGust:e.ddsId==='snow'&&ddsSnowNear(e,target),dullStomp:e.ddsId==='dullahan'&&ddsDullStompNear(e,target)};
    e.ddsAim=ddsDirection(Math.cos(a),Math.sin(a),e.ddsFace);
   }
   return;
  }
  const pinned=e.ddsTell??{a:Math.atan2(target.y-e.y,target.x-e.x),x:target.x,y:target.y};
  e.ddsTell=null;e.ddsCast=G.t;e.ddsAim=ddsDirection(Math.cos(pinned.a),Math.sin(pinned.a),e.ddsFace);e.cd=m[3]*(e.ddsCycle??1);
+ if(close&&pinned.closeAlt){
+  if(G.eb.length<104){
+   const b=ddsCloseZone(e.ddsId,pinned);G.eb.push(b);
+   if(target.inv<=0&&ddsCloseHit(ctx,b,target))damage(close[6]*(DIFFICULTIES[G.diff]?.damage??1));
+  }
+  return;
+ }
  const a=pinned.a,p=Math.PI;
  const shot=(ang,v,opts={})=>{
   if(G.eb.length>=104)return;
@@ -2334,6 +2406,7 @@ const ddsShotShapes={
 };
 const ddsShotPaths=new Map();
 function ddsDrawShot(c,b){
+ if(b.kind==='closeTell'){ddsCloseDraw(c,b,1-b.life/.42,false);return;}
  if(b.kind==='marieBeam'){ddsMarieBeamDraw(c,b,1-b.life/DDS_MARIE_BEAM.fade,false);return;}
  if(b.kind==='dullStomp'){ddsDullStompDraw(c,b,1-b.life/DDS_DULL_STOMP.fade,false);return;}
  if(b.kind==='snowGust'){ddsSnowGustDraw(c,b,1-b.life/DDS_SNOW_GUST.fade,false);return;}
@@ -2358,6 +2431,7 @@ function ddsDrawShot(c,b){
  c.restore();
 }
 function ddsEnemyTell(c,e){
+ if(e.ddsTell?.closeAlt){const o=DDS_CLOSE[e.ddsId];ddsCloseDraw(c,ddsCloseZone(e.ddsId,e.ddsTell),ddsClamp(1-e.cd/o[3]),true);return;}
  if(e.ddsTell?.marieBeam){ddsMarieBeamDraw(c,ddsMarieMirror(e.ddsTell),1-e.cd/DDS_MARIE_BEAM.wind,true);return;}
  if(e.ddsTell?.specterSpin){ddsSpecterTell(c,e,e.ddsTell);return;}
  if(e.ddsTell?.dullStomp){const z=e.ddsTell;ddsDullStompDraw(c,{...ddsDullStompPoint(z),a:z.a},1-e.cd/DDS_DULL_STOMP.wind,true);return;}
