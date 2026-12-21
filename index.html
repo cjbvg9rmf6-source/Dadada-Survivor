@@ -177,7 +177,7 @@ h2{font-family:"Dela Gothic One",sans-serif;font-size:32px;line-height:1.05;marg
     <div class="dadada-title-menu"><button class="btn" id="optionsOpen">オプション</button><button class="btn" id="skillOpen">スキルツリー</button><button class="btn" id="howOpen">遊び方</button></div>
     <div class="ddsTitleBtns"><button id="ddsStart" class="btn" type="button">ボスステージ</button><button id="ddsBookOpen" class="btn" type="button">図鑑</button><button id="ddsPracticeOpen" class="btn" type="button">ボス練習</button></div>
     <p class="note" id="best"></p>
-    <p class="note" id="fan-work-notice">非公式の二次創作作品です <span class="title-build" aria-label="バージョン DDS-STORYHP-01">Ver. DDS-STORYHP-01</span></p>
+    <p class="note" id="fan-work-notice">非公式の二次創作作品です <span class="title-build" aria-label="バージョン DDS-PARADE-SEAM-01">Ver. DDS-PARADE-SEAM-01</span></p>
   </div>
 </div>
 
@@ -4013,6 +4013,34 @@ function storyMuseumLoopLight(c,m,half,y){
  const [x,,w]=storyMuseumBounds(m,img);
  c.drawImage(tile,x,y-depth,w,2*depth);
 }
+// Blend the original paving across the wrap, confined to the lane and to the join.
+const paradeLoopFloorCache=new Map();
+function storyParadeLoopFloor(c,m,half,x){
+ const img=STORY_ART.parade;
+ if(!img?.naturalWidth)return;
+ const artW=m.height*2450/560,iw=img.naturalWidth,ih=img.naturalHeight;
+ // Overlap only where both ends still have real source texture.
+ const depth=Math.min(36,artW/2-half-1);
+ if(depth<3)return;
+ const key=m.height+':'+half;
+ let tile=paradeLoopFloorCache.get(key);
+ if(!tile){
+  const top=ih*253/858,span=ih*(620-253)/858,scale=iw/artW;
+  tile=document.createElement('canvas');
+  tile.width=Math.ceil(2*depth*scale);tile.height=Math.ceil(span);
+  const g=tile.getContext('2d');
+  if(!g)return;
+  const strip=(center)=>g.drawImage(img,(artW/2+center-depth)*scale,top,2*depth*scale,span,0,0,tile.width,tile.height);
+  strip(-half);
+  g.globalCompositeOperation='destination-in';
+  const fade=g.createLinearGradient(0,0,tile.width,0);
+  fade.addColorStop(0,'transparent');fade.addColorStop(1,'black');
+  g.fillStyle=fade;g.fillRect(0,0,tile.width,tile.height);
+  g.globalCompositeOperation='destination-over';strip(half);
+  paradeLoopFloorCache.set(key,tile);
+ }
+ c.drawImage(tile,x-depth,-m.height/2,2*depth,m.height);
+}
 function storyScenery(m,cx,cy){
  const xr=W/(2*SC)+4,yr=H/(2*SC)+4;
  const axis=storyLongLoopAxis(m),p=G.P;
@@ -4030,6 +4058,8 @@ function storyScenery(m,cx,cy){
  }
  if(!horizontal)for(let j=Math.ceil((cy-yr-half-42)/period);j<=Math.floor((cy+yr-half+42)/period);j++)
   storyMuseumLoopLight(ctx,m,half,j*period+half);
+ if(horizontal)for(let j=Math.ceil((cx-xr-half-36)/period);j<=Math.floor((cx+xr-half+36)/period);j++)
+  storyParadeLoopFloor(ctx,m,half,j*period+half);
 }
 const festivalPoles=[[-430,-242],[-412,238],[0,-480],[0,480],[424,-239],[419,244]];
 let festivalSurface;
