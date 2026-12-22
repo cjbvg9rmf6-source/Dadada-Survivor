@@ -177,7 +177,7 @@ h2{font-family:"Dela Gothic One",sans-serif;font-size:32px;line-height:1.05;marg
     <div class="dadada-title-menu"><button class="btn" id="optionsOpen">オプション</button><button class="btn" id="skillOpen">スキルツリー</button><button class="btn" id="howOpen">遊び方</button></div>
     <div class="ddsTitleBtns"><button id="ddsStart" class="btn" type="button">ボスステージ</button><button id="ddsBookOpen" class="btn" type="button">図鑑</button><button id="ddsPracticeOpen" class="btn" type="button">ボス練習</button></div>
     <p class="note" id="best"></p>
-    <p class="note" id="fan-work-notice">非公式の二次創作作品です <span class="title-build" aria-label="バージョン DDS-PARADE-SEAM-01">Ver. DDS-PARADE-SEAM-01</span></p>
+    <p class="note" id="fan-work-notice">非公式の二次創作作品です <span class="title-build" aria-label="バージョン DDS-GRAVE-P3-SPUNKYCAST-P1">Ver. DDS-GRAVE-P3-SPUNKYCAST-P1</span></p>
   </div>
 </div>
 
@@ -1100,22 +1100,38 @@ function hud(dt){hudT-=dt;if(hudT>0&&!hudDirty)return;hudT=.1;const P=G.P;$('xpf
 
 /* ---------- 描画 ---------- */
 function hash(x,y){let h=Math.imul(x,374761393)+Math.imul(y,668265263)|0;h=Math.imul(h^(h>>>13),1274126177);return(h^(h>>>16))>>>0}
+const GRAVE_PROP_CELL=180;
+function gravePropAt(gx,gy,omitFences){
+ const h=hash(gx,gy),x=gx*GRAVE_PROP_CELL+(h%97)/97*GRAVE_PROP_CELL*.8,y=gy*GRAVE_PROP_CELL+((h>>>7)%89)/89*GRAVE_PROP_CELL*.8,r=(h>>>14)%100;
+ const props=r<10?['prop_tomb',64,64,-10]:r<16?['prop_cross',54,72,-10]:r<22&&!omitFences?['prop_fence',78,56,0]:r<26?['prop_candle',28,40,0]:r<34?['prop_grass',42,30,8]:r<38?['prop_tree',96,110,-20]:null;
+ if(!props)return null;
+ const [key,w,hgt,oy]=props;
+ return {id:gx+':'+gy,key,x,y,w,hgt,oy};
+}
+function storyGraveObstacles(m){
+ const r=[],hw=m.width/2,hh=m.height/2,C=GRAVE_PROP_CELL;
+ for(let gx=Math.floor(-hw/C);gx<=Math.ceil(hw/C);gx++)for(let gy=Math.floor(-hh/C);gy<=Math.ceil(hh/C);gy++){
+  // The live story yard deliberately omits the decorative fences. Only visible gravestones get hitboxes.
+  const p=gravePropAt(gx,gy,true);if(!p||!['prop_tomb','prop_cross'].includes(p.key))continue;
+  if(Math.hypot(p.x,p.y)<130||Math.abs(p.x)>hw-92||Math.abs(p.y)>hh-92)continue;
+  // Fit the solid footprint to the image's opaque stone plinth, rather than to its whole sprite rectangle.
+  const half=p.key==='prop_tomb'?20:13.5,low=p.key==='prop_tomb'?9:10,high=p.key==='prop_tomb'?18:23;
+  const b={id:p.id,x0:p.x-half,x1:p.x+half,y0:p.y+low,y1:p.y+high};
+  if(r.some(q=>b.x0<q.x1+56&&b.x1>q.x0-56&&b.y0<q.y1+56&&b.y1>q.y0-56))continue;
+  r.push(b);
+ }
+ return r;
+}
 function drawBg(cx,cy,c=ctx,xr=W/2/SC,yr=H/2/SC,omitFences=false){
   const TILE=420,hw=xr+TILE,hh=yr+TILE;
   if(IMG.bg&&IMG.bg.naturalWidth){
     for(let gx=Math.floor((cx-hw)/TILE);gx<=Math.floor((cx+hw)/TILE);gx++)for(let gy=Math.floor((cy-hh)/TILE);gy<=Math.floor((cy+hh)/TILE);gy++) c.drawImage(IMG.bg,gx*TILE,gy*TILE,TILE,TILE);
   }else{c.fillStyle='#21162d';c.fillRect(cx-hw,cy-hh,hw*2,hh*2);}
-  const Gs=180;
+  const Gs=GRAVE_PROP_CELL;
   for(let gx=Math.floor((cx-hw)/Gs);gx<=Math.floor((cx+hw)/Gs);gx++)for(let gy=Math.floor((cy-hh)/Gs);gy<=Math.floor((cy+hh)/Gs);gy++){
-    const h=hash(gx,gy),bx=gx*Gs+(h%97)/97*Gs*.8,by=gy*Gs+((h>>>7)%89)/89*Gs*.8,r=(h>>>14)%100;
-    let key=null,w=0,hgt=0,oy=0;
-    if(r<10){key='prop_tomb';w=64;hgt=64;oy=-10;}
-    else if(r<16){key='prop_cross';w=54;hgt=72;oy=-10;}
-    else if(r<22&&!omitFences){key='prop_fence';w=78;hgt=56;}
-    else if(r<26){key='prop_candle';w=28;hgt=40;}
-    else if(r<34){key='prop_grass';w=42;hgt=30;oy=8;}
-    else if(r<38){key='prop_tree';w=96;hgt=110;oy=-20;}
-    if(key&&IMG[key]&&IMG[key].naturalWidth) c.drawImage(IMG[key],bx-w/2,by-hgt/2+oy,w,hgt);
+    const p=gravePropAt(gx,gy,omitFences);if(!p)continue;
+    const {x,y,key,w,hgt,oy}=p;
+    if(IMG[key]?.naturalWidth)c.drawImage(IMG[key],x-w/2,y-hgt/2+oy,w,hgt);
   }
 }
 function heartPath(c,x,y,s){c.beginPath();c.moveTo(x,y+s*.9);c.bezierCurveTo(x-s*1.25,y+s*.05,x-s*.7,y-s*.95,x,y-s*.35);c.bezierCurveTo(x+s*.7,y-s*.95,x+s*1.25,y+s*.05,x,y+s*.9);}
@@ -2051,9 +2067,9 @@ function ddsSpunkyPose(c,e,base,dir,mode,t){
  const pre=e.ddsTell?.spunkyFuse,age=G.t-(e.ddsFuseCast??-10);
  if(!pre&&age>=.37)return false;
  const q=pre?ddsLampEase((.40-e.cd)/.34):Math.sin(Math.PI*ddsClamp(age/.37));
- c.save();c.translate(e.x,base-(pre?0:16)*q);c.scale(1+(pre?.08:-.04)*q,1+(pre?-.13:.04)*q);
- ddsPixelScene(c,e.ddsId,0,0,ddsScaledSize(e.ddsId),dir,mode,t,false,e.ph);
- c.restore();return true;
+ // The cast pose is independently authored in all eight directions; only its vertical position animates.
+ ddsPixelScene(c,e.ddsId,e.x,base-(pre?0:16)*q,ddsScaledSize(e.ddsId),dir,'cast',t,false,e.ph);
+ return true;
 }
 const DDS_SNOW_GUST={near:104,reach:124,spread:.65,wind:.64,fade:.42,damage:12};
 function ddsSnowNear(e,p){return Math.hypot(e.x-p.x,e.y-p.y)<=DDS_SNOW_GUST.near;}
@@ -3081,7 +3097,7 @@ function ddsPixelScene(c,id,x,y,size,dir,mode,t,headOnly,floatTime=t,lampLift=-1
   const m=ddsMotion(id,mode,t),air=ddsPixelFloat(id,floatTime),fall=m.fall;
   const bob=Math.round(air.height*(1-fall))*size/(1.13*40)+(mode==='hit'||mode==='down'?m.lift*.38:0);
   c.save();c.globalAlpha*=1-.55*fall;
-  const drawn=ddsDrawGothic(c,id,x,y-bob+fall*11,size,dir,mode);
+  const drawn=(mode==='cast'&&ddsDrawSpunkyAttack(c,x,y-bob,size,dir))||ddsDrawGothic(c,id,x,y-bob+fall*11,size,dir,mode);
   c.restore();if(drawn)return true;
  }
  if(ddsDrawRefDuo(c,id,x,y,size,dir,mode,t,headOnly,floatTime,lampLift))return true;
@@ -3477,6 +3493,18 @@ const ddsGothicReady=Promise.all(Object.keys(ddsGothicCells).map(id=>new Promise
  im.onerror=()=>done(false);
  im.src='costumes/'+id+'.webp?v=DDS-SPUNKY8-01';
 })));
+// Eight distinct attack poses in the same order as the normal costume atlas.
+const DDS_SPUNKY_ATTACK_CELLS=[[0,0,284,351],[360,0,301,351],[720,0,304,350],[1080,0,296,356],[0,400,290,360],[360,400,298,365],[720,400,266,361],[1080,400,286,349]];
+const ddsSpunkyAttackImage=new Image();
+ddsSpunkyAttackImage.src='costumes/spunky-attack.webp?v=DDS-SPUNKYCAST-P1';
+function ddsDrawSpunkyAttack(c,x,foot,height,dir){
+ const im=ddsSpunkyAttackImage,r=DDS_SPUNKY_ATTACK_CELLS[(dir+8)%8];
+ if(!im.complete||!im.naturalWidth||!r)return false;
+ const [sx,sy,sw,sh]=r,H=height*.78,W=H*sw/sh;
+ c.save();c.imageSmoothingEnabled=true;
+ c.drawImage(im,sx,sy,sw,sh,x-W/2,foot-H,W,H);
+ c.restore();return true;
+}
 function ddsDrawGothic(c,id,x,foot,height,dir,mode){
  if(id!=='snow'&&id!=='spunky'&&mode!=='idle'&&mode!=='move')return false;
  const im=ddsGothicImages.get(id), r=ddsGothicCells[id]?.[dir];if(!im||!r)return false;
@@ -3717,6 +3745,7 @@ function storyRunInit(entry){
  const houseRoom=a.id==='house'?(s?(s.slot>=3?'hall':'yard'):(entry.houseRoom==='hall'?'hall':'yard')):null;
  const run=G.story={stage:s??null,area:a,houseRoom,width:layout.width,height:layout.height,wave:0,timer:0,bossBeat:0,reinforcements:0,assist:id,pressure:s?.pressure??1.05};
  if(a.id==='garden')run.tables=storyGardenTables(run);
+ if(s?.slot===2&&houseRoom==='yard')run.tables=storyGraveObstacles(run);
  if(houseRoom==='hall')G.P.y=-Math.min(160,layout.height/5);
  const bosses=s?(s.boss?[s.boss]:[]):a.bosses;
  if(bosses.length){
