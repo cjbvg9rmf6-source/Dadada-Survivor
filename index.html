@@ -177,7 +177,7 @@ h2{font-family:"Dela Gothic One",sans-serif;font-size:32px;line-height:1.05;marg
     <div class="dadada-title-menu"><button class="btn" id="optionsOpen">オプション</button><button class="btn" id="skillOpen">スキルツリー</button><button class="btn" id="howOpen">遊び方</button></div>
     <div class="ddsTitleBtns"><button id="ddsStart" class="btn" type="button">ボスステージ</button><button id="ddsBookOpen" class="btn" type="button">図鑑</button><button id="ddsPracticeOpen" class="btn" type="button">ボス練習</button></div>
     <p class="note" id="best"></p>
-    <p class="note" id="fan-work-notice">非公式の二次創作作品です <span class="title-build" aria-label="バージョン DDS-GRAVE-P3-SPUNKYCAST-P1">Ver. DDS-GRAVE-P3-SPUNKYCAST-P1</span></p>
+    <p class="note" id="fan-work-notice">非公式の二次創作作品です <span class="title-build" aria-label="バージョン DDS-FESTPRACTICE-ARTREADY-FESTVIEW-P1">Ver. DDS-FESTPRACTICE-ARTREADY-FESTVIEW-P1</span></p>
   </div>
 </div>
 
@@ -1062,7 +1062,7 @@ function endGame(win,manual=false,preview=false){if(!G||G.state==='over'||G.stat
   const z=G.dds;const practice=z?.practice;$('storyContinue').classList.add('hidden');$('again').textContent=practice?'同じボスと再戦':'もう一度';$('back').textContent=practice?'ボスを選び直す':'タイトルへ';if(z&&G.won&&!preview&&!practice&&!G.story){ddsProgress.cleared.add(z.level);ddsSave();}
   $('runDifficulty').textContent=(practice?'練習：'+ddsData[z.practice][0]+'／':z?'ボス Lv.'+z.level+'／':G.endless?'無制限サバイバル／':'')+DIFFICULTIES[G.diff].label;$('resTitle').textContent=manual?'サバイバル終了':win?(practice?'練習クリア！':(z||G.story)?'ステージクリア！':'生き残った！'):'ゲームオーバー';$('rTime').textContent=fmt(G.endless||practice||z?.level===5?G.t:Math.min(G.t,GOAL));$('rLv').textContent=G.P.lv;$('rKill').textContent=G.kills;
   $('rEvo').textContent=Object.values(G.weapons).filter(w=>w.evo).length;$('rSlots').innerHTML=slotsHTML();
-  if(G.story){if(G.won&&!preview)storyRecord(G.story);storyResult();}
+  if(G.story&&!practice){if(G.won&&!preview)storyRecord(G.story);storyResult();}
   const clearedStage=$('rClearedStage'),name=G.won?resultStageName():'';
   clearedStage.textContent=name?'クリア：'+name:'';
   clearedStage.classList.toggle('hidden',!name);
@@ -1427,7 +1427,9 @@ function render(dt,now){
     const ci=G.weapons.circle;if(ci&&ci.R)drawLayeredSeal(P.x,P.y,ci,t);
     for(const g of G.gems){const key=g.v>=20?'gem_large':g.v>=5?'gem_medium':'gem_small';const im=IMG[key],size=g.v>=20?20:g.v>=5?16:12;if(im&&im.naturalWidth)ctx.drawImage(im,g.x-size/2,g.y-size/2,size,size);else{ctx.fillStyle=g.v>=20?'#ff5fae':g.v>=5?'#6ff2d0':'#8fb3ff';const s=g.v>=20?8:g.v>=5?6:4.5;ctx.beginPath();ctx.moveTo(g.x,g.y-s);ctx.lineTo(g.x+s*.7,g.y);ctx.lineTo(g.x,g.y+s);ctx.lineTo(g.x-s*.7,g.y);ctx.fill();}}
     for(const it of G.items){const b=Math.sin(t*4)*3,im=IMG[it.k==='heart'?'heart_item':'magnet_item'];if(im&&im.naturalWidth){const size=it.k==='heart'?26:30;ctx.drawImage(im,it.x-size/2,it.y+b-size/2,size,size)}else if(it.k==='heart'){ctx.fillStyle='#ff5f7a';heartPath(ctx,it.x,it.y+b,11);ctx.fill()}else{ctx.strokeStyle='#ff5f7a';ctx.lineWidth=6;ctx.beginPath();ctx.arc(it.x,it.y+b,9,Math.PI,0);ctx.stroke();ctx.fillStyle='#ddd';ctx.fillRect(it.x-12,it.y+b,6,5);ctx.fillRect(it.x+6,it.y+b,6,5)}}
-    for(const e of G.en){if(e.ddsId){ddsEnemyTell(ctx,e);ddsDrawEnemy(e);}else dEnemy(e);}ddsDrawFalls();ddsDrawAssist();
+    // The Festival opening is an overview: paint large silhouettes first so smaller bosses remain visible.
+    const openingEnemies=G.story?.festivalIntro?[...G.en].sort((a,b)=>ddsIntroSpriteArea(b)-ddsIntroSpriteArea(a)):G.en;
+    for(const e of openingEnemies){if(e.ddsId){ddsEnemyTell(ctx,e);ddsDrawEnemy(e);}else dEnemy(e);}ddsDrawFalls();ddsDrawAssist();
     for(const p of G.pr){if(p.k==='heart'){const hw=G.weapons.heart||{lv:1,evo:false}, lv=Math.max(1,hw.lv||1), evo=!!(p.evo||hw.evo), ang=Math.atan2(p.vy,p.vx)+Math.PI/2, sz=p.r*2.8*(1+.06*(lv-1)+(evo?.12:0));ctx.save();ctx.globalAlpha=.08+.03*lv;ctx.fillStyle=evo?'#ff8fd0':'#ff6ab0';ctx.beginPath();ctx.arc(p.x,p.y,sz*(.34+.03*lv),0,TAU);ctx.fill();ctx.restore();if(lv>=3){for(let i=0;i<Math.min(3,lv-2+(evo?1:0));i++){const aa=ang+Math.sin(t*10+i)*.8, rr=7+i*4;ctx.globalAlpha=.22;ctx.fillStyle=evo?'#ffd8f3':'#ffc1db';heartPath(ctx,p.x-Math.cos(ang)*rr+Math.cos(aa)*rr*.6,p.y-Math.sin(ang)*rr+Math.sin(aa)*rr*.6,Math.max(3,p.r*.34));ctx.fill();ctx.globalAlpha=1;}}if(fxDraw(evo?'heart_evo':'heart',p.x,p.y,sz,sz,0,1,ang))continue;ctx.fillStyle='#ff5fae';heartPath(ctx,p.x,p.y,p.r*1.15*(1+.04*(lv-1)));ctx.fill();ctx.strokeStyle='#5a1240';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(p.x-p.r*.3,p.y-p.r*.4);ctx.lineTo(p.x+p.r*.1,p.y+p.r*.4);ctx.stroke()}
       else if(p.k==='bomb'){const sw=G.weapons.skull||{lv:1,evo:false}, lv=Math.max(1,sw.lv||1), evo=!!sw.evo, scale=1+.08*(lv-1)+(evo?.2:0);ctx.save();ctx.globalAlpha=.12+.03*lv;ctx.fillStyle=evo?'#ffb3e6':'#ff93c9';ctx.beginPath();ctx.arc(p.x,p.y,12*scale,0,TAU);ctx.fill();ctx.restore();if(!fxDraw('skull',p.x,p.y,24*scale,24*scale,Math.floor(t*8),2)){ctx.fillStyle='#efe6cf';ctx.beginPath();ctx.arc(p.x,p.y,8*scale,0,TAU);ctx.fill();ctx.fillStyle='#24122f';ctx.fillRect(p.x-4*scale,p.y-2*scale,3*scale,3*scale);ctx.fillRect(p.x+1*scale,p.y-2*scale,3*scale,3*scale);}const rings=Math.min(3,1+Math.floor((lv-1)/2)+(evo?1:0));for(let i=0;i<rings;i++){ctx.globalAlpha=.45-i*.12;ctx.strokeStyle=evo?'rgba(255,170,230,.75)':'rgba(255,95,174,.45)';ctx.setLineDash([4+i*2,4]);ctx.beginPath();ctx.arc(p.tx,p.ty,p.R*(1+i*.22),0,TAU);ctx.stroke();}ctx.setLineDash([]);ctx.globalAlpha=1}
       else if(p.k==='ring'){const rw=G.weapons.ring||{lv:1,evo:false};drawDatenshiHalo(ctx,p.x,p.y,p.r*(1+.03*((rw.lv||1)-1)),p.spin,rw.lv||1,!!rw.evo)}}
@@ -1639,11 +1641,15 @@ function ddsRunInit(opts){
   G.P.maxHp=G.P.hp=140;
   G.weapons.heart.lv=4;G.weapons.circle={lv:3,cd:0,evo:false};
   G.passives.speed=1;
+  if(practice==='festival'){
+   const base=STORY_STAGES[99];
+   G.story={stage:{...base,waves:[],bossAt:0},area:base.area,houseRoom:null,width:1050,height:1050,wave:0,timer:0,bossBeat:0,reinforcements:0,assist:null,pressure:base.pressure};
+  }
  }else if(l===5){G.P.maxHp=120;G.P.hp=120;G.weapons.heart.lv=3;}
  G.bossTimes.length=0;ddsHud();
 }
 function ddsHud(){
- const z=ddsAssistState(),b=$('ddsCall'),objective=$('ddsObjective'),showCount=!!G.dds&&!G.story;
+ const z=ddsAssistState(),b=$('ddsCall'),objective=$('ddsObjective'),showCount=!!G.dds&&(!G.story||!!z?.practice&&!G.story.festivalIntro);
  $('ddsBattle').classList.toggle('hidden',!showCount&&!z?.assist);
  objective.classList.toggle('hidden',!showCount);
  if(!z){objective.textContent='';return;}
@@ -1715,6 +1721,14 @@ function ddsFestivalDefeat(e){
   G.banner={text:'フェスティバル：全員撃破！',life:2};sfx('boom');
  }
  if(!z.practice)ddsSave();ddsHud();
+}
+function ddsIntroSpriteArea(e){
+ const id=e.ddsId;if(!id)return 0;
+ const size=ddsScaledSize(id)*.78,dir=ddsDirection(G.P.x-e.x,G.P.y-e.y,e.ddsFace??0);
+ const tile=ddsGothicCells[id]?.[dir];
+ // For the two layered reference images, use the original visual-size envelope.
+ const v=DDS_VISUAL_SIZE.entries[id],aspect=tile?tile[2]/tile[3]:v?2*v.halfWide:1;
+ return size*size*aspect;
 }
 function ddsFestivalMemberHp(c,e,foot){
  if(!e.ddsFestivalMember||e.hp>=e.max)return;
@@ -2584,7 +2598,7 @@ for(const [id,url] of Object.entries(DDS_PIXEL_ROUNDTRIP)){
 }
 // Guard battle entry until the existing enemy artwork has loaded.
 function ddsBattleArtReady(){
- const images=[...ddsRefArt.values(),...ddsPixelProbeImages.values(),...Object.values(PUMPKIN_ART),BAT_ART,LITTLE_GHOST_ART,LEGACY_WHITE_GHOST];
+ const images=[...ddsRefArt.values(),...ddsPixelProbeImages.values(),...Object.values(PUMPKIN_ART),BAT_ART,LITTLE_GHOST_ART,LEGACY_WHITE_GHOST,...ddsGothicLoadImages.values(),ddsSpunkyAttackImage];
  const missing=images.filter(img=>!img.complete||!img.naturalWidth);
  if(!missing.length)return true;
  // Keep the current menu visible. A second press after loading is safe.
@@ -3486,11 +3500,11 @@ function ddsSkeletonPreview(c,e,base,dir,mode,t){
  c.restore();return true;
 }
 
-const ddsGothicCells={"succubus":[[0,0,225,212],[442,0,442,529],[884,0,289,529],[1326,0,371,529],[0,529,224,212],[442,529,370,529],[884,529,157,212],[1326,529,437,527]],"alucard":[[0,0,182,165],[433,0,433,541],[866,0,350,540],[1299,0,366,540],[0,541,142,164],[433,541,365,540],[866,541,146,161],[1299,541,427,540]],"snow":[[0,0,157,223],[342,0,342,547],[684,0,299,546],[1026,0,319,548],[0,548,142,223],[342,548,310,548],[684,548,157,220],[1026,548,327,547]],"youko":[[0,0,218,213],[391,0,391,368],[782,0,347,376],[1173,0,353,368],[0,376,212,209],[391,376,363,369],[782,376,212,218],[1173,376,386,368]],"lich":[[0,0,187,217],[401,0,368,473],[802,0,247,473],[1203,0,401,606],[0,606,184,217],[401,606,375,606],[802,606,195,217],[1203,606,333,473]],"mummy":[[0,0,257,210],[448,0,448,388],[896,0,182,208],[1344,0,352,382],[0,388,250,207],[448,388,375,383],[896,388,319,387],[1344,388,431,387]],"stein":[[0,0,177,206],[413,0,413,529],[826,0,170,206],[1239,0,370,532],[0,533,144,206],[413,533,362,532],[826,533,342,533],[1239,533,410,533]],"siren":[[0,0,229,212],[325,0,325,393],[650,0,287,397],[975,0,263,395],[0,397,228,212],[325,397,317,397],[650,397,205,212],[975,397,312,394]],"skeleton":[[0,0,215,220],[565,0,323,358],[1130,0,540,589],[1695,0,323,353],[0,595,221,215],[565,595,517,593],[1130,595,206,215],[1695,595,565,595]],"jiangshi":[[0,0,137,205],[771,0,771,1129],[1542,0,267,381],[2313,0,259,382],[0,1129,137,197],[771,1129,267,382],[1542,1129,157,205],[2313,1129,270,382]],"ghoul":[[0,0,208,210],[779,0,515,587],[1558,0,779,1042],[2337,0,684,821],[0,1042,193,210],[779,1042,521,586],[1558,1042,172,210],[2337,1042,699,810]],"yeti":[[0,0,158,168],[158,0,917,1020],[1075,0,146,168],[1221,0,296,346],[0,1020,153,168],[153,1020,656,776],[809,1020,313,345],[1122,1020,330,349]],"werewolf":[[0,0,227,211],[227,0,1036,1157],[1263,0,309,387],[1572,0,332,382],[0,1157,218,209],[218,1157,320,377],[538,1157,212,212],[750,1157,355,388]],"spunky":[[0,0,177,214],[177,0,352,486],[529,0,334,474],[863,0,320,499],[0,499,179,214],[179,499,795,1079],[974,499,151,195],[1125,499,332,493]],"frost":[[0,0,281,271],[281,0,398,395],[679,0,200,272],[1104,0,338,397],[0,397,275,272],[281,397,355,391],[679,397,425,570],[1104,397,549,571]],"specter":[[0,0,231,239],[231,0,770,840],[1001,0,281,331],[1282,0,312,329],[0,840,231,239],[231,840,310,337],[1001,840,192,238],[1282,840,320,328]],"marie":[[0,0,158,205],[158,0,301,445],[459,0,164,444],[623,0,286,445],[0,445,158,205],[158,445,280,449],[459,445,100,205],[623,445,297,462]],"witchBase":[[0,0,189,217],[189,0,440,528],[629,0,433,529],[1062,0,424,531],[0,531,188,217],[189,531,292,408],[629,531,160,217],[1062,531,422,534]],"doll":[[0,0,169,220],[170,0,258,374],[428,0,262,371],[690,0,228,374],[0,374,170,220],[170,374,223,373],[428,374,167,219],[690,374,267,377]],"fairy":[[0,0,204,219],[343,0,336,432],[842,0,307,433],[1149,0,336,435],[0,435,343,424],[343,435,499,768],[842,435,152,219],[1149,435,575,765]],"dullahan":[[0,0,305,252],[305,0,432,435],[737,0,464,437],[1201,0,447,421],[0,437,302,252],[305,437,374,433],[737,437,293,260],[1201,437,1220,992]],"fallen":[[0,0,254,274],[254,0,319,399],[573,0,165,281],[1149,0,275,398],[0,399,254,274],[254,399,272,396],[573,399,576,926],[1149,399,319,395]],"master":[[0,0,267,257],[267,0,436,437],[703,0,197,245],[1044,0,376,413],[0,437,193,237],[267,437,360,416],[703,437,341,435],[1044,437,830,831]]},ddsGothicImages=new Map();
+const ddsGothicCells={"succubus":[[0,0,225,212],[442,0,442,529],[884,0,289,529],[1326,0,371,529],[0,529,224,212],[442,529,370,529],[884,529,157,212],[1326,529,437,527]],"alucard":[[0,0,182,165],[433,0,433,541],[866,0,350,540],[1299,0,366,540],[0,541,142,164],[433,541,365,540],[866,541,146,161],[1299,541,427,540]],"snow":[[0,0,157,223],[342,0,342,547],[684,0,299,546],[1026,0,319,548],[0,548,142,223],[342,548,310,548],[684,548,157,220],[1026,548,327,547]],"youko":[[0,0,218,213],[391,0,391,368],[782,0,347,376],[1173,0,353,368],[0,376,212,209],[391,376,363,369],[782,376,212,218],[1173,376,386,368]],"lich":[[0,0,187,217],[401,0,368,473],[802,0,247,473],[1203,0,401,606],[0,606,184,217],[401,606,375,606],[802,606,195,217],[1203,606,333,473]],"mummy":[[0,0,257,210],[448,0,448,388],[896,0,182,208],[1344,0,352,382],[0,388,250,207],[448,388,375,383],[896,388,319,387],[1344,388,431,387]],"stein":[[0,0,177,206],[413,0,413,529],[826,0,170,206],[1239,0,370,532],[0,533,144,206],[413,533,362,532],[826,533,342,533],[1239,533,410,533]],"siren":[[0,0,229,212],[325,0,325,393],[650,0,287,397],[975,0,263,395],[0,397,228,212],[325,397,317,397],[650,397,205,212],[975,397,312,394]],"skeleton":[[0,0,215,220],[565,0,323,358],[1130,0,540,589],[1695,0,323,353],[0,595,221,215],[565,595,517,593],[1130,595,206,215],[1695,595,565,595]],"jiangshi":[[0,0,137,205],[771,0,771,1129],[1542,0,267,381],[2313,0,259,382],[0,1129,137,197],[771,1129,267,382],[1542,1129,157,205],[2313,1129,270,382]],"ghoul":[[0,0,208,210],[779,0,515,587],[1558,0,779,1042],[2337,0,684,821],[0,1042,193,210],[779,1042,521,586],[1558,1042,172,210],[2337,1042,699,810]],"yeti":[[0,0,158,168],[158,0,917,1020],[1075,0,146,168],[1221,0,296,346],[0,1020,153,168],[153,1020,656,776],[809,1020,313,345],[1122,1020,330,349]],"werewolf":[[0,0,227,211],[227,0,1036,1157],[1263,0,309,387],[1572,0,332,382],[0,1157,218,209],[218,1157,320,377],[538,1157,212,212],[750,1157,355,388]],"spunky":[[0,0,177,214],[177,0,352,486],[529,0,334,474],[863,0,320,499],[0,499,179,214],[179,499,795,1079],[974,499,151,195],[1125,499,332,493]],"frost":[[0,0,281,271],[281,0,398,395],[679,0,200,272],[1104,0,338,397],[0,397,275,272],[281,397,355,391],[679,397,425,570],[1104,397,549,571]],"specter":[[0,0,231,239],[231,0,770,840],[1001,0,281,331],[1282,0,312,329],[0,840,231,239],[231,840,310,337],[1001,840,192,238],[1282,840,320,328]],"marie":[[0,0,158,205],[158,0,301,445],[459,0,164,444],[623,0,286,445],[0,445,158,205],[158,445,280,449],[459,445,100,205],[623,445,297,462]],"witchBase":[[0,0,189,217],[189,0,440,528],[629,0,433,529],[1062,0,424,531],[0,531,188,217],[189,531,292,408],[629,531,160,217],[1062,531,422,534]],"doll":[[0,0,169,220],[170,0,258,374],[428,0,262,371],[690,0,228,374],[0,374,170,220],[170,374,223,373],[428,374,167,219],[690,374,267,377]],"fairy":[[0,0,204,219],[343,0,336,432],[842,0,307,433],[1149,0,336,435],[0,435,343,424],[343,435,499,768],[842,435,152,219],[1149,435,575,765]],"dullahan":[[0,0,305,252],[305,0,432,435],[737,0,464,437],[1201,0,447,421],[0,437,302,252],[305,437,374,433],[737,437,293,260],[1201,437,1220,992]],"fallen":[[0,0,254,274],[254,0,319,399],[573,0,165,281],[1149,0,275,398],[0,399,254,274],[254,399,272,396],[573,399,576,926],[1149,399,319,395]],"master":[[0,0,267,257],[267,0,436,437],[703,0,197,245],[1044,0,376,413],[0,437,193,237],[267,437,360,416],[703,437,341,435],[1044,437,830,831]]},ddsGothicImages=new Map(),ddsGothicLoadImages=new Map();
 const ddsGothicReady=Promise.all(Object.keys(ddsGothicCells).map(id=>new Promise(done=>{
- const im=new Image();
+ const im=new Image();ddsGothicLoadImages.set(id,im);
  im.onload=()=>{ddsGothicImages.set(id,im);done(true)};
- im.onerror=()=>done(false);
+ im.onerror=()=>{ddsGothicImages.delete(id);done(false)};
  im.src='costumes/'+id+'.webp?v=DDS-SPUNKY8-01';
 })));
 // Eight distinct attack poses in the same order as the normal costume atlas.
@@ -4177,6 +4191,7 @@ function storyShowLandscape(){
 }
 function resultStageName(){
  const m=G.story,z=G.dds;
+ if(z?.practice)return '';
  if(m){
   const name=storyName(m.area);
   if(!m.stage)return name;
@@ -4233,7 +4248,7 @@ function loop(now){
   const dt=Math.max(0,Math.min(MAX_FRAME_DT,(now-last)/1000));last=now;
   if(G?.state==='play'&&G.story?.festivalIntro){
    playBudget=0;
-   if((G.story.festivalIntro.elapsed+=dt)>=1.4)G.story.festivalIntro=null;
+   if((G.story.festivalIntro.elapsed+=dt)>=1.4){G.story.festivalIntro=null;if(G.dds?.practice)ddsHud();}
   }else if(G?.state==='play')stepPlay(dt);
   else {playBudget=0;if(G?.state==='celebrate')tickClearScene(dt);}
   if(G&&G.state!=='over'&&G.state!=='celebrate')hud(dt);
