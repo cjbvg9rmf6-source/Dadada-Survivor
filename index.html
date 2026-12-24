@@ -64,6 +64,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 </script><style id="clear-pose-style">
 #clearScene{position:fixed;inset:0;z-index:8;display:grid;grid-template-rows:1fr auto;justify-items:center;pointer-events:auto;color:#fff;touch-action:none}
 #clearScene.hidden{display:none}
+#clearScene.end-notice{background:#170e24b8;display:grid;place-items:center;grid-template-rows:1fr auto}
+#clearScene.end-notice.hidden{display:none}
+#clearScene.end-notice #clearSceneTitle{position:static;align-self:center;grid-row:1;font-size:clamp(1.65rem,8vmin,3.2rem);color:#fff1e8;text-shadow:0 3px 0 #4a172a,0 0 18px #e9608a}
+#clearSceneNext:disabled{opacity:.45;pointer-events:none}
 #clearSceneTitle{align-self:start;margin:0;padding:0 .5rem;position:absolute;top:max(env(safe-area-inset-top),14px);text-align:center;font-size:clamp(1.35rem,5vmin,2.7rem);font-weight:900;letter-spacing:.07em;color:#fff3d7;text-shadow:0 2px 0 #501d53,0 0 15px #dd66bb;outline:none}
 #clearSceneNext{grid-row:2;width:auto;min-width:9rem;min-height:44px;padding:8px 18px;margin-bottom:max(12px,env(safe-area-inset-bottom));background:#241638ed;border:1px solid #e496d3}
 </style>
@@ -177,7 +181,7 @@ h2{font-family:"Dela Gothic One",sans-serif;font-size:32px;line-height:1.05;marg
     <div class="dadada-title-menu"><button class="btn" id="optionsOpen">オプション</button><button class="btn" id="skillOpen">スキルツリー</button><button class="btn" id="howOpen">遊び方</button></div>
     <div class="ddsTitleBtns"><button id="ddsStart" class="btn" type="button">ボスステージ</button><button id="ddsBookOpen" class="btn" type="button">図鑑</button><button id="ddsPracticeOpen" class="btn" type="button">ボス練習</button></div>
     <p class="note" id="best"></p>
-    <p class="note" id="fan-work-notice">非公式の二次創作作品です <span class="title-build" aria-label="バージョン DDS-FESTPRACTICE-ARTREADY-FESTVIEW-P1">Ver. DDS-FESTPRACTICE-ARTREADY-FESTVIEW-P1</span></p>
+    <p class="note" id="fan-work-notice">非公式の二次創作作品です <span class="title-build" aria-label="バージョン DDS-END-FLOW-MUSEUM-MASK-P1">Ver. DDS-END-FLOW-MUSEUM-MASK-P1</span></p>
   </div>
 </div>
 
@@ -1012,6 +1016,9 @@ function pauseGame(){if(!G||G.state!=='play')return;resetControlInput();G.state=
 function resumeGame(){if(!G||G.state!=='pause'||!$('endlessFinishConfirm').classList.contains('hidden'))return;$('pause').classList.add('hidden');G.state='play';resetPlayClock();if(G.pendingLv>0)openLevelUp()}
 function toTitle(){const practice=G?.dds?.practice,run=G?.story;G=null;ddsEntry=null;ddsDiff=false;selectedEndless=false;['result','pause','lvl','hud','ddsBattle'].forEach(i=>$(i).classList.add('hidden'));if(practice){openBossPractice();return;}if(run){storyReturn(run);return;}menuShow('title','start');showBest()}
 const CLEAR_DURATION=3.80;
+const CLEAR_SKIP_AT=3.14; // Existing ending cel sequence must finish before skipping.
+const DEFEAT_NOTICE_MIN=1.40,DEFEAT_NOTICE_DURATION=1.85;
+const END_SETTLE_WIN=.72,END_SETTLE_LOSS=.80;
 const CLEAR_KISS_RELEASE=1.30;
 const clearMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
 const CLEAR_FRAMES=[
@@ -1050,15 +1057,35 @@ function drawKissHeart(x,y,d,t){
 }
 function showFinalResult(){
   if(!G||G.state==='over')return;
-  G.state='over';$('clearScene').classList.add('hidden');
+  G.state='over';$('clearScene').classList.add('hidden');$('clearScene').classList.remove('end-notice');
+  $('clearSceneNext').disabled=false;
   $('result').classList.remove('hidden');$('resTitle').focus({preventScroll:true});
 }
-function tickClearScene(dt){
-  if(G?.state!=='celebrate')return;
-  G.clearTime+=dt;
-  if(G.clearTime>=CLEAR_DURATION)showFinalResult();
+function tickEndSettle(dt){
+  if(G?.state!=='endSettle')return;
+  // Advance visual FX only, never the simulation clock, wave counters, HP, reward or movement.
+  G.endingVisualTime+=dt;
+  for(const f of G.fx){f.life-=dt;if(f.k==='p'){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vx*=Math.pow(.92,dt*60);f.vy*=Math.pow(.92,dt*60);}}
+  G.fx=G.fx.filter(f=>f.life>0);
+  for(const t of G.txt){t.life-=dt;t.y-=40*dt}G.txt=G.txt.filter(t=>t.life>0);
+  tickBanner(dt);G.shake=Math.max(0,G.shake-dt);
+  if(G.endingVisualTime<(G.won?END_SETTLE_WIN:END_SETTLE_LOSS))return;
+  G.banner=null;G.shake=0;G.clearTime=0;
+  G.state=G.won?'celebrate':'endNotice';
+  $('clearScene').classList.toggle('end-notice',!G.won);
+  $('clearSceneNext').disabled=true;
+  $('clearScene').classList.remove('hidden');
+  $('clearSceneTitle').setAttribute('tabindex','-1');
+  $('clearSceneTitle').focus({preventScroll:true});
 }
-function endGame(win,manual=false,preview=false){if(!G||G.state==='over'||G.state==='celebrate')return;G.won=!!win&&!manual;$('again').classList.toggle('hidden',preview);$('pause').classList.add('hidden');$('hud').classList.add('hidden');$('lvl').classList.add('hidden');
+function tickClearScene(dt){
+  if(G?.state!=='celebrate'&&G?.state!=='endNotice')return;
+  G.clearTime+=dt;
+  const min=G.won?CLEAR_SKIP_AT:DEFEAT_NOTICE_MIN;
+  $('clearSceneNext').disabled=G.clearTime<min;
+  if(G.clearTime>=(G.won?CLEAR_DURATION:DEFEAT_NOTICE_DURATION))showFinalResult();
+}
+function endGame(win,manual=false,preview=false){if(!G||['over','celebrate','endSettle','endNotice'].includes(G.state))return;G.won=!!win&&!manual;$('again').classList.toggle('hidden',preview);$('pause').classList.add('hidden');$('hud').classList.add('hidden');$('lvl').classList.add('hidden');
   const z=G.dds;const practice=z?.practice;$('storyContinue').classList.add('hidden');$('again').textContent=practice?'同じボスと再戦':'もう一度';$('back').textContent=practice?'ボスを選び直す':'タイトルへ';if(z&&G.won&&!preview&&!practice&&!G.story){ddsProgress.cleared.add(z.level);ddsSave();}
   $('runDifficulty').textContent=(practice?'練習：'+ddsData[z.practice][0]+'／':z?'ボス Lv.'+z.level+'／':G.endless?'無制限サバイバル／':'')+DIFFICULTIES[G.diff].label;$('resTitle').textContent=manual?'サバイバル終了':win?(practice?'練習クリア！':(z||G.story)?'ステージクリア！':'生き残った！'):'ゲームオーバー';$('rTime').textContent=fmt(G.endless||practice||z?.level===5?G.t:Math.min(G.t,GOAL));$('rLv').textContent=G.P.lv;$('rKill').textContent=G.kills;
   $('rEvo').textContent=Object.values(G.weapons).filter(w=>w.evo).length;$('rSlots').innerHTML=slotsHTML();
@@ -1069,13 +1096,18 @@ function endGame(win,manual=false,preview=false){if(!G||G.state==='over'||G.stat
   if(name)$('runDifficulty').textContent=DIFFICULTIES[G.diff].label;
   const sec=Math.floor(G.endless?G.t:Math.min(G.t,GOAL)),bs=+(store.get(bestKey(G.diff,'_s',G.endless))||-1),bk=+(store.get(bestKey(G.diff,'_k',G.endless))||0);
   if(!preview&&!z&&!G.story&&(sec>bs||(sec===bs&&G.kills>bk))){store.set(bestKey(G.diff,'_s',G.endless),sec);store.set(bestKey(G.diff,'_k',G.endless),G.kills);store.set(bestKey(G.diff,'',G.endless),fmt(sec)+'・撃破'+G.kills+'・Lv'+G.P.lv)}
-  if(!G.won){showFinalResult();return;}
-  G.state='celebrate';G.clearTime=0;G.shake=0;joy.on=false;
-  $('clearSceneTitle').textContent=practice?'練習クリア！':(z||G.story)?'ステージクリア！':'クリア！';
-  $('clearScene').classList.remove('hidden');
-  $('clearSceneNext').focus({preventScroll:true});
+  // A deliberately ended unlimited run is not defeat: keep the existing direct result.
+  if(manual){showFinalResult();return;}
+  G.state='endSettle';G.clearTime=0;G.endingVisualTime=0;
+  resetControlInput();G.P.moving=false;
+  $('clearSceneTitle').textContent=G.won?(practice?'練習クリア！':(z||G.story)?'ステージクリア！':'クリア！'):'ゲームオーバー';
+  $('clearScene').classList.add('hidden');
+  if(!G.won)G.banner=null;
+  if(!G.won&&G.P.hp<=0){G.P.inv=Math.max(G.P.inv,.24);burst(G.P.x,G.P.y,'#ff9acb',12);}
 }
-$('clearSceneNext').addEventListener('click',()=>{if(G?.state==='celebrate')showFinalResult();});
+$('clearSceneNext').addEventListener('click',()=>{
+ if((G?.state==='celebrate'||G?.state==='endNotice')&&G.clearTime>=(G.won?CLEAR_SKIP_AT:DEFEAT_NOTICE_MIN))showFinalResult();
+});
 $('start').addEventListener('click',()=>storyOpenMenu(true));
 $('endlessStart').addEventListener('click',()=>{selectedEndless=true;ddsEntry=null;openDifficulty();});$('again').addEventListener('click',()=>{if(G?.dds?.practice&&ddsEntry?.practice){startGame();return;}openDifficulty(true)});$('back').addEventListener('click',toTitle);
 $('speedBtn').addEventListener('click',cyclePlaySpeed);$('pauseBtn').addEventListener('click',pauseGame);$('resume').addEventListener('click',resumeGame);$('toTitle').addEventListener('click',toTitle);
@@ -1423,7 +1455,7 @@ function render(dt,now){
    festivalFloor(ctx,cx,cy,W/(2*camera)+8,H/(2*camera)+8);
   }else if(G?.story)storyScenery(G.story,cx,cy);else drawBg(cx,cy);
   if(G?.dds&&!G.story){ctx.fillStyle=['','#8862ff14','#56def318','#be537920','#6a70ec27','#ce4c5828'][G.dds.level];ctx.fillRect(cx-W/(2*SC)-10,cy-H/(2*SC)-10,W/SC+20,H/SC+20);}
-  if(G){const t=G.t;
+  if(G){const t=G.t+(G.endingVisualTime||0);
     const ci=G.weapons.circle;if(ci&&ci.R)drawLayeredSeal(P.x,P.y,ci,t);
     for(const g of G.gems){const key=g.v>=20?'gem_large':g.v>=5?'gem_medium':'gem_small';const im=IMG[key],size=g.v>=20?20:g.v>=5?16:12;if(im&&im.naturalWidth)ctx.drawImage(im,g.x-size/2,g.y-size/2,size,size);else{ctx.fillStyle=g.v>=20?'#ff5fae':g.v>=5?'#6ff2d0':'#8fb3ff';const s=g.v>=20?8:g.v>=5?6:4.5;ctx.beginPath();ctx.moveTo(g.x,g.y-s);ctx.lineTo(g.x+s*.7,g.y);ctx.lineTo(g.x,g.y+s);ctx.lineTo(g.x-s*.7,g.y);ctx.fill();}}
     for(const it of G.items){const b=Math.sin(t*4)*3,im=IMG[it.k==='heart'?'heart_item':'magnet_item'];if(im&&im.naturalWidth){const size=it.k==='heart'?26:30;ctx.drawImage(im,it.x-size/2,it.y+b-size/2,size,size)}else if(it.k==='heart'){ctx.fillStyle='#ff5f7a';heartPath(ctx,it.x,it.y+b,11);ctx.fill()}else{ctx.strokeStyle='#ff5f7a';ctx.lineWidth=6;ctx.beginPath();ctx.arc(it.x,it.y+b,9,Math.PI,0);ctx.stroke();ctx.fillStyle='#ddd';ctx.fillRect(it.x-12,it.y+b,6,5);ctx.fillRect(it.x+6,it.y+b,6,5)}}
@@ -1433,9 +1465,15 @@ function render(dt,now){
     for(const p of G.pr){if(p.k==='heart'){const hw=G.weapons.heart||{lv:1,evo:false}, lv=Math.max(1,hw.lv||1), evo=!!(p.evo||hw.evo), ang=Math.atan2(p.vy,p.vx)+Math.PI/2, sz=p.r*2.8*(1+.06*(lv-1)+(evo?.12:0));ctx.save();ctx.globalAlpha=.08+.03*lv;ctx.fillStyle=evo?'#ff8fd0':'#ff6ab0';ctx.beginPath();ctx.arc(p.x,p.y,sz*(.34+.03*lv),0,TAU);ctx.fill();ctx.restore();if(lv>=3){for(let i=0;i<Math.min(3,lv-2+(evo?1:0));i++){const aa=ang+Math.sin(t*10+i)*.8, rr=7+i*4;ctx.globalAlpha=.22;ctx.fillStyle=evo?'#ffd8f3':'#ffc1db';heartPath(ctx,p.x-Math.cos(ang)*rr+Math.cos(aa)*rr*.6,p.y-Math.sin(ang)*rr+Math.sin(aa)*rr*.6,Math.max(3,p.r*.34));ctx.fill();ctx.globalAlpha=1;}}if(fxDraw(evo?'heart_evo':'heart',p.x,p.y,sz,sz,0,1,ang))continue;ctx.fillStyle='#ff5fae';heartPath(ctx,p.x,p.y,p.r*1.15*(1+.04*(lv-1)));ctx.fill();ctx.strokeStyle='#5a1240';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(p.x-p.r*.3,p.y-p.r*.4);ctx.lineTo(p.x+p.r*.1,p.y+p.r*.4);ctx.stroke()}
       else if(p.k==='bomb'){const sw=G.weapons.skull||{lv:1,evo:false}, lv=Math.max(1,sw.lv||1), evo=!!sw.evo, scale=1+.08*(lv-1)+(evo?.2:0);ctx.save();ctx.globalAlpha=.12+.03*lv;ctx.fillStyle=evo?'#ffb3e6':'#ff93c9';ctx.beginPath();ctx.arc(p.x,p.y,12*scale,0,TAU);ctx.fill();ctx.restore();if(!fxDraw('skull',p.x,p.y,24*scale,24*scale,Math.floor(t*8),2)){ctx.fillStyle='#efe6cf';ctx.beginPath();ctx.arc(p.x,p.y,8*scale,0,TAU);ctx.fill();ctx.fillStyle='#24122f';ctx.fillRect(p.x-4*scale,p.y-2*scale,3*scale,3*scale);ctx.fillRect(p.x+1*scale,p.y-2*scale,3*scale,3*scale);}const rings=Math.min(3,1+Math.floor((lv-1)/2)+(evo?1:0));for(let i=0;i<rings;i++){ctx.globalAlpha=.45-i*.12;ctx.strokeStyle=evo?'rgba(255,170,230,.75)':'rgba(255,95,174,.45)';ctx.setLineDash([4+i*2,4]);ctx.beginPath();ctx.arc(p.tx,p.ty,p.R*(1+i*.22),0,TAU);ctx.stroke();}ctx.setLineDash([]);ctx.globalAlpha=1}
       else if(p.k==='ring'){const rw=G.weapons.ring||{lv:1,evo:false};drawDatenshiHalo(ctx,p.x,p.y,p.r*(1+.03*((rw.lv||1)-1)),p.spin,rw.lv||1,!!rw.evo)}}
-    if(G.state!=='celebrate')drawPlayer(ctx,P.x,P.y,P.face,t,P.moving,58,P.mx,P.my,G.state==='over'&&G.won?'win':P.inv>0?'hurt':'');
+    if(G.state!=='celebrate'&&G.state!=='endNotice'&&!(G.state==='over'&&!G.won&&G.endingVisualTime)){
+      if(G.state==='endSettle'&&!G.won&&P.hp<=0){
+        const age=G.endingVisualTime,fade=1-clamp((age-.23)/.52,0,1);
+        ctx.save();ctx.globalAlpha=fade;
+        drawPlayer(ctx,P.x,P.y+8*clamp(age/.52,0,1),P.face,t,false,58,P.mx,P.my,'hurt');ctx.restore();
+      }else drawPlayer(ctx,P.x,P.y,P.face,t,P.moving,58,P.mx,P.my,G.state==='over'&&G.won?'win':P.inv>0?'hurt':'');
+    }
     if(G.story?.stage?.n===100)festivalBunting(ctx);
-    if(P.inv>0&&Math.floor(t*20)%2){ctx.fillStyle='rgba(255,60,100,.25)';ctx.beginPath();ctx.arc(P.x,P.y,26,0,TAU);ctx.fill()}
+    if(P.inv>0&&!(G.endingVisualTime>.24)&&Math.floor(t*20)%2){ctx.fillStyle='rgba(255,60,100,.25)';ctx.beginPath();ctx.arc(P.x,P.y,26,0,TAU);ctx.fill()}
     ctx.fillStyle='#0009';ctx.fillRect(P.x-22,P.y+36,44,6);ctx.fillStyle=P.hp/P.maxHp>.3?'#6ff2d0':'#ff5f7a';ctx.fillRect(P.x-22,P.y+36,44*clamp(P.hp/P.maxHp,0,1),6);
     const fe=G.weapons.feather;if(fe&&fe.pts){for(const q of fe.pts){ctx.save();ctx.translate(q.x,q.y);ctx.rotate(q.a+Math.PI/2);const lv=Math.max(1,fe.lv||1), s=(fe.evo?1.5:1)*S.area*(1+.05*(lv-1));if(lv>=2){ctx.globalAlpha=.12+.03*lv;ctx.fillStyle=fe.evo?'#ff9ae6':'#fff3cf';ctx.beginPath();ctx.ellipse(0,0,10*s,18*s,0,0,TAU);ctx.fill();ctx.globalAlpha=1;}if(fxDraw(fe.evo?'feather_evo':'feather',0,0,30*s,30*s)){if(lv>=4||fe.evo){ctx.strokeStyle=fe.evo?'rgba(255,160,234,.8)':'rgba(255,244,210,.75)';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(0,-18*s);ctx.lineTo(0,18*s);ctx.stroke();}ctx.restore();continue;}
       ctx.fillStyle=fe.evo?'#3a2250':'#f5efe2';ctx.beginPath();ctx.ellipse(0,0,5*s,13*s,0,0,TAU);ctx.fill();ctx.strokeStyle=fe.evo?'#ff5fae':'#b9a6d3';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(0,-12*s);ctx.lineTo(0,13*s);ctx.stroke();ctx.restore()}}
@@ -1447,6 +1485,7 @@ function render(dt,now){
     for(const tx of G.txt){ctx.globalAlpha=clamp(tx.life*2,0,1);ctx.fillStyle=tx.heal?'#6ff2d0':tx.crit?'#ffe38a':'#fff';ctx.strokeStyle='#000';ctx.lineWidth=3;ctx.strokeText(tx.v,tx.x,tx.y);ctx.fillText(tx.v,tx.x,tx.y)}ctx.globalAlpha=1;}
   ctx.restore();
   if(G?.state==='celebrate'){drawClearScene();return;}
+  if(G?.state==='endNotice')return;
   if(G){
     if(joy.on&&G.state==='play'&&!intro){ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(joy.ox,joy.oy,45,0,TAU);ctx.stroke();const dx=joy.x-joy.ox,dy=joy.y-joy.oy,l=Math.hypot(dx,dy),m=Math.min(l,45)/(l||1);ctx.fillStyle='rgba(255,95,174,.55)';ctx.beginPath();ctx.arc(joy.ox+dx*m,joy.oy+dy*m,20,0,TAU);ctx.fill()}
     if(G.boss){const w=Math.min(360,W-40),x=(W-w)/2,y=H-44-(parseFloat(getComputedStyle(document.body).getPropertyValue('--sab'))||0);ctx.fillStyle='#000a';ctx.fillRect(x,y,w,12);ctx.fillStyle='#ff3b6b';ctx.fillRect(x,y,w*Math.max(0,G.boss.hp/G.boss.max),12);ctx.fillStyle='#fff';ctx.font='800 13px "M PLUS Rounded 1c",sans-serif';ctx.textAlign='center';ctx.fillText(G.boss.ddsId?ddsData[G.boss.ddsId][0]:'ゴースト大王パンプキング',W/2,y-6)}
@@ -3595,7 +3634,7 @@ function ddsDrawEnemy(e){
 }
 function ddsDrawFalls(){
  for(const a of G.dds?.falls??[]){
-  const age=G.t-a.t;if(age<0||age>=.55)continue;
+  const age=G.t+(G.endingVisualTime||0)-a.t;if(age<0||age>=.55)continue;
   if(a.id==='festival')ddsFestDraw(ctx,a.x,a.y,Math.min(320,W*.68/SC,H*.76/SC),a.dir,'down',age,true);
   else if(!ddsDrawCostumeMotion(ctx,a.id,a.x,a.y+24,ddsScaledSize(a.id),a.dir,'down',age))ddsPixelScene(ctx,a.id,a.x,a.y+24,ddsScaledSize(a.id),a.dir,'down',age);
   ddsMotionMark(ctx,a.x,a.y+24,a.size*.32,age/.55,a.color,'down');
@@ -3941,6 +3980,22 @@ for(const id of ['hall','museum','museum-arena','parade','garden']){
  img.addEventListener('load',refresh);img.addEventListener('error',()=>{img.storyFailed=true;refresh();});
  img.src=id==='parade'?'scenery/painted-parade-street.webp':'scenery/painted-'+id+'.webp';
 }
+// Museum display only: gold pharaoh mask placed entirely beyond the combat lane.
+const STORY_MUSEUM_MASK=new Image();
+STORY_MUSEUM_MASK.decoding='async';
+STORY_MUSEUM_MASK.addEventListener('load',()=>{if(activeMenu==='storyLandscapeMenu')storyLandscape();});
+STORY_MUSEUM_MASK.src='scenery/pharaoh-mask-display.webp';
+function storyMuseumMask(c,m,base,key){
+ const img=STORY_MUSEUM_MASK;
+ if(!img.naturalWidth)return;
+ const [x,y,w,h]=base;
+ const arena=key==='museum-arena';
+ // World-coordinate placement, in the existing left display area. No collision or play-lane changes.
+ const iw=w*(arena?.077:.169),ih=iw*img.naturalHeight/img.naturalWidth;
+ const ix=x+w*(arena?.055:.072),iy=y+h*(arena?.445:.38);
+ if(ix+iw>=-m.width/2)return;
+ c.save();c.filter='brightness(0.78) saturate(0.82)';c.shadowColor='rgba(5,4,13,0.55)';c.shadowBlur=8;c.shadowOffsetX=3;c.shadowOffsetY=5;c.drawImage(img,ix,iy,iw,ih);c.restore();
+}
 function storyArtKey(m){
  if(m.houseRoom==='hall')return 'hall';
  if(m.area.id==='museum'&&m.width===m.height)return 'museum-arena';
@@ -4016,12 +4071,15 @@ function storyPaintBitmap(c,m,cx,cy,xr,yr){
   return true;
  }
  if(key==='museum'){
-  c.drawImage(img,...storyMuseumBounds(m,img));
+  const base=storyMuseumBounds(m,img);
+  c.drawImage(img,...base);
+  storyMuseumMask(c,m,base,key);
   return true;
  }
  if(key==='museum-arena'){
-  const artW=m.width/.61;
-  c.drawImage(img,-artW/2,-hh,artW,m.height);
+  const artW=m.width/.61,base=[-artW/2,-hh,artW,m.height];
+  c.drawImage(img,...base);
+  storyMuseumMask(c,m,base,key);
   return true;
  }
  c.save();
@@ -4250,8 +4308,8 @@ function loop(now){
    playBudget=0;
    if((G.story.festivalIntro.elapsed+=dt)>=1.4){G.story.festivalIntro=null;if(G.dds?.practice)ddsHud();}
   }else if(G?.state==='play')stepPlay(dt);
-  else {playBudget=0;if(G?.state==='celebrate')tickClearScene(dt);}
-  if(G&&G.state!=='over'&&G.state!=='celebrate')hud(dt);
+  else {playBudget=0;if(G?.state==='endSettle')tickEndSettle(dt);else if(G?.state==='celebrate'||G?.state==='endNotice')tickClearScene(dt);}
+  if(G&&G.state!=='over'&&G.state!=='celebrate'&&G.state!=='endSettle'&&G.state!=='endNotice')hud(dt);
   if(!S&&G)S=stats();if(!S)S={area:1};render(dt,now);requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
