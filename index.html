@@ -181,7 +181,7 @@ h2{font-family:"Dela Gothic One",sans-serif;font-size:32px;line-height:1.05;marg
     <div class="dadada-title-menu"><button class="btn" id="optionsOpen">オプション</button><button class="btn" id="skillOpen">スキルツリー</button><button class="btn" id="howOpen">遊び方</button></div>
     <div class="ddsTitleBtns"><button id="ddsStart" class="btn" type="button">ボスステージ</button><button id="ddsBookOpen" class="btn" type="button">図鑑</button><button id="ddsPracticeOpen" class="btn" type="button">ボス練習</button></div>
     <p class="note" id="best"></p>
-    <p class="note" id="fan-work-notice">非公式の二次創作作品です <span class="title-build" aria-label="バージョン DDS-BASE-START-P1">Ver. DDS-BASE-START-P1</span></p>
+    <p class="note" id="fan-work-notice">非公式の二次創作作品です <span class="title-build" aria-label="バージョン DDS-GROWTH-BALANCE-P2">Ver. DDS-GROWTH-BALANCE-P2</span></p>
   </div>
 </div>
 
@@ -843,7 +843,7 @@ function spawnBoss(){const P=G.P,a=rnd(0,TAU),R=viewR()*.7;const e=spawn('boss',
 function pickType(t){const r=Math.random();if(t<60)return r<.7?'ghost':'bat';if(t<150)return r<.4?'ghost':r<.75?'bat':'pumpprincess';if(t<300)return r<.25?'ghost':r<.5?'bat':r<.75?'pumpprincess':'pumpking';return r<.25?'bat':r<.55?'pumpprincess':'pumpking';}
 function spawnUpd(dt){const t=G.t;if(G.story){storySpawn(dt);return;}
  if(G.dds){const z=G.dds;ddsSpawn();if(z.practice)return;const phase=1+z.round*.08+z.level*.12;G.spawnAcc+=Math.min(4,phase+t*.008)*(DIFFICULTIES[G.diff]?.rate??1)*dt;
-  while(G.spawnAcc>=1){G.spawnAcc--;if(G.en.length<100)spawn(pickType(Math.min(310,t)));}return;}
+  while(G.spawnAcc>=1){G.spawnAcc--;if(G.en.length<100){const e=spawn(pickType(Math.min(310,t)));if(z.level===5&&!z.practice&&t<45){const p=t/45;e.hp=e.max=e.max*(.65+.35*p);e.xp=Math.ceil(e.xp*(1+2.5*(1-p)));}}}return;}
  const pressureTime=G.endless?Math.min(t,GOAL):t;
  const rate=(1.6+pressureTime*.035+(pressureTime>300?(pressureTime-300)*.03:0))*(DIFFICULTIES[G.diff]?.rate??1);G.spawnAcc+=rate*dt;
   while(G.spawnAcc>=1){G.spawnAcc--;if(G.en.length<320)spawn(pickType(t));}
@@ -1675,7 +1675,7 @@ function ddsStartConfig(){selectedEndless=false;ddsEntry={level:ddsLevel,assist:
 function ddsRunInit(opts){
  const l=opts.level,assist=ddsProgress.beaten.has(opts.assist)?opts.assist:null;
  const practice=opts.practice??null;
- const queue=practice?[practice]:ddsRoster(l);G.dds={level:l,queue,finalBoss:queue.at(-1),next:practice?0:l===5?3:16,round:0,total:queue.length,assist,used:false,flash:null,cleared:false,practice};
+ const queue=practice?[practice]:ddsRoster(l);G.dds={level:l,queue,finalBoss:queue.at(-1),next:practice?0:l===5?18:16,round:0,total:queue.length,assist,used:false,flash:null,cleared:false,practice};
  if(practice){
   G.P.maxHp=G.P.hp=140;
   G.weapons.heart.lv=4;G.weapons.circle={lv:3,cd:0,evo:false};
@@ -2345,7 +2345,7 @@ function ddsAttack(e,target,dt){
  if(close&&pinned.closeAlt){
   if(G.eb.length<104){
    const b=ddsCloseZone(e.ddsId,pinned);G.eb.push(b);
-   if(target.inv<=0&&ddsCloseHit(ctx,b,target))damage(close[6]*(DIFFICULTIES[G.diff]?.damage??1));
+   if(target.inv<=0&&ddsCloseHit(ctx,b,target))damage(close[6]*(e.finalMasterDamage??1)*(DIFFICULTIES[G.diff]?.damage??1));
   }
   return;
  }
@@ -2354,7 +2354,7 @@ function ddsAttack(e,target,dt){
   if(G.eb.length>=104)return;
   const lat=opts.lat||0,front=opts.front||0;
   const x=e.x-Math.sin(a)*lat+Math.cos(a)*front,y=e.y+Math.cos(a)*lat+Math.sin(a)*front;
-  G.eb.push({x,y,originX:e.x,originY:e.y,vx:Math.cos(ang)*v,vy:Math.sin(ang)*v,ang,v, r:opts.r||6,dmg:opts.dmg||9,life:opts.life||3.7,
+  G.eb.push({x,y,originX:e.x,originY:e.y,vx:Math.cos(ang)*v,vy:Math.sin(ang)*v,ang,v, r:opts.r||6,dmg:(opts.dmg||9)*(e.finalMasterDamage??1),life:opts.life||3.7,
    age:0,wait:opts.wait||0,turn:opts.turn||0,turnAfter:opts.turnAfter||0,returnAt:opts.returnAt||0,acc:opts.acc||0,kind:m[1],color:opts.color||m[2]});
  };
  const fan=(n,step,v,o={})=>{for(let i=0;i<n;i++)shot(a+(i-(n-1)/2)*step,v,o);};
@@ -3903,8 +3903,11 @@ function storyMinion(t,idx,amount){
   const d=Math.hypot(v.x-p.x,v.y-p.y);if(d>=Math.min(170,rad-15)){pick=v;break;}if(d>dist){dist=d;pick=v;}
  }
  const e=spawn(t,pick.x,pick.y);
- const ramp=m.stage?m.pressure:1+Math.min(G.t,m.area.seconds)*.0011;
- e.hp=e.max=e.max*ramp;e.dmg*=Math.min(1.6,1+(ramp-1)*.37);e.spd*=1+(ramp-1)*.16;
+ const baseRamp=m.stage?m.pressure:1+Math.min(G.t,m.area.seconds)*.0011;
+ // Stage-entry growth: preserve full late pressure after the opening, with no free equipment.
+ const late=m.stage?Math.min(1,Math.max(0,(m.stage.n-20)/24)):0,lateBoss=m.stage?Math.min(1,Math.max(0,(m.stage.n-64)/32)):0,progress=Math.min(1,G.t/50),ramp=baseRamp*(1-late*(1-(0.35-0.07*lateBoss))*(1-progress))*(m.stage?.goal==='survive'?1-.22*late:1);
+ e.hp=e.max=e.max*ramp;e.dmg*=Math.min(1.6,1+(ramp-1)*.37)*(m.stage?.goal==='survive'?1-.28*late:1);e.spd*=1+(ramp-1)*.16;
+ if(late>0)e.xp=Math.ceil(e.xp*(1+(3+lateBoss)*late*(1-progress)));
 }
 function storySpawnBoss(){
  const prev=G.boss,index=G.story.bossBeat,first=G.en.length,z=G.dds;
@@ -3916,23 +3919,27 @@ function storySpawnBoss(){
   // Small early-chapter health ramp; late chapters retain the established sprites and attack patterns.
   const b=s?Math.max(1,.70+(s.pressure-1)*.80):(1+index*.17);
   e.hp=e.max=Math.round(e.max*b);e.dmg*=s?Math.min(1.40,.86+(s.pressure-1)*.42):1+index*.09;
+  if(s?.n===108&&e.ddsId==='master'){e.hp=e.max=Math.round(e.max*3);e.dmg*=1.25;e.ddsCycle=0.78;e.finalMasterDamage=1.25;}
  }
 }
 function storySpawn(dt){
  const m=G.story,s=m.stage;
  if(s){
   while(m.wave<s.waves.length&&G.t>=s.waves[m.wave].at){
-   const wave=s.waves[m.wave++];wave.types.forEach((t,i)=>storyMinion(t,i,wave.types.length));
+   const wave=s.waves[m.wave++];
+   if(s.n>20){const gap=.65*Math.min(1,(s.n-20)/24);m.pendingWave??=[];wave.types.forEach((t,i)=>m.pendingWave.push({t,i,amount:wave.types.length,at:G.t+Math.floor(i/4)*gap}));}
+   else wave.types.forEach((t,i)=>storyMinion(t,i,wave.types.length));
   }
+  while(m.pendingWave?.length&&m.pendingWave[0].at<=G.t){const q=m.pendingWave.shift();storyMinion(q.t,q.i,q.amount);}
   // A strong build should face another wave, not skip the rest of the survival timer.
   const windowEnd=s.goal==='survive'?s.duration:0;
   if(G.t>=5&&G.t<windowEnd){
-   const ratio=G.t/windowEnd,cap=Math.min(108,24+s.chapter*2+Math.round(23*ratio));
+   const ratio=G.t/windowEnd,late=Math.min(1,Math.max(0,(s.n-20)/24)),cap=Math.floor(Math.min(108,24+s.chapter*2+Math.round(23*ratio))*(1-.35*late));
    const live=G.en.reduce((n,e)=>n+(!e.dead&&!e.boss?1:0),0);
-   const rate=(.90+1.35*ratio)*(DIFFICULTIES[G.diff]?.rate??1);
+   const rate=(.90+1.35*ratio)*(DIFFICULTIES[G.diff]?.rate??1)*(1-.38*late);
    m.timer=Math.min(2,m.timer+rate*dt);
    if(live<cap&&m.timer>=1){
-    const amount=Math.min(cap-live,1+(live<5?2:0)+(ratio>.66?1:0));
+    const amount=Math.min(cap-live,1+(live<5?(late>.7?1:2):0)+(ratio>.66&&late<.7?1:0));
     m.timer-=1;
     for(let i=0;i<amount;i++){
      const index=m.reinforcements++,type=s.chapter<=2?(index%4===0?'bat':'ghost'):pickType(G.t+(s.chapter-1)*5);
@@ -3953,7 +3960,7 @@ function storyWin(){
  const m=G.story,s=m.stage;
  if(s){
   if(s.goal==='survive')return G.t>=s.duration;
-  return m.wave===s.waves.length&&(!s.boss||!!G.dds?.cleared)&&!G.en.some(e=>!e.dead);
+  return m.wave===s.waves.length&&!(m.pendingWave?.length)&&(!s.boss||!!G.dds?.cleared)&&!G.en.some(e=>!e.dead);
  }
  return G.t>=m.area.seconds&&!!G.dds?.cleared;
 }
