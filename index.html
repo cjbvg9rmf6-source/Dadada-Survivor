@@ -181,7 +181,7 @@ h2{font-family:"Dela Gothic One",sans-serif;font-size:32px;line-height:1.05;marg
     <div class="dadada-title-menu"><button class="btn" id="optionsOpen">オプション</button><button class="btn" id="skillOpen">スキルツリー</button><button class="btn" id="howOpen">遊び方</button></div>
     <div class="ddsTitleBtns"><button id="ddsStart" class="btn" type="button">ボスステージ</button><button id="ddsBookOpen" class="btn" type="button">図鑑</button><button id="ddsPracticeOpen" class="btn" type="button">ボス練習</button></div>
     <p class="note" id="best"></p>
-    <p class="note" id="fan-work-notice">非公式の二次創作作品です <span class="title-build" aria-label="バージョン DDS-END-FLOW-MUSEUM-MASK-P1">Ver. DDS-END-FLOW-MUSEUM-MASK-P1</span></p>
+    <p class="note" id="fan-work-notice">非公式の二次創作作品です <span class="title-build" aria-label="バージョン DDS-BASE-START-P1">Ver. DDS-BASE-START-P1</span></p>
   </div>
 </div>
 
@@ -1684,7 +1684,7 @@ function ddsRunInit(opts){
    const base=STORY_STAGES[99];
    G.story={stage:{...base,waves:[],bossAt:0},area:base.area,houseRoom:null,width:1050,height:1050,wave:0,timer:0,bossBeat:0,reinforcements:0,assist:null,pressure:base.pressure};
   }
- }else if(l===5){G.P.maxHp=120;G.P.hp=120;G.weapons.heart.lv=3;}
+ }
  G.bossTimes.length=0;ddsHud();
 }
 function ddsHud(){
@@ -3804,7 +3804,6 @@ function storyRunInit(entry){
  if(bosses.length){
   G.dds={level:s?Math.min(4,1+Math.floor((s.n-1)/28)):2,queue:bosses.slice(),next:0,round:0,total:bosses.length,assist:id,used:false,flash:null,cleared:false,practice:null};
  }else if(id)G.support={assist:id,used:false,flash:null};
- if(s){G.weapons.heart.lv=Math.min(4,1+Math.floor((s.n-1)/21));if(s.n>=61)G.passives.hp=1;if(s.n>=61)G.P.hp=G.P.maxHp=120;}
  G.bossTimes.length=0;
  const [text,detail]=storyGoalText(s,a).split('｜');
  G.banner={text,detail,life:2,goal:true};
