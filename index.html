@@ -180,7 +180,7 @@ h2{font-family:"Dela Gothic One",sans-serif;font-size:32px;line-height:1.05;marg
     <div class="dadada-title-menu"><button class="btn" id="optionsOpen">オプション</button><button class="btn" id="skillOpen">スキルツリー</button><button class="btn" id="howOpen">遊び方</button></div>
     <div class="ddsTitleBtns"><button id="ddsStart" class="btn" type="button">ボスステージ</button><button id="ddsBookOpen" class="btn" type="button">図鑑</button><button id="ddsPracticeOpen" class="btn" type="button">ボス練習</button></div>
     <p class="note" id="best"></p>
-    <p class="note" id="fan-work-notice">非公式の二次創作作品です <span class="title-build" aria-label="バージョン DDS-RELEASE-RC2">Ver. DDS-RELEASE-RC2</span></p>
+    <p class="note" id="fan-work-notice">非公式の二次創作作品です <span class="title-build" aria-label="バージョン DDS-BANNER-DOCK-P2">Ver. DDS-BANNER-DOCK-P2</span></p>
   </div></div>
 </div>
 
@@ -1539,34 +1539,37 @@ function render(dt,now){
   if(G){
     if(joy.on&&G.state==='play'&&!intro){ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(joy.ox,joy.oy,45,0,TAU);ctx.stroke();const dx=joy.x-joy.ox,dy=joy.y-joy.oy,l=Math.hypot(dx,dy),m=Math.min(l,45)/(l||1);ctx.fillStyle='rgba(255,95,174,.55)';ctx.beginPath();ctx.arc(joy.ox+dx*m,joy.oy+dy*m,20,0,TAU);ctx.fill()}
     if(G.boss){const w=Math.min(360,W-40),x=(W-w)/2,y=H-44-(parseFloat(getComputedStyle(document.body).getPropertyValue('--sab'))||0);ctx.fillStyle='#000a';ctx.fillRect(x,y,w,12);ctx.fillStyle='#ff3b6b';ctx.fillRect(x,y,w*Math.max(0,G.boss.hp/G.boss.max),12);ctx.fillStyle='#fff';ctx.font='800 13px "M PLUS Rounded 1c",sans-serif';ctx.textAlign='center';ctx.fillText(G.boss.ddsId?ddsData[G.boss.ddsId][0]:'ゴースト大王パンプキング',W/2,y-6)}
-    if(G.banner&&!intro)drawNightBanner(G.banner)}
+    if(G.banner&&!intro)drawNightBanner(G.banner,{x:W/2+sx-cx*camera,y:H/2+sy-cy*camera,scale:camera})}
 }
 
 // Warm ink and an etched border echo the painted scenery without obscuring gameplay.
 function tickBanner(dt){if(G.banner&&(G.banner.life-=dt)<=0)G.banner=null;}
 // Arrival needs a clear view of the boss and the controls; other alerts retain their layout.
-function ddsBossBannerDock(b,w,h){
- const e=G.boss,P=G.P, pad=10;
- const safeTop=Math.max(82,Math.ceil($('ddsBattle').getBoundingClientRect().bottom+8));
- const safeBottom=H-62-(parseFloat(getComputedStyle(document.body).getPropertyValue('--sab'))||0);
- const bx=W/2+(e.x-P.x)*SC,by=H/2+(e.y-P.y)*SC;
- const raw=e.ddsId==='festival'?Math.min(320,W*.68/SC,H*.76/SC):e.r*2.8;
- const roomy=e.ddsId==='festival'?1.0:.72;
- const blocked=[
-   [bx-raw*SC*roomy-8,by-raw*SC-9,bx+raw*SC*roomy+8,by+40*SC],
-   [W/2-38*SC,H/2-48*SC,W/2+38*SC,H/2+48*SC]
- ];
- if(joy.on)blocked.push([joy.ox-53,joy.oy-53,joy.ox+53,joy.oy+53]);
- const can=p=>p&&p.x>=pad&&p.x+w<=W-pad&&p.y>=safeTop&&p.y+h<=safeBottom
-   &&blocked.every(([l,t,r,bot])=>p.x+w<=l||p.x>=r||p.y+h<=t||p.y>=bot);
- // Retain a safe position until it would obstruct play. Avoid per-frame sliding.
+function ddsBannerDock(b,w,h,view,preferred){
+ const e=G.boss,P=G.P,pad=10,scale=view.scale;
+ const safeTop=Math.max(72,Math.ceil($('ddsBattle').getBoundingClientRect().bottom+8));
+ const safeBottom=H-(e?62:12)-(parseFloat(getComputedStyle(document.body).getPropertyValue('--sab'))||0);
+ const px=view.x+P.x*scale,py=view.y+P.y*scale;
+ const blocked=[[px-38*scale-3,py-48*scale-3,px+38*scale+3,py+45*scale+3]];
+ if(b.bossEntry&&e){
+  const bx=view.x+e.x*scale,by=view.y+e.y*scale;
+  const raw=e.ddsId==='festival'?Math.min(320,W*.68/scale,H*.76/scale):e.r*2.8;
+  const roomy=e.ddsId==='festival'?1.0:.72;
+  blocked.push([bx-raw*scale*roomy-8,by-raw*scale-9,bx+raw*scale*roomy+8,by+40*scale]);
+ }
+ const stick=joy.on?[joy.ox-53,joy.oy-53,joy.ox+53,joy.oy+53]:null;
+ const clear=(p,rect)=>!rect||p.x+w<=rect[0]||p.x>=rect[2]||p.y+h<=rect[1]||p.y>=rect[3];
+ const can=(p,avoidStick=true)=>p&&p.x>=pad&&p.x+w<=W-pad&&p.y>=safeTop&&p.y+h<=safeBottom&&blocked.every(r=>clear(p,r))&&(!avoidStick||clear(p,stick));
  if(can(b.entryDock))return b.entryDock;
+ if(!b.bossEntry&&can(preferred))return b.entryDock=preferred;
  const cols=[(W-w)/2,pad,W-pad-w];
  const rows=[safeTop,safeBottom-h,safeTop+Math.round((safeBottom-safeTop-h)/2)];
  for(const y of rows)for(const x of cols){const p={x,y};if(can(p))return b.entryDock=p;}
+ // The warning must remain visible even if the user's thumb occupies the only safe dock.
+ if(b.escapeNotice)for(const y of rows)for(const x of cols){const p={x,y};if(can(p,false))return b.entryDock=p;}
  return null;
 }
-function drawNightBanner(b){
+function drawNightBanner(b,view){
  const c=ctx,serif='"Night Story","Hiragino Mincho ProN","Yu Mincho",serif';
  const max=Math.min(W-46,540);let y=Math.max(146,Math.round(H*.30));
  let size=b.goal?Math.min(31,Math.max(22,W*.073)):Math.min(26,Math.max(18,W*.061));
@@ -1574,19 +1577,26 @@ function drawNightBanner(b){
  c.font='700 '+size+'px '+serif;
  const w=c.measureText(b.text).width;
  if(w>max-16){size*=((max-16)/w);c.font='700 '+size+'px '+serif;}
- const main=c.font,mainW=c.measureText(b.text).width;
+ let main=c.font;const mainW=c.measureText(b.text).width;
  const detailSize=Math.min(16,Math.max(13,W*.042));
  const sub='700 '+detailSize+'px '+serif;
  c.font=sub;
- const width=Math.min(max,Math.ceil(Math.max(mainW,b.detail?c.measureText(b.detail).width:0)+38));
+ let width=Math.min(max,Math.ceil(Math.max(mainW,b.detail?c.measureText(b.detail).width:0)+38));
  const h=(b.bossEntry||b.escapeNotice)?36:b.detail?70:48;
  if(b.escapeNotice)y=Math.min(114,Math.round(H*.31));
- let x=(W-width)/2,top=y-h/2;
- if(b.bossEntry&&G.boss){
-  const dock=ddsBossBannerDock(b,width,h);
-  if(!dock){c.restore();return;}
-  x=dock.x;top=dock.y;y=top+h/2;
+ let dock=ddsBannerDock(b,width,h,view,{x:(W-width)/2,y:y-h/2});
+ if(!dock&&b.bossEntry&&!b.detail){
+   // On a short landscape screen retain the announcement using a smaller but readable label.
+   for(const compact of [18,16,14]){
+     if(compact>=size)continue;
+     c.font='700 '+compact+'px '+serif;
+     const smallWidth=Math.min(max,Math.ceil(c.measureText(b.text).width+30));
+     dock=ddsBannerDock(b,smallWidth,h,view,null);
+     if(dock){size=compact;main=c.font;width=smallWidth;break;}
+   }
  }
+ if(!dock){c.restore();return;}
+ const x=dock.x,top=dock.y;y=top+h/2;
  const center=x+width/2;
  c.globalAlpha=clamp(b.life/(b.goal?.22:.5),0,1);
  c.fillStyle='#24192eea';c.fillRect(x,top,width,h);
@@ -4046,7 +4056,7 @@ function storyWin(){
 function storyGoalText(stage,area){
  if(stage){
   if(stage.boss)return Math.floor(stage.bossAt/60)+'分'+(stage.bossAt%60?'30秒':'')+'でボス出現｜'+ddsData[stage.boss][0]+'と残りの敵を撃破';
-  return Math.floor(stage.duration/60)+'分'+(stage.duration%60?'30秒':'')+'生き残ろう｜敵を倒して強化しながら耐久';
+  return Math.floor(stage.duration/60)+'分'+(stage.duration%60?'30秒':'')+'生き残ろう';
 
  }
  return (area.seconds/60)+'分生き残れ｜出現するボスをすべて倒そう';
