@@ -180,7 +180,7 @@ h2{font-family:"Dela Gothic One",sans-serif;font-size:32px;line-height:1.05;marg
     <div class="dadada-title-menu"><button class="btn" id="optionsOpen">オプション</button><button class="btn" id="skillOpen">スキルツリー</button><button class="btn" id="howOpen">遊び方</button></div>
     <div class="ddsTitleBtns"><button id="ddsStart" class="btn" type="button">ボスステージ</button><button id="ddsBookOpen" class="btn" type="button">図鑑</button><button id="ddsPracticeOpen" class="btn" type="button">ボス練習</button></div>
     <p class="note" id="best"></p>
-    <p class="note" id="fan-work-notice">非公式の二次創作作品です <span class="title-build" aria-label="バージョン DDS-RELEASE-RC1">Ver. DDS-RELEASE-RC1</span></p>
+    <p class="note" id="fan-work-notice">非公式の二次創作作品です <span class="title-build" aria-label="バージョン DDS-RELEASE-RC2">Ver. DDS-RELEASE-RC2</span></p>
   </div></div>
 </div>
 
@@ -1471,11 +1471,22 @@ function drawClearScene(){
 }
 function render(dt,now){
   ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#140b1f';ctx.fillRect(0,0,W,H);
-  const P=G?G.P:null,cx=P?P.x:now*.02,cy=P?P.y:now*.01;let sx=0,sy=0;if(G&&G.shake>0){sx=rnd(-4,4);sy=rnd(-4,4)}
+  const P=G?G.P:null;let cx=P?P.x:now*.02,cy=P?P.y:now*.01;let sx=0,sy=0;if(G&&G.shake>0){sx=rnd(-4,4);sy=rnd(-4,4)}
   const intro=G?.story?.festivalIntro;
   const fit=intro?Math.min(SC,Math.min(W,H)/(G.story.width+700)):SC;
   const u=intro?clamp((intro.elapsed-.85)/.55,0,1):1;
   const camera=fit+(SC-fit)*u*u*(3-2*u);
+  // Only the bounded rectangular campaign boss arenas need edge framing.
+  // Preserve simulation, zoom and the player's relative touch controls.
+  if(P&&G.story?.stage?.boss&&G.story.stage.n!==100&&!intro&&!G.dds?.practice){
+    const frame=(p,arena,view,limit)=>{
+      const room=Math.max(0,(arena-view)/2);
+      const desired=clamp(p,-room,room);
+      return p+clamp(desired-p,-limit,limit);
+    };
+    cx=frame(P.x,G.story.width,W/camera,W*.27/camera);
+    cy=frame(P.y,G.story.height,H/camera,H*.20/camera);
+  }
   ctx.save();ctx.translate(W/2+sx,H/2+sy);ctx.scale(camera,camera);ctx.translate(-cx,-cy+(intro?180*(1-u):0));
   if(G?.story?.stage?.n===100){
    festivalFloor(ctx,cx,cy,W/(2*camera)+8,H/(2*camera)+8);
@@ -2677,13 +2688,13 @@ for(const [id,url] of Object.entries(DDS_PIXEL_ROUNDTRIP)){
 }
 // Guard battle entry until the existing enemy artwork has loaded.
 function ddsBattleArtReady(){
- const images=[...ddsRefArt.values(),...ddsPixelProbeImages.values(),...Object.values(PUMPKIN_ART),BAT_ART,LITTLE_GHOST_ART,LEGACY_WHITE_GHOST,...ddsGothicLoadImages.values(),ddsSpunkyAttackImage];
+ const images=[...new Set([...ddsRefArt.values(),...ddsPixelProbeImages.values(),...Object.values(PUMPKIN_ART),BAT_ART,LITTLE_GHOST_ART,LEGACY_WHITE_GHOST,...ddsGothicLoadImages.values(),ddsSpunkyAttackImage,...Object.values(HERO_FRONT_OPEN),...Object.values(HERO_DIAG_EYES),...Object.values(MOTION),...Object.values(DIAG_ART),...Object.values(BLINK_ART)])];
  const missing=images.filter(img=>!img.complete||!img.naturalWidth);
  if(!missing.length)return true;
  // Keep the current menu visible. A second press after loading is safe.
  const failed=missing.filter(img=>img.complete);
  for(const img of failed){const src=img.src;img.removeAttribute('src');img.src=src;}
- alert(failed.length?'敵の画像を読み込めませんでした。再読み込み中です。もう一度お試しください。':'敵の画像を読み込んでいます。少し待ってからもう一度お試しください。');
+ alert(failed.length?'キャラクター画像を読み込めませんでした。再読み込み中です。もう一度お試しください。':'キャラクター画像を読み込んでいます。少し待ってからもう一度お試しください。');
  return false;
 }
 function ddsPixelFloat(id,t){
