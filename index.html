@@ -180,7 +180,7 @@ h2{font-family:"Dela Gothic One",sans-serif;font-size:32px;line-height:1.05;marg
     <div class="dadada-title-menu"><button class="btn" id="optionsOpen">オプション</button><button class="btn" id="skillOpen">スキルツリー</button><button class="btn" id="howOpen">遊び方</button></div>
     <div class="ddsTitleBtns"><button id="ddsStart" class="btn" type="button">ボスステージ</button><button id="ddsBookOpen" class="btn" type="button">図鑑</button><button id="ddsPracticeOpen" class="btn" type="button">ボス練習</button></div>
     <p class="note" id="best"></p>
-    <p class="note" id="fan-work-notice">非公式の二次創作作品です <span class="title-build" aria-label="バージョン DDS-BANNER-DOCK-P2">Ver. DDS-BANNER-DOCK-P2</span></p>
+    <p class="note" id="fan-work-notice">非公式の二次創作作品です <span class="title-build" aria-label="バージョン DDS-WEAPON-ROLE-P2">Ver. DDS-WEAPON-ROLE-P2</span></p>
   </div></div>
 </div>
 
@@ -573,10 +573,10 @@ const IMG={}; for(const [k,v] of Object.entries(IMG_URLS)){const im=new Image();
 const WEAPONS={
   heart:{name:'ハートショット',g:'心',pair:'might',desc:'近くの敵へツギハギのハートを撃つ',lv:['', '', '弾数＋1・威力アップ・連射アップ', '威力アップ・連射アップ', '弾数＋1・威力アップ・連射アップ・敵2体にヒット', '威力アップ・連射アップ'],evo:'ハートレイン',evoDesc:'5方向へ貫通ハートを高速連射'},
   feather:{name:'羽根サークル',g:'羽',pair:'area',desc:'羽根が周りを回って敵を切る',lv:['', '', '羽根＋1・威力アップ・回転範囲と速度アップ', '羽根＋1・威力アップ・回転範囲と速度アップ', '羽根＋1・威力アップ・回転範囲と速度アップ', '羽根＋1・威力アップ・回転範囲と速度アップ'],evo:'駄天翼の円舞',evoDesc:'大きな羽根8枚が高速回転'},
-  skull:{name:'ドクロボム',g:'骨',pair:'cool',desc:'群れへドクロを投げて爆発させる',lv:['', '', '爆発範囲が大きく拡大・威力アップ・連射アップ', '同時投げ＋1・範囲と威力アップ・連射アップ', '範囲と威力アップ・連射アップ', '範囲と威力アップ・連射アップ'],evo:'ドクロ大花火',evoDesc:'4発同時・特大の爆発'},
+  skull:{name:'ドクロボム',g:'骨',pair:'cool',desc:'群れへドクロを投げる。爆発の中心ほど高威力',lv:['', '', '爆発範囲が大きく拡大・威力アップ・連射アップ', '同時投げ＋1・範囲と威力アップ・連射アップ', '範囲と威力アップ・連射アップ', '範囲と威力アップ・連射アップ'],evo:'ドクロ大花火',evoDesc:'4発同時・中心ほど高威力の特大爆発'},
   circle:{name:'ナントカの魔方陣',g:'陣',pair:'hp',desc:'足元の魔法陣が触れた敵を削る',lv:['', '', '範囲と威力アップ', '範囲と威力アップ', '範囲と威力アップ', '範囲と威力アップ'],evo:'すんごい！結界',evoDesc:'範囲拡大・敵を鈍足化・吸収回復'},
   ring:{name:'エンジェリング',g:'輪',pair:'speed',desc:'進む方向へ天使の輪を投げる。輪は駄天使のもとへ戻ってくる。',lv:['', '', '飛距離と威力アップ・連射アップ', '同時投げ＋1・飛距離と威力アップ・連射アップ', '飛距離と威力アップ・連射アップ', '飛距離と威力アップ・連射大幅アップ'],evo:'エンゲージリンク',evoDesc:'4方向へ同時に投げる'},
-  thunder:{name:'天雷',g:'雷',pair:'magnet',desc:'画面内の敵にランダムで雷を落とす',lv:['', '', '落雷＋1・威力アップ・連射アップ', '落雷＋1・威力アップ・連射アップ', '落雷＋1・威力アップ・連射アップ', '落雷＋1・威力アップ・連射アップ'],evo:'大震天雷',evoDesc:'落雷+3・周りの敵も感電'}
+  thunder:{name:'天雷',g:'雷',pair:'magnet',desc:'画面内の敵にランダムで雷を落とし、一瞬動きを止める',lv:['', '', '落雷＋1・威力アップ・連射アップ', '落雷＋1・威力アップ・連射アップ', '落雷＋1・威力アップ・連射アップ', '落雷＋1・威力アップ・連射アップ'],evo:'大震天雷',evoDesc:'落雷+3・周りの敵も感電して一瞬停止'}
 };
 const PASSIVES={
   might:{name:'ラブぱわー',g:'力',desc:'攻撃力 +12%'},cool:{name:'は〜りぃあっぷ',g:'急',desc:'クールダウン -8%'},
@@ -932,8 +932,8 @@ const WU={
     for(let i=0;i<n;i++){const a=b+i*TAU/n;G.pr.push({k:'ring',x:P.x,y:P.y,vx:Math.cos(a)*360,vy:Math.sin(a)*360,out:true,trav:0,range:(200+20*w.lv)*S.area,r:15*S.area*(w.evo?1.3:1),dmg:(12+6*w.lv)*(w.evo?1.5:1),id:'r'+(uid++),spin:0})}sfx('shot');},
   thunder(w,dt){w.cd-=dt;if(w.cd>0)return;w.cd=(3.2-.2*w.lv)*S.cool*(w.evo?.6:1);const vis=inView();if(!vis.length){w.cd=.3;return}
     useWeapon('thunder',w);const n=w.lv+1+(w.evo?3:0),dmg=(25+10*w.lv)*(w.evo?1.5:1);
-    for(let i=0;i<n;i++){const e=vis[Math.floor(Math.random()*vis.length)];const x=e.x,y=e.y;hurt(e,dmg);G.fx.push({k:'bolt',x,y,life:.25,T:.25,seed:Math.random()});
-      if(w.evo){for(const o of G.en){if(o.dead||o===e)continue;if((o.x-x)**2+(o.y-y)**2<(45*S.area)**2)hurt(o,dmg*.5)}}}sfx('zap');}
+    for(let i=0;i<n;i++){const e=vis[Math.floor(Math.random()*vis.length)];const x=e.x,y=e.y;hurt(e,dmg);if(!e.dead)e.thunderStun=Math.max(e.thunderStun||0,G.t+.2);G.fx.push({k:'bolt',x,y,life:.25,T:.25,seed:Math.random()});
+      if(w.evo){for(const o of G.en){if(o.dead||o===e)continue;if((o.x-x)**2+(o.y-y)**2<(45*S.area)**2){hurt(o,dmg*.5);if(!o.dead&&!o.festSleeping)o.thunderStun=Math.max(o.thunderStun||0,G.t+.2);}}}}sfx('zap');}
 };
 
 /* ---------- 更新 ---------- */
@@ -954,7 +954,7 @@ function update(dt){
       for(const e of G.en){if(e.dead||e.festSleeping||p.hit.has(e))continue;if((e.x-p.x)**2+(e.y-p.y)**2<(e.r+p.r)**2){p.hit.add(e);hurt(e,p.dmg,p.vx*.25,p.vy*.25);if(--p.pierce<0){p.life=0;break}}}}
     else if(p.k==='bomb'){p.t+=dt;const f=Math.min(1,p.t/p.T);p.x=p.sx+(p.tx-p.sx)*f;p.y=p.sy+(p.ty-p.sy)*f-Math.sin(Math.PI*f)*70;
       if(f>=1){p.life=0;G.fx.push({k:'boom',x:p.tx,y:p.ty,R:p.R,life:.35,T:.35});sfx('boom');G.shake=Math.max(G.shake,.15);
-        for(const e of G.en){if(e.dead)continue;const dx=e.x-p.tx,dy=e.y-p.ty,d=Math.hypot(dx,dy);if(d<p.R+e.r)hurt(e,p.dmg,dx/(d||1)*200,dy/(d||1)*200)}}else p.life=1;}
+        for(const e of G.en){if(e.dead)continue;const dx=e.x-p.tx,dy=e.y-p.ty,d=Math.hypot(dx,dy);if(d<p.R+e.r)hurt(e,p.dmg*(1.2-.65*Math.min(1,d/(p.R+e.r))),dx/(d||1)*200,dy/(d||1)*200)}}else p.life=1;}
     else if(p.k==='ring'){p.spin+=dt*14;if(p.out){p.x+=p.vx*dt;p.y+=p.vy*dt;p.trav+=360*dt;if(p.trav>p.range)p.out=false;p.life=1}
       else{const dx=P.x-p.x,dy=P.y-p.y,d=Math.hypot(dx,dy);p.x+=dx/(d||1)*440*dt;p.y+=dy/(d||1)*440*dt;p.life=d<20?0:1}
       for(const e of G.en){if(e.dead||e.festSleeping||(e.im[p.id]||0)>G.t)continue;if((e.x-p.x)**2+(e.y-p.y)**2<(e.r+p.r)**2){e.im[p.id]=G.t+.3;hurt(e,p.dmg)}}}}
@@ -967,9 +967,10 @@ function update(dt){
     const goal=storyGardenSteer(G.story,e,P),gx=goal.x-e.x,gy=goal.y-e.y,gd=Math.hypot(gx,gy)||1;
     let vx=gx/gd*s,vy=gy/gd*s;if(e.type==='bat'){const w=Math.sin(e.ph*6)*60;vx+=-dy/d*w;vy+=dx/d*w}
     const walkX=e.x,walkY=e.y;
-    const uniqueMove=ddsDullahanMotion(e,P,dt)||!!e.ddsTell?.snowGust||!!e.ddsTell?.marieBeam||ddsSpecterMotion(e,P,dt);
-    if(!uniqueMove&&!e.ddsTell?.closeAlt){e.x+=(vx+e.kx)*dt;e.y+=(vy+e.ky)*dt;}if(e.ddsId)ddsTrackWalk(e,walkX,walkY);const dmp=Math.max(0,1-9*dt);e.kx*=dmp;e.ky*=dmp;
-    if(e.ddsId)ddsAttack(e,P,dt);else if(e.boss){e.cd-=dt;if(e.cd<=0){e.cd=e.midBossShotInterval??2.6;const n=14,o=e.midBossAim&&((e.midBossVolley=(e.midBossVolley??0)+1)%2)?Math.atan2(P.y-e.y,P.x-e.x):rnd(0,TAU);for(let i=0;i<n;i++){const a=o+i/n*TAU;G.eb.push({x:e.x,y:e.y,vx:Math.cos(a)*150,vy:Math.sin(a)*150,r:7,life:5,dmg:e.midBossShotDamage??12})}}}
+    const thunderStopped=(e.thunderStun||0)>G.t;
+    const uniqueMove=thunderStopped?!!(e.ddsTell?.snowGust||e.ddsTell?.marieBeam||(e.ddsId==='dullahan'&&(e.ddsCharge||e.ddsRecover>0||e.ddsTell))||(e.ddsId==='specter'&&(e.ddsSpin||e.ddsSpinRecover>0||e.ddsTell?.specterSpin))):ddsDullahanMotion(e,P,dt)||!!e.ddsTell?.snowGust||!!e.ddsTell?.marieBeam||ddsSpecterMotion(e,P,dt);
+    if(!thunderStopped&&!uniqueMove&&!e.ddsTell?.closeAlt){e.x+=(vx+e.kx)*dt;e.y+=(vy+e.ky)*dt;}if(e.ddsId)ddsTrackWalk(e,walkX,walkY);const dmp=Math.max(0,1-9*dt);e.kx*=dmp;e.ky*=dmp;
+    if(thunderStopped){}else if(e.ddsId)ddsAttack(e,P,dt);else if(e.boss){e.cd-=dt;if(e.cd<=0){e.cd=e.midBossShotInterval??2.6;const n=14,o=e.midBossAim&&((e.midBossVolley=(e.midBossVolley??0)+1)%2)?Math.atan2(P.y-e.y,P.x-e.x):rnd(0,TAU);for(let i=0;i<n;i++){const a=o+i/n*TAU;G.eb.push({x:e.x,y:e.y,vx:Math.cos(a)*150,vy:Math.sin(a)*150,r:7,life:5,dmg:e.midBossShotDamage??12})}}}
     if(!e.boss&&d>VR*1.6){const a=endlessWaveAngle(Math.atan2(dy,dx)+rnd(-.5,.5));e.x=P.x+Math.cos(a)*(VR+30);e.y=P.y+Math.sin(a)*(VR+30)}
     if(G.story)storyKeep(e,walkX,walkY);
     if(!uniqueMove&&d<e.r+P.r&&P.inv<=0)damage(e.dmg*(DIFFICULTIES[G.diff]?.damage??1));}
