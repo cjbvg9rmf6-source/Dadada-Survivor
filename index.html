@@ -180,7 +180,7 @@ h2{font-family:"Dela Gothic One",sans-serif;font-size:32px;line-height:1.05;marg
     <div class="dadada-title-menu"><button class="btn" id="optionsOpen">オプション</button><button class="btn" id="skillOpen">スキルツリー</button><button class="btn" id="howOpen">遊び方</button></div>
     <div class="ddsTitleBtns"><button id="ddsStart" class="btn" type="button">ボスステージ</button><button id="ddsBookOpen" class="btn" type="button">図鑑</button><button id="ddsPracticeOpen" class="btn" type="button">ボス練習</button></div>
     <p class="note" id="best"></p>
-    <p class="note" id="fan-work-notice">非公式の二次創作作品です <span class="title-build" aria-label="バージョン DDS-HOW-FIT-P1">Ver. DDS-HOW-FIT-P1</span></p>
+    <p class="note" id="fan-work-notice">非公式の二次創作作品です <span class="title-build" aria-label="バージョン DDS-TRIPLE-SEAL-P3">Ver. DDS-TRIPLE-SEAL-P3</span></p>
   </div></div>
 </div>
 
@@ -265,14 +265,14 @@ h2{font-family:"Dela Gothic One",sans-serif;font-size:32px;line-height:1.05;marg
 @media (orientation:landscape) and (max-height:425px){#ddsBook .ddsTiles{grid-template-columns:repeat(7,minmax(0,1fr))}#ddsBook .ddsTile{min-height:50px}.ddsPage #ddsStageList{grid-template-columns:repeat(3,minmax(0,1fr))}.ddsPage #ddsStageList .btn{display:flex;flex-direction:column;justify-content:center;line-height:1.1}.ddsPage #ddsStageList .btn span{text-align:center}#title .sub{display:none}#ddsAssistInfo{min-height:50px}#ddsAssistInfo img{width:48px;height:48px}}
 </style>
 <section id="ddsStage" class="screen hidden ddsPage" aria-labelledby="ddsStageHeading"><div class="panel">
-<h2 id="ddsStageHeading">ボスステージ</h2><p class="note">ボスに会うと図鑑登録。倒すとアシスト解禁。</p>
+<h2 id="ddsStageHeading">ボスステージ</h2><p class="note">ボスに会うと図鑑登録。倒すとアシスト・操作キャラ解禁。</p>
 <div id="ddsStageList"><button class="btn" id="ddsStage1" data-dds-level="1" type="button"><b>Lv.1</b><span>デュラハン<small>中ボス5体</small></span></button><button class="btn" id="ddsStage2" data-dds-level="2" type="button"><b>Lv.2</b><span>妖狐 or サキュバス<small>中ボス5体</small></span></button><button class="btn" id="ddsStage3" data-dds-level="3" type="button"><b>Lv.3</b><span>アルカード<small>中ボス8体</small></span></button><button class="btn" id="ddsStage4" data-dds-level="4" type="button"><b>Lv.4</b><span>マスターアルカード<small>セイレーン・駄天使</small></span></button><button class="btn" id="ddsStage5" data-dds-level="5" type="button"><b>Lv.5</b><span>ボスラッシュ<small>全26戦・時間無制限</small></span></button></div><p class="note">Lv.5は時間無制限。全ボス討伐でクリア。</p>
 <div class="runSpeedChoice" role="group" aria-label="ゲーム開始時の速度"><span>速度</span><button type="button" data-run-speed="1" aria-label="1倍速" aria-pressed="true">1×</button><button type="button" data-run-speed="2" aria-label="2倍速" aria-pressed="false">2×</button><button type="button" data-run-speed="4" aria-label="4倍速" aria-pressed="false">4×</button></div><div class="ddsActions"><button id="ddsStageBook" class="btn" type="button">図鑑</button><button id="ddsStageBack" class="btn" type="button">戻る</button></div></div></section>
 <section id="ddsPractice" class="screen hidden ddsPage" aria-labelledby="ddsPracticeHeading"><div class="panel">
 <h2 id="ddsPracticeHeading">ボス練習</h2>
 <label class="ddsPracticeField" for="ddsPracticeSelect">相手</label><select id="ddsPracticeSelect"></select>
 <div id="ddsPracticeInfo" class="note" aria-live="polite"></div>
-<label class="ddsPracticeField" for="ddsPracticeDifficulty">難易度</label><select id="ddsPracticeDifficulty"><option value="easy">やさしい</option><option value="normal" selected>ふつう</option><option value="hard">むずかしい</option></select>
+<div class="practiceRunChoices"><div><label class="ddsPracticeField" for="ddsPracticeDifficulty">難易度</label><select id="ddsPracticeDifficulty"><option value="easy">やさしい</option><option value="normal" selected>ふつう</option><option value="hard">むずかしい</option></select></div><div><span class="ddsPracticeField">操作キャラ</span><button id="practicePlayerPicker" type="button" class="btn playerPickerR">駄天使 ▾</button></div></div>
 <p class="note">すぐ対戦。ザコ敵・時間制限なし。練習用の装備で開始します。記録と解禁は対象外です。</p>
 <div class="ddsActions"><button id="ddsPracticeBack" class="btn" type="button">戻る</button><button id="ddsPracticeGo" class="btn main" type="button">練習開始</button></div></div></section>
 <style>
@@ -288,7 +288,12 @@ h2{font-family:"Dela Gothic One",sans-serif;font-size:32px;line-height:1.05;marg
 <select id="ddsAssistSelect" aria-label="アシスト" class="hidden"></select><div id="assistGridR" role="group" aria-label="キャラクター選択"></div><div id="ddsAssistInfo"></div>
 
 <div class="ddsActions"><button id="ddsAssistGo" class="btn main" type="button">難易度へ</button><button id="ddsAssistBack" class="btn" type="button">戻る</button></div></div></section>
-<style id="ddsBookStableLayout">
+<section id="ddsPlayer" class="screen hidden ddsPage" aria-labelledby="ddsPlayerHeading"><div class="panel">
+<h2 id="ddsPlayerHeading">操作キャラを選ぶ</h2><p id="ddsPlayerLocked" class="note"></p>
+<div id="playerGridR" role="group" aria-label="操作キャラ選択"></div>
+<div id="ddsPlayerInfo" aria-live="polite"></div>
+<div class="ddsActions"><button id="ddsPlayerBack" type="button" class="btn">戻る</button><button id="ddsPlayerGo" class="btn main" type="button">選択完了</button></div>
+</div></section><style id="ddsBookStableLayout">
 /* Same outer geometry for short pages, full pages and details. Never scroll the overlay. */
 #ddsBook{overflow:hidden;overflow-anchor:none;padding-block:calc(env(safe-area-inset-top) + 8px) calc(env(safe-area-inset-bottom) + 8px)}
 #ddsBook>.panel{display:grid;grid-template-rows:1.4em 20px minmax(0,1fr) 44px;gap:7px;align-items:stretch;block-size:min(365px,calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 16px));overflow:hidden}
@@ -398,7 +403,7 @@ h2{font-family:"Dela Gothic One",sans-serif;font-size:32px;line-height:1.05;marg
 <label><input type="radio" name="dada-difficulty" value="easy"><span><strong>やさしい</strong><small>出現数・被ダメージ控えめ</small></span></label>
 <label><input type="radio" name="dada-difficulty" value="normal" checked><span><strong>ふつう</strong><small>これまでと同じ</small></span></label>
 <label><input type="radio" name="dada-difficulty" value="hard"><span><strong>むずかしい</strong><small>出現数・被ダメージ増加</small></span></label>
-</fieldset><div id="survivalAssistBox" class="hidden"><label for="survivalAssistSelect">アシスト</label><select id="survivalAssistSelect" aria-describedby="survivalAssistHint" class="hidden"></select><button type="button" id="assistPickerR" class="btn">アシストを選ぶ ▾</button><p id="survivalAssistHint" class="note" aria-live="polite"></p></div><div class="runSpeedChoice" role="group" aria-label="ゲーム開始時の速度"><span>速度</span><button type="button" data-run-speed="1" aria-label="1倍速" aria-pressed="true">1×</button><button type="button" data-run-speed="2" aria-label="2倍速" aria-pressed="false">2×</button><button type="button" data-run-speed="4" aria-label="4倍速" aria-pressed="false">4×</button></div><button id="beginRun" class="btn main">ゲーム開始</button><button id="difficultyBack" class="btn">戻る</button></div></section>
+</fieldset><div id="survivalAssistBox"><button id="playerPickerR" type="button" class="btn playerPickerR" aria-label="操作キャラを選ぶ">操作：駄天使 ▾</button><div id="ddsAssistChoice"><select id="survivalAssistSelect" aria-label="アシスト" aria-describedby="survivalAssistHint" class="hidden"></select><button type="button" id="assistPickerR" class="btn">アシストを選ぶ ▾</button></div><p id="survivalAssistHint" class="note" aria-live="polite"></p></div><div class="runSpeedChoice" role="group" aria-label="ゲーム開始時の速度"><span>速度</span><button type="button" data-run-speed="1" aria-label="1倍速" aria-pressed="true">1×</button><button type="button" data-run-speed="2" aria-label="2倍速" aria-pressed="false">2×</button><button type="button" data-run-speed="4" aria-label="4倍速" aria-pressed="false">4×</button></div><button id="beginRun" class="btn main">ゲーム開始</button><button id="difficultyBack" class="btn">戻る</button></div></section>
 <section id="titleOptions" class="screen hidden dadaMenu" aria-labelledby="options-heading">
 <div class="panel"><h2 id="options-heading">オプション</h2>
 <label for="seVolume">効果音の音量 <output id="seValue" for="seVolume"></output></label>
@@ -475,7 +480,7 @@ h2{font-family:"Dela Gothic One",sans-serif;font-size:32px;line-height:1.05;marg
 <div id="result" class="screen hidden">
   <div class="panel">
     <h2 id="resTitle" tabindex="-1">ゲームオーバー</h2>
-    <p id="rClearedStage" class="hidden"></p>
+    <p id="rClearedStage" class="hidden"></p><p id="rPlayableUnlocked" class="note hidden" aria-live="polite"></p>
     <p class="note" id="runDifficulty"></p><div class="stats"><div>生存時間<b id="rTime"></b></div><div>レベル<b id="rLv"></b></div><div>撃破数<b id="rKill"></b></div><div>覚醒<b id="rEvo"></b></div></div>
     <div id="rSlots" style="display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin-bottom:8px"></div>
     <div class="result-actions"><button class="btn main hidden" id="storyContinue" type="button">次のステージへ</button><button class="btn main" id="again">もう一度</button>
@@ -573,6 +578,7 @@ function drawBuiltinPlayer(c,x,y,face,t,moving,h,mx=0,my=0,state=''){
 }
 
 function drawPlayer(c,x,y,face,t,moving,h,mx=0,my=0,state=''){
+  if(G?.playerId&&G.playerId!==DDS_DEFAULT_PLAYER){drawUnlockedPlayer(c,G.playerId,x,y,h,ddsDirection(mx,my,0),state==='hurt'?'hit':moving?'move':'idle',t);return;}
   if(drawBuiltinPlayer(c,x,y,face,t,moving,h,mx,my,state))return;
 }
 function drawPrev(){}
@@ -589,7 +595,7 @@ const WEAPONS={
   heart:{name:'ハートショット',g:'心',pair:'might',desc:'近くの敵へツギハギのハートを撃つ',lv:['', '', '弾数＋1・威力アップ・連射アップ', '威力アップ・連射アップ', '弾数＋1・威力アップ・連射アップ・敵2体にヒット', '威力アップ・連射アップ'],evo:'ハートレイン',evoDesc:'5方向へ貫通ハートを高速連射'},
   feather:{name:'羽根サークル',g:'羽',pair:'area',desc:'羽根が周りを回って敵を切る',lv:['', '', '羽根＋1・威力アップ・回転範囲と速度アップ', '羽根＋1・威力アップ・回転範囲と速度アップ', '羽根＋1・威力アップ・回転範囲と速度アップ', '羽根＋1・威力アップ・回転範囲と速度アップ'],evo:'駄天翼の円舞',evoDesc:'大きな羽根8枚が高速回転'},
   skull:{name:'ドクロボム',g:'骨',pair:'cool',desc:'群れへドクロを投げる。爆発の中心ほど高威力',lv:['', '', '爆発範囲が大きく拡大・威力アップ・連射アップ', '同時投げ＋1・範囲と威力アップ・連射アップ', '範囲と威力アップ・連射アップ', '範囲と威力アップ・連射アップ'],evo:'ドクロ大花火',evoDesc:'4発同時・中心ほど高威力の特大爆発'},
-  circle:{name:'ナントカの魔方陣',g:'陣',pair:'hp',desc:'足元の魔法陣が触れた敵を削る',lv:['', '', '範囲と威力アップ', '範囲と威力アップ', '範囲と威力アップ', '範囲と威力アップ'],evo:'すんごい！結界',evoDesc:'範囲拡大・敵を鈍足化・吸収回復'},
+  circle:{name:'ナントカの魔方陣',g:'陣',pair:'hp',maxLv:6,desc:'一重結界が触れた敵を削る',lv:['', '', '一重目発光・範囲と威力アップ', '二重目追加・範囲と威力アップ', '二重目発光・範囲と威力アップ', '三重目追加・範囲と威力アップ', '三重目発光・結界完成'],evo:'すんごい！結界',evoDesc:'三重結界が変色・範囲拡大・敵を鈍足化・吸収回復'},
   ring:{name:'エンジェリング',g:'輪',pair:'speed',desc:'進む方向へ天使の輪を投げる。輪は駄天使のもとへ戻ってくる。',lv:['', '', '飛距離と威力アップ・連射アップ', '同時投げ＋1・飛距離と威力アップ・連射アップ', '飛距離と威力アップ・連射アップ', '飛距離と威力アップ・連射大幅アップ'],evo:'エンゲージリンク',evoDesc:'4方向へ同時に投げる'},
   thunder:{name:'天雷',g:'雷',pair:'magnet',desc:'画面内の敵にランダムで雷を落とし、一瞬動きを止める',lv:['', '', '落雷＋1・威力アップ・連射アップ', '落雷＋1・威力アップ・連射アップ', '落雷＋1・威力アップ・連射アップ', '落雷＋1・威力アップ・連射アップ'],evo:'大震天雷',evoDesc:'落雷+3・周りの敵も感電して一瞬停止'}
 };
@@ -610,8 +616,10 @@ let selectedDiff=Object.hasOwn(DIFFICULTIES,savedDiff)?savedDiff:'normal';
 const bestKey=(diff,key,endless=false)=>(endless?'dada_endless_best':'dada_best')+(diff==='normal'?'':'_'+diff)+key;
 const levelKey=(kind,key,lv)=>kind+':'+key+':'+lv;
 const fileTree=(k,n)=>levelKey('w',k,n);
+const weaponMax=k=>WEAPONS[k].maxLv||5;
+const weaponRanks=k=>[...Array.from({length:weaponMax(k)},(_,i)=>i+1),'evo'];
 const allSkills=[
- ...Object.entries(WEAPONS).flatMap(([k])=>[1,2,3,4,5,'evo'].map(n=>fileTree(k,n))),
+ ...Object.entries(WEAPONS).flatMap(([k])=>weaponRanks(k).map(n=>fileTree(k,n))),
  ...Object.entries(PASSIVES).flatMap(([k])=>[1,2,3,4,5].map(n=>levelKey('p',k,n))),
  'heal'
 ];
@@ -625,7 +633,7 @@ const useWeapon=(k,w)=>revealSkill(fileTree(k,w.evo?'evo':w.lv));
 function revealPassives(){
  for(const k in G.passives)revealSkill(levelKey('p',k,G.passives[k]));
 }
-const menuPages=['title','difficulty','titleOptions','skillTree','howTo','ddsStage','ddsAssist','ddsBook','ddsPractice','storyStagesMenu','storyAreasMenu','storyLandscapeMenu'];
+const menuPages=['title','difficulty','titleOptions','skillTree','howTo','ddsStage','ddsAssist','ddsPlayer','ddsBook','ddsPractice','storyStagesMenu','storyAreasMenu','storyLandscapeMenu'];
 let activeMenu='title',lastTitleControl='start',difficultyFromResult=false,difficultyFromHow=false,selectedEndless=false;
 function menuShow(id,focus){
  activeMenu=id;
@@ -730,8 +738,8 @@ function renderTreeRows(g){
   const h=document.createElement('b');h.textContent=label;const item=document.createElement('span');item.textContent=open?copy:'？？？　未使用';row.append(h,item);list.append(row);
  };
  if(g.kind==='heal'){add('回復','heal','HPを30回復。全武器・補助の強化と全覚醒を終えた後に選べる。');return;}
- for(let lv=1;lv<=5;lv++)add('Lv'+lv,levelKey(g.kind,g.k,lv),g.kind==='w'?(lv===1?g.d.desc:g.d.lv[lv]):g.d.desc);
- if(g.kind==='w')add('覚醒',fileTree(g.k,'evo'),g.d.evo+'：'+g.d.evoDesc+'（Lv5＋'+PASSIVES[g.d.pair].name+'）');
+ for(let lv=1;lv<=(g.kind==='w'?weaponMax(g.k):5);lv++)add('Lv'+lv,levelKey(g.kind,g.k,lv),g.kind==='w'?(lv===1?g.d.desc:g.d.lv[lv]):g.d.desc);
+ if(g.kind==='w')add('覚醒',fileTree(g.k,'evo'),g.d.evo+'：'+g.d.evoDesc+'（Lv'+weaponMax(g.k)+'＋'+PASSIVES[g.d.pair].name+'）');
 }
 $('beginRun').addEventListener('click',()=>{
  const opt=document.querySelector('input[name="dada-difficulty"]:checked');
@@ -776,7 +784,7 @@ function resetControlInput(){
  if(id!==null&&cv.hasPointerCapture?.(id)){try{cv.releasePointerCapture(id)}catch(_){}}
 }
 addEventListener('blur',resetControlInput);
-addEventListener('keydown',e=>{const key=e.key.toLowerCase();if(key==='v'&&G?.state==='play'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();cyclePlaySpeed();return;}keys[key]=true;if(e.key.toLowerCase()==='q'&&!e.repeat)ddsCall();if(e.key==='Escape'&&!e.repeat){if(activeMenu==='storyLandscapeMenu')storyOpenAreas();else if(activeMenu==='storyStagesMenu'||activeMenu==='storyAreasMenu')menuShow('title',activeMenu==='storyStagesMenu'?'start':'areasStart');else if(activeMenu==='ddsStage')menuShow('title','ddsStart');else if(activeMenu==='ddsAssist')ddsGoStages();else if(activeMenu==='ddsBook')$('ddsBookBack').click();else if(activeMenu==='difficulty')backDifficulty();else if(activeMenu==='howTo')menuShow('title','howOpen');else if(activeMenu==='skillTree'){if(selectedTreeGroup)backTreeDetail();else menuShow('title','skillOpen');}else if(activeMenu==='titleOptions')menuShow('title',lastTitleControl);else if(G?.state==='play')pauseGame();else if(G?.state==='pause')resumeGame();}});
+addEventListener('keydown',e=>{const key=e.key.toLowerCase();if(key==='v'&&G?.state==='play'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();cyclePlaySpeed();return;}keys[key]=true;if(e.key.toLowerCase()==='q'&&!e.repeat)ddsCall();if(e.key==='Escape'&&!e.repeat){if(activeMenu==='storyLandscapeMenu')storyOpenAreas();else if(activeMenu==='storyStagesMenu'||activeMenu==='storyAreasMenu')menuShow('title',activeMenu==='storyStagesMenu'?'start':'areasStart');else if(activeMenu==='ddsStage')menuShow('title','ddsStart');else if(activeMenu==='ddsPlayer')closePlayerPicker(false);else if(activeMenu==='ddsAssist')$('ddsAssistBack').click();else if(activeMenu==='ddsBook')$('ddsBookBack').click();else if(activeMenu==='difficulty')backDifficulty();else if(activeMenu==='howTo')menuShow('title','howOpen');else if(activeMenu==='skillTree'){if(selectedTreeGroup)backTreeDetail();else menuShow('title','skillOpen');}else if(activeMenu==='titleOptions')menuShow('title',lastTitleControl);else if(G?.state==='play')pauseGame();else if(G?.state==='pause')resumeGame();}});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
 cv.addEventListener('pointerdown',e=>{if(G?.state!=='play')return;ensureAudio();if(joy.on)return;joy.on=true;joy.id=e.pointerId;joy.ox=joy.x=e.clientX;joy.oy=joy.y=e.clientY;try{cv.setPointerCapture(e.pointerId)}catch(_){}});
 cv.addEventListener('pointermove',e=>{if(joy.on&&e.pointerId===joy.id){joy.x=e.clientX;joy.y=e.clientY}});
@@ -829,7 +837,7 @@ function stepPlay(dt){
 }
 const needXp=lv=>Math.floor(5+lv*4+lv*lv*.5);
 function newGame(){
-  G={t:0,state:'play',playSpeed:startSpeed,diff:ddsEntry?.practiceDifficulty??selectedDiff,endless:selectedEndless&&!ddsEntry,endlessBossAt:180,kills:0,spawnAcc:0,nextElite:70,nextWave:60,bossTimes:[180,360,540],bossN:0,boss:null,banner:null,shake:0,
+  G={t:0,state:'play',playerId:restorePlayer(),newPlayable:[],playSpeed:startSpeed,diff:ddsEntry?.practiceDifficulty??selectedDiff,endless:selectedEndless&&!ddsEntry,endlessBossAt:180,kills:0,spawnAcc:0,nextElite:70,nextWave:60,bossTimes:[180,360,540],bossN:0,boss:null,banner:null,shake:0,
     P:{x:0,y:0,r:14,hp:100,maxHp:100,face:1,inv:0,lv:1,xp:0,next:needXp(1),mx:1,my:0,moving:false,regen:0},
     en:[],pr:[],eb:[],gems:[],items:[],fx:[],txt:[],weapons:{heart:{lv:1,cd:.3,evo:false}},passives:{}};
   hudDirty=true;
@@ -840,7 +848,7 @@ function stats(){const l=k=>G.passives[k]||0;const values={might:1+.12*l('might'
 function viewR(){return Math.hypot(W,H)/2/SC}
 // Endless ring: reserve one genuine escape sector, including random reinforcements.
 function endlessWaveAngle(a){
- const gap=G.endless&&G.waveExit;
+ const gap=(G.endless||G.story?.stage)&&G.waveExit;
  if(!gap||G.t>=gap.until)return a;
  const delta=Math.atan2(Math.sin(a-gap.a),Math.cos(a-gap.a));
  return Math.abs(delta)<gap.half?gap.a+(delta<0?-1:1)*(gap.half+.12):a;
@@ -940,14 +948,14 @@ const WU={
   skull(w,dt){w.cd-=dt;if(w.cd>0)return;w.cd=(2.6-.15*w.lv)*S.cool*(w.evo?.6:1);const P=G.P,n=w.evo?4:(w.lv>=3?2:1),vis=inView();
     useWeapon('skull',w);for(let i=0;i<n;i++){let tx,ty;if(vis.length){const e=vis[Math.floor(Math.random()*vis.length)];tx=e.x;ty=e.y}else{const a=rnd(0,TAU);tx=P.x+Math.cos(a)*150;ty=P.y+Math.sin(a)*150}
       G.pr.push({k:'bomb',sx:P.x,sy:P.y,tx,ty,x:P.x,y:P.y,t:0,T:.55,R:(55+(w.lv>=2?14:0)+4*w.lv)*S.area*(w.evo?1.5:1),dmg:(20+10*w.lv)*(w.evo?1.5:1)})}},
-  circle(w,dt){w.R=(48+10*w.lv)*S.area*(w.evo?1.4:1);w.cd-=dt;if(w.cd>0)return;w.cd=.5;useWeapon('circle',w);const P=G.P;let hit=0;
-    for(const e of G.en){if(e.dead)continue;const dx=e.x-P.x,dy=e.y-P.y;if(dx*dx+dy*dy<(w.R+e.r)**2){hurt(e,(4+3*w.lv)*(w.evo?1.5:1));if(w.evo)e.slow=.6;hit++}}
-    if(w.evo&&hit)P.hp=Math.min(P.maxHp,P.hp+.6);},
-  ring(w,dt){w.cd-=dt;if(w.cd>0)return;w.cd=(2.2-.12*w.lv-(w.lv>=5?.25:0))*S.cool;const P=G.P,n=w.evo?4:(w.lv>=3?2:1),b=Math.atan2(P.my,P.mx);useWeapon('ring',w);
-    for(let i=0;i<n;i++){const a=b+i*TAU/n;G.pr.push({k:'ring',x:P.x,y:P.y,vx:Math.cos(a)*360,vy:Math.sin(a)*360,out:true,trav:0,range:(200+20*w.lv)*S.area,r:15*S.area*(w.evo?1.3:1),dmg:(12+6*w.lv)*(w.evo?1.5:1),id:'r'+(uid++),spin:0})}sfx('shot');},
+  circle(w,dt){const power=Math.min(w.lv,5)+(w.lv>=6&&!w.evo?.25:0);w.R=(48+10*power)*S.area*(w.evo?1.4:1);w.cd-=dt;if(w.cd>0)return;w.cd=w.evo?.34:.5-.025*(power-1);w.pulse=G.t;useWeapon('circle',w);const P=G.P;let hit=0;
+    for(const e of G.en){if(e.dead)continue;const dx=e.x-P.x,dy=e.y-P.y;if(dx*dx+dy*dy<(w.R+e.r)**2){hurt(e,(4+3*power)*(w.evo?1.5:1));if(w.evo)e.slow=.6;hit++}}
+    if(w.evo&&hit)P.hp=Math.min(P.maxHp,P.hp+.6*w.cd/.5);},
+  ring(w,dt){w.cd-=dt;if(w.cd>0)return;w.cd=(2.2-.12*w.lv-(w.lv>=5?.25:0))*S.cool*(w.evo?.74:1);const P=G.P,n=w.evo?4:(w.lv>=3?2:1),b=Math.atan2(P.my,P.mx);useWeapon('ring',w);
+    for(let i=0;i<n;i++){const a=b+i*TAU/n;G.pr.push({k:'ring',x:P.x,y:P.y,vx:Math.cos(a)*360,vy:Math.sin(a)*360,out:true,trav:0,range:(200+20*w.lv)*S.area*(w.evo?1.15:1),r:15*S.area*(w.evo?1.3:1),dmg:(12+6*w.lv)*(w.evo?1.5:1),id:'r'+(uid++),spin:0})}sfx('shot');},
   thunder(w,dt){w.cd-=dt;if(w.cd>0)return;w.cd=(3.2-.2*w.lv)*S.cool*(w.evo?.6:1);const vis=inView();if(!vis.length){w.cd=.3;return}
     useWeapon('thunder',w);const n=w.lv+1+(w.evo?3:0),dmg=(25+10*w.lv)*(w.evo?1.5:1);
-    for(let i=0;i<n;i++){const e=vis[Math.floor(Math.random()*vis.length)];const x=e.x,y=e.y;hurt(e,dmg);if(!e.dead)e.thunderStun=Math.max(e.thunderStun||0,G.t+.2);G.fx.push({k:'bolt',x,y,life:.25,T:.25,seed:Math.random()});
+    for(let i=0;i<n;i++){const e=vis[Math.floor(Math.random()*vis.length)];const x=e.x,y=e.y;hurt(e,dmg);if(!e.dead)e.thunderStun=Math.max(e.thunderStun||0,G.t+.2);G.fx.push({k:'bolt',x,y,life:.25,T:.25,seed:Math.random(),radius:w.evo?45*S.area:0});
       if(w.evo){for(const o of G.en){if(o.dead||o===e)continue;if((o.x-x)**2+(o.y-y)**2<(45*S.area)**2){hurt(o,dmg*.5);if(!o.dead&&!o.festSleeping)o.thunderStun=Math.max(o.thunderStun||0,G.t+.2);}}}}sfx('zap');}
 };
 
@@ -986,7 +994,12 @@ function update(dt){
     const uniqueMove=thunderStopped?!!(e.ddsTell?.snowGust||e.ddsTell?.marieBeam||(e.ddsId==='dullahan'&&(e.ddsCharge||e.ddsRecover>0||e.ddsTell))||(e.ddsId==='specter'&&(e.ddsSpin||e.ddsSpinRecover>0||e.ddsTell?.specterSpin))):ddsDullahanMotion(e,P,dt)||!!e.ddsTell?.snowGust||!!e.ddsTell?.marieBeam||ddsSpecterMotion(e,P,dt);
     if(!thunderStopped&&!uniqueMove&&!e.ddsTell?.closeAlt){e.x+=(vx+e.kx)*dt;e.y+=(vy+e.ky)*dt;}if(e.ddsId)ddsTrackWalk(e,walkX,walkY);const dmp=Math.max(0,1-9*dt);e.kx*=dmp;e.ky*=dmp;
     if(thunderStopped){}else if(e.ddsId)ddsAttack(e,P,dt);else if(e.boss){e.cd-=dt;if(e.cd<=0){e.cd=e.midBossShotInterval??2.6;const n=14,o=e.midBossAim&&((e.midBossVolley=(e.midBossVolley??0)+1)%2)?Math.atan2(P.y-e.y,P.x-e.x):rnd(0,TAU);for(let i=0;i<n;i++){const a=o+i/n*TAU;G.eb.push({x:e.x,y:e.y,vx:Math.cos(a)*150,vy:Math.sin(a)*150,r:7,life:5,dmg:e.midBossShotDamage??12})}}}
-    if(!e.boss&&d>VR*1.6){const a=endlessWaveAngle(Math.atan2(dy,dx)+rnd(-.5,.5));e.x=P.x+Math.cos(a)*(VR+30);e.y=P.y+Math.sin(a)*(VR+30)}
+    if(!e.boss&&d>VR*1.6){
+      const a=endlessWaveAngle(Math.atan2(dy,dx)+rnd(-.5,.5));
+      if(G.story?.stage&&G.waveExit&&G.t<G.waveExit.until){
+       const q=storyWavePoint(G.story,a,Math.max(180,VR+30),e.r,G.waveExit);if(q){e.x=q.x;e.y=q.y;}
+      }else{e.x=P.x+Math.cos(a)*(VR+30);e.y=P.y+Math.sin(a)*(VR+30)}
+    }
     if(G.story)storyKeep(e,walkX,walkY);
     if(!uniqueMove&&d<e.r+P.r&&P.inv<=0)damage(e.dmg*(DIFFICULTIES[G.diff]?.damage??1));}
   // 敵同士の押し合い（グリッド）
@@ -1022,7 +1035,7 @@ function gainXp(v){const P=G.P;P.xp+=v;let up=0;while(P.xp>=P.next){P.xp-=P.next
 
 /* ---------- レベルアップ ---------- */
 function choices(){const ch=[],evos=[];
-  for(const k in WEAPONS){const w=G.weapons[k];if(!w)ch.push({t:'w',k,lv:1});else if(w.lv<5)ch.push({t:'w',k,lv:w.lv+1});else if(!w.evo&&(G.passives[WEAPONS[k].pair]||0)>=1)evos.push({t:'e',k})}
+  for(const k in WEAPONS){const w=G.weapons[k];if(!w)ch.push({t:'w',k,lv:1});else if(w.lv<weaponMax(k))ch.push({t:'w',k,lv:w.lv+1});else if(!w.evo&&(G.passives[WEAPONS[k].pair]||0)>=1)evos.push({t:'e',k})}
   for(const k in PASSIVES){const l=G.passives[k]||0;if(l<5)ch.push({t:'p',k,lv:l+1})}
   for(let i=ch.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ch[i],ch[j]]=[ch[j],ch[i]]}
   const r=evos.slice(0,1).concat(ch).slice(0,3);return r.length?r:[{t:'heal'}];}
@@ -1032,7 +1045,7 @@ function cardHTML(c,i){
   if(c.t==='heal')return `<button class="card p" data-i="${i}" disabled><span class="ic">${teaCupIcon}</span><span><h3>てぃーたいむ</h3><p>HPを30回復</p></span></button>`;
   if(c.t==='e'){const d=WEAPONS[c.k];return `<button class="card e" data-i="${i}" disabled><span class="ic">${iconHTML(c.t==='e'?'evo':c.t==='w'?'weapon':'passive',c.k,d.g)}</span><span><h3>${d.evo}<small>覚醒！</small></h3><p>${d.evoDesc}</p></span></button>`}
   const d=c.t==='w'?WEAPONS[c.k]:PASSIVES[c.k];const desc=c.t==='w'?(c.lv===1?d.desc:d.lv[c.lv]):d.desc;
-  const pair=c.t==='w'&&c.lv===1?`<br>覚醒条件：Lv5＋「${PASSIVES[d.pair].name}」`:'';
+  const pair=c.t==='w'&&c.lv===1?`<br>覚醒条件：Lv${weaponMax(c.k)}＋「${PASSIVES[d.pair].name}」`:'';
   return `<button class="card ${c.t}" data-i="${i}" disabled><span class="ic">${iconHTML(c.t==='e'?'evo':c.t==='w'?'weapon':'passive',c.k,d.g)}</span><span><h3>${d.name}<small>${c.lv===1?'NEW':'Lv'+c.lv}</small></h3><p>${desc}${pair}</p></span></button>`;}
 let curCh=[];
 function openLevelUp(){G.state='lvl';joy.on=false;joy.id=null;curCh=choices();$('cards').innerHTML=curCh.map(cardHTML).join('');$('lvl').classList.remove('hidden');
@@ -1135,6 +1148,9 @@ function endGame(win,manual=false,preview=false){if(!G||['over','celebrate','end
   const clearedStage=$('rClearedStage'),name=G.won?resultStageName():'';
   clearedStage.textContent=name?'クリア：'+name:'';
   clearedStage.classList.toggle('hidden',!name);
+ const unlocked=G.newPlayable||[],notice=$('rPlayableUnlocked');
+ notice.textContent=unlocked.length?'操作キャラ解放：'+(unlocked.length<=2?unlocked.map(playerLabel).join('・'):unlocked.length+'体'):'';
+ notice.classList.toggle('hidden',!unlocked.length);
   if(name)$('runDifficulty').textContent=DIFFICULTIES[G.diff].label;
   const sec=Math.floor(G.endless?G.t:Math.min(G.t,GOAL)),bs=+(store.get(bestKey(G.diff,'_s',G.endless))||-1),bk=+(store.get(bestKey(G.diff,'_k',G.endless))||0);
   if(!preview&&!z&&!G.story&&(sec>bs||(sec===bs&&G.kills>bk))){store.set(bestKey(G.diff,'_s',G.endless),sec);store.set(bestKey(G.diff,'_k',G.endless),G.kills);store.set(bestKey(G.diff,'',G.endless),fmt(sec)+'・撃破'+G.kills+'・Lv'+G.P.lv)}
@@ -1182,12 +1198,12 @@ function gravePropAt(gx,gy,omitFences){
  const [key,w,hgt,oy]=props;
  return {id:gx+':'+gy,key,x,y,w,hgt,oy};
 }
-function storyGraveObstacles(m){
- const r=[],hw=m.width/2,hh=m.height/2,C=GRAVE_PROP_CELL;
- for(let gx=Math.floor(-hw/C);gx<=Math.ceil(hw/C);gx++)for(let gy=Math.floor(-hh/C);gy<=Math.ceil(hh/C);gy++){
+function storyGraveObstacles(m,cx=0,cy=0){
+ const r=[],hw=m.infiniteYard?Math.max(1250,viewR()*2):m.width/2,hh=m.infiniteYard?Math.max(1250,viewR()*2):m.height/2,C=GRAVE_PROP_CELL;
+ for(let gx=Math.floor((cx-hw)/C);gx<=Math.ceil((cx+hw)/C);gx++)for(let gy=Math.floor((cy-hh)/C);gy<=Math.ceil((cy+hh)/C);gy++){
   // The live story yard deliberately omits the decorative fences. Only visible gravestones get hitboxes.
   const p=gravePropAt(gx,gy,true);if(!p||!['prop_tomb','prop_cross'].includes(p.key))continue;
-  if(Math.hypot(p.x,p.y)<130||Math.abs(p.x)>hw-92||Math.abs(p.y)>hh-92)continue;
+  if(Math.hypot(p.x,p.y)<130||(!m.infiniteYard&&(Math.abs(p.x)>hw-92||Math.abs(p.y)>hh-92)))continue;
   // Fit the solid footprint to the image's opaque stone plinth, rather than to its whole sprite rectangle.
   const half=p.key==='prop_tomb'?20:13.5,low=p.key==='prop_tomb'?9:10,high=p.key==='prop_tomb'?18:23;
   const b={id:p.id,x0:p.x-half,x1:p.x+half,y0:p.y+low,y1:p.y+high};
@@ -1195,6 +1211,10 @@ function storyGraveObstacles(m){
   r.push(b);
  }
  return r;
+}
+function storyRefreshGraves(m,p){
+ const gx=Math.floor(p.x/GRAVE_PROP_CELL),gy=Math.floor(p.y/GRAVE_PROP_CELL),key=gx+':'+gy;
+ if(m.graveKey!==key){m.graveKey=key;m.tables=storyGraveObstacles(m,gx*GRAVE_PROP_CELL,gy*GRAVE_PROP_CELL);}
 }
 function drawBg(cx,cy,c=ctx,xr=W/2/SC,yr=H/2/SC,omitFences=false){
   const TILE=420,hw=xr+TILE,hh=yr+TILE;
@@ -1343,24 +1363,32 @@ function drawDatenshiHalo(c,x,y,r,angle,lv=1,evo=false){
 }
 
 function fxDraw(k,x,y,w,h,frame=0,n=1,angle=0){const im=FX_ART[k];if(!im||!im.complete||!im.naturalWidth)return false;const fw=im.naturalWidth/n;ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.drawImage(im,fw*(frame%n),0,fw,im.naturalHeight,-w/2,-h/2,w,h);ctx.restore();return true;}
+function sealLayers(weapon){
+  const lv=Math.max(1,Math.min(6,weapon.lv||1));
+  const bands=weapon.evo?3:Math.ceil(lv/2);
+  return Array.from({length:bands},(_,i)=>({lit:!!weapon.evo||lv>=2*(i+1),radiusRatio:1-.17*(bands-1-i)}));
+}
 function drawLayeredSeal(x,y,weapon,t){
-  const level=Math.max(1,Math.min(5,weapon.lv||1)), evolved=!!weapon.evo;
-  const bands=level+(evolved?1:0), R=weapon.R;
-  const inner=R*(1-.075*bands), spacing=(R-inner)/bands;
+  const layers=sealLayers(weapon),R=weapon.R,evo=!!weapon.evo;
   ctx.save();ctx.translate(x,y);ctx.rotate(t*.12);
-  const glow=evolved?'#ff66de':'#44ff94', core=evolved?'#ffe1fa':'#caffdc';
-  ctx.strokeStyle=glow;ctx.fillStyle=evolved?'rgba(218,78,210,.045)':'rgba(54,245,129,.035)';
+  ctx.fillStyle=evo?'rgba(218,78,210,.045)':'rgba(54,245,129,.035)';
   ctx.beginPath();ctx.arc(0,0,R,0,TAU);ctx.fill();
   function ring(r){ctx.beginPath();ctx.arc(0,0,r,0,TAU);ctx.stroke();}
-  function star(){const order=[0,2,5,3,1,4,0];ctx.beginPath();order.forEach((k,i)=>{const a=k*TAU/6-Math.PI/2;ctx[i?'lineTo':'moveTo'](Math.cos(a)*inner,Math.sin(a)*inner)});ctx.stroke();}
-  ctx.lineWidth=3;ctx.globalAlpha=.22;for(let i=0;i<=bands;i++)ring(inner+i*spacing);star();
-  ctx.globalAlpha=.9;ctx.strokeStyle=core;ctx.lineWidth=1.1;for(let i=0;i<=bands;i++)ring(inner+i*spacing);star();
-  // Small original rune-like marks, one row in each additional band.
-  ctx.lineWidth=.85;ctx.lineCap='round';
-  for(let j=0;j<bands;j++){const r=inner+(j+.5)*spacing, count=18+j*2, z=Math.min(spacing*.65,5);
-    for(let k=0;k<count;k++){ctx.save();ctx.rotate(k*TAU/count+(j%2)*.12);ctx.translate(0,-r);ctx.beginPath();
-      switch((k+j*3)%5){case 0:ctx.moveTo(-z*.4,-z/2);ctx.lineTo(z*.4,0);ctx.lineTo(-z*.4,z/2);break;case 1:ctx.moveTo(0,-z/2);ctx.lineTo(0,z/2);ctx.moveTo(-z*.4,-z*.2);ctx.lineTo(z*.4,-z*.2);break;case 2:ctx.moveTo(-z*.4,-z/2);ctx.lineTo(-z*.4,z/2);ctx.lineTo(z*.4,z/2);break;case 3:ctx.moveTo(-z*.4,-z/2);ctx.lineTo(z*.4,-z/2);ctx.lineTo(0,z/2);break;default:ctx.moveTo(-z*.4,0);ctx.lineTo(0,-z/2);ctx.lineTo(z*.4,0);ctx.lineTo(0,z/2);ctx.closePath();}ctx.stroke();ctx.restore();}
-  }ctx.restore();
+  const inner=layers[0].radiusRatio*R*.92;
+  ctx.strokeStyle=evo?'#ee99ef':'#81bb9d';ctx.globalAlpha=.72;ctx.lineWidth=1.2;
+  const order=[0,2,5,3,1,4,0];ctx.beginPath();order.forEach((k,i)=>{const a=k*TAU/6-Math.PI/2;ctx[i?'lineTo':'moveTo'](Math.cos(a)*inner,Math.sin(a)*inner)});ctx.stroke();
+  for(const [i,l] of layers.entries()){
+    const r=l.radiusRatio*R;
+    if(l.lit){
+      ctx.shadowBlur=10;ctx.shadowColor=evo?'#ff66de':'#31ff88';
+      ctx.globalAlpha=.65+.12*Math.sin(t*5+i);ctx.strokeStyle=ctx.shadowColor;ctx.lineWidth=6;ring(r);
+      ctx.shadowBlur=0;ctx.globalAlpha=1;ctx.strokeStyle=evo?'#ffe0ff':'#caffce';ctx.lineWidth=2.5;ring(r);
+    }else{ctx.globalAlpha=.75;ctx.strokeStyle='#77a88d';ctx.lineWidth=3;ring(r);}
+    ctx.globalAlpha=l.lit?.95:.6;ctx.strokeStyle=evo?'#ffd7fb':l.lit?'#95ffb0':'#91ae9d';ctx.lineWidth=.85;
+    const z=Math.min(4,R*.04),count=18+i*2;
+    for(let k=0;k<count;k++){ctx.save();ctx.rotate(k*TAU/count+(i%2)*.12);ctx.translate(0,-r+z*1.7);ctx.beginPath();ctx.moveTo(-z*.4,-z/2);ctx.lineTo(0,z/2);ctx.lineTo(z*.4,-z/2);ctx.stroke();ctx.restore();}
+  }
+  ctx.restore();
 }
 
 const CLEAR_HOVER_SIZE=320,CLEAR_HOVER_STEPS=16,CLEAR_HOVER_PERIOD=.89;
@@ -1469,6 +1497,9 @@ function drawClearScene(){
       ctx.fillRect(hx-1,hy-4,2,8);ctx.fillRect(hx-4,hy-1,8,2);
     }
   }
+  if(G.playerId&&G.playerId!==DDS_DEFAULT_PLAYER){
+    drawUnlockedPlayer(ctx,G.playerId,x,y,Math.min(size*.62,180),0,'idle',reduce?0:t,true);ctx.restore();return;
+  }
   const pose=clearScenePose(t,reduce);
   const ready=pose.complete&&pose.naturalWidth>0;
   if(ready){
@@ -1494,7 +1525,7 @@ function render(dt,now){
   const camera=fit+(SC-fit)*u*u*(3-2*u);
   // Only the bounded rectangular campaign boss arenas need edge framing.
   // Preserve simulation, zoom and the player's relative touch controls.
-  if(P&&G.story?.stage?.boss&&G.story.stage.n!==100&&!intro&&!G.dds?.practice){
+  if(P&&G.story?.stage?.boss&&G.story.stage.n!==100&&!G.story.infiniteYard&&!intro&&!G.dds?.practice){
     const frame=(p,arena,view,limit)=>{
       const room=Math.max(0,(arena-view)/2);
       const desired=clamp(p,-room,room);
@@ -1510,19 +1541,20 @@ function render(dt,now){
   if(G?.dds&&!G.story){ctx.fillStyle=['','#8862ff14','#56def318','#be537920','#6a70ec27','#ce4c5828'][G.dds.level];ctx.fillRect(cx-W/(2*SC)-10,cy-H/(2*SC)-10,W/SC+20,H/SC+20);}
   if(G){const t=G.t+(G.endingVisualTime||0);
     const ci=G.weapons.circle;if(ci&&ci.R)drawLayeredSeal(P.x,P.y,ci,t);
+    const fw=G.weapons.feather;if(fw&&fw.pts?.length&&fw.lv>=2){const R=Math.hypot(fw.pts[0].x-P.x,fw.pts[0].y-P.y),n=fw.pts.length;ctx.save();ctx.strokeStyle=fw.evo?'#ffb1e6':'#fff4d2';ctx.lineWidth=1.1+.3*fw.lv;ctx.globalAlpha=.08+.035*fw.lv;ctx.beginPath();ctx.arc(P.x,P.y,R,0,TAU);ctx.stroke();ctx.globalAlpha=.15+.025*fw.lv;for(let j=0;j<n;j++){const a=fw.pts[j].a;ctx.beginPath();ctx.arc(P.x,P.y,R,a-.18-.03*fw.lv,a);ctx.stroke()}ctx.restore()}
     for(const g of G.gems){const key=g.v>=20?'gem_large':g.v>=5?'gem_medium':'gem_small';const im=IMG[key],size=g.v>=20?20:g.v>=5?16:12;if(im&&im.naturalWidth)ctx.drawImage(im,g.x-size/2,g.y-size/2,size,size);else{ctx.fillStyle=g.v>=20?'#ff5fae':g.v>=5?'#6ff2d0':'#8fb3ff';const s=g.v>=20?8:g.v>=5?6:4.5;ctx.beginPath();ctx.moveTo(g.x,g.y-s);ctx.lineTo(g.x+s*.7,g.y);ctx.lineTo(g.x,g.y+s);ctx.lineTo(g.x-s*.7,g.y);ctx.fill();}}
     for(const it of G.items){const b=Math.sin(t*4)*3,im=IMG[it.k==='heart'?'heart_item':'magnet_item'];if(im&&im.naturalWidth){const size=it.k==='heart'?26:30;ctx.drawImage(im,it.x-size/2,it.y+b-size/2,size,size)}else if(it.k==='heart'){ctx.fillStyle='#ff5f7a';heartPath(ctx,it.x,it.y+b,11);ctx.fill()}else{ctx.strokeStyle='#ff5f7a';ctx.lineWidth=6;ctx.beginPath();ctx.arc(it.x,it.y+b,9,Math.PI,0);ctx.stroke();ctx.fillStyle='#ddd';ctx.fillRect(it.x-12,it.y+b,6,5);ctx.fillRect(it.x+6,it.y+b,6,5)}}
     // The Festival opening is an overview: paint large silhouettes first so smaller bosses remain visible.
     const openingEnemies=G.story?.festivalIntro?[...G.en].sort((a,b)=>ddsIntroSpriteArea(b)-ddsIntroSpriteArea(a)):G.en;
     for(const e of openingEnemies){if(e.ddsId){ddsEnemyTell(ctx,e);ddsDrawEnemy(e);}else dEnemy(e);}ddsDrawFalls();ddsDrawAssist();
-    for(const p of G.pr){if(p.k==='heart'){const hw=G.weapons.heart||{lv:1,evo:false}, lv=Math.max(1,hw.lv||1), evo=!!(p.evo||hw.evo), ang=Math.atan2(p.vy,p.vx)+Math.PI/2, sz=p.r*2.8*(1+.06*(lv-1)+(evo?.12:0));ctx.save();ctx.globalAlpha=.08+.03*lv;ctx.fillStyle=evo?'#ff8fd0':'#ff6ab0';ctx.beginPath();ctx.arc(p.x,p.y,sz*(.34+.03*lv),0,TAU);ctx.fill();ctx.restore();if(lv>=3){for(let i=0;i<Math.min(3,lv-2+(evo?1:0));i++){const aa=ang+Math.sin(t*10+i)*.8, rr=7+i*4;ctx.globalAlpha=.22;ctx.fillStyle=evo?'#ffd8f3':'#ffc1db';heartPath(ctx,p.x-Math.cos(ang)*rr+Math.cos(aa)*rr*.6,p.y-Math.sin(ang)*rr+Math.sin(aa)*rr*.6,Math.max(3,p.r*.34));ctx.fill();ctx.globalAlpha=1;}}if(fxDraw(evo?'heart_evo':'heart',p.x,p.y,sz,sz,0,1,ang))continue;ctx.fillStyle='#ff5fae';heartPath(ctx,p.x,p.y,p.r*1.15*(1+.04*(lv-1)));ctx.fill();ctx.strokeStyle='#5a1240';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(p.x-p.r*.3,p.y-p.r*.4);ctx.lineTo(p.x+p.r*.1,p.y+p.r*.4);ctx.stroke()}
-      else if(p.k==='bomb'){const sw=G.weapons.skull||{lv:1,evo:false}, lv=Math.max(1,sw.lv||1), evo=!!sw.evo, scale=1+.08*(lv-1)+(evo?.2:0);ctx.save();ctx.globalAlpha=.12+.03*lv;ctx.fillStyle=evo?'#ffb3e6':'#ff93c9';ctx.beginPath();ctx.arc(p.x,p.y,12*scale,0,TAU);ctx.fill();ctx.restore();if(!fxDraw('skull',p.x,p.y,24*scale,24*scale,Math.floor(t*8),2)){ctx.fillStyle='#efe6cf';ctx.beginPath();ctx.arc(p.x,p.y,8*scale,0,TAU);ctx.fill();ctx.fillStyle='#24122f';ctx.fillRect(p.x-4*scale,p.y-2*scale,3*scale,3*scale);ctx.fillRect(p.x+1*scale,p.y-2*scale,3*scale,3*scale);}const rings=Math.min(3,1+Math.floor((lv-1)/2)+(evo?1:0));for(let i=0;i<rings;i++){ctx.globalAlpha=.45-i*.12;ctx.strokeStyle=evo?'rgba(255,170,230,.75)':'rgba(255,95,174,.45)';ctx.setLineDash([4+i*2,4]);ctx.beginPath();ctx.arc(p.tx,p.ty,p.R*(1+i*.22),0,TAU);ctx.stroke();}ctx.setLineDash([]);ctx.globalAlpha=1}
-      else if(p.k==='ring'){const rw=G.weapons.ring||{lv:1,evo:false};drawDatenshiHalo(ctx,p.x,p.y,p.r*(1+.03*((rw.lv||1)-1)),p.spin,rw.lv||1,!!rw.evo)}}
+    for(const p of G.pr){if(p.k==='heart'){const hw=G.weapons.heart||{lv:1,evo:false}, lv=Math.max(1,hw.lv||1), evo=!!(p.evo||hw.evo), ang=Math.atan2(p.vy,p.vx)+Math.PI/2, sz=p.r*2.8*(1+.06*(lv-1)+(evo?.12:0));ctx.save();ctx.globalAlpha=.08+.03*lv;ctx.fillStyle=evo?'#ff8fd0':'#ff6ab0';ctx.beginPath();ctx.arc(p.x,p.y,sz*(.34+.03*lv),0,TAU);ctx.fill();ctx.restore();if(lv>=2){ctx.save();const mag=Math.hypot(p.vx,p.vy)||1,dx=p.vx/mag,dy=p.vy/mag;ctx.strokeStyle=evo?'#ffd7ef':'#ff8fc6';ctx.lineCap='round';ctx.globalAlpha=.15+.055*lv;ctx.lineWidth=1+lv*.45;ctx.beginPath();ctx.moveTo(p.x-dx*(p.r+3),p.y-dy*(p.r+3));ctx.lineTo(p.x-dx*(p.r+7+lv*5),p.y-dy*(p.r+7+lv*5));ctx.stroke();ctx.restore();for(let i=0;i<Math.min(4,Math.max(0,lv-2)+(evo?2:0));i++){const aa=ang+Math.sin(t*10+i)*.8, rr=7+i*4;ctx.globalAlpha=.22;ctx.fillStyle=evo?'#ffd8f3':'#ffc1db';heartPath(ctx,p.x-Math.cos(ang)*rr+Math.cos(aa)*rr*.6,p.y-Math.sin(ang)*rr+Math.sin(aa)*rr*.6,Math.max(3,p.r*.34));ctx.fill();ctx.globalAlpha=1;}}if(fxDraw(evo?'heart_evo':'heart',p.x,p.y,sz,sz,0,1,ang))continue;ctx.fillStyle='#ff5fae';heartPath(ctx,p.x,p.y,p.r*1.15*(1+.04*(lv-1)));ctx.fill();ctx.strokeStyle='#5a1240';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(p.x-p.r*.3,p.y-p.r*.4);ctx.lineTo(p.x+p.r*.1,p.y+p.r*.4);ctx.stroke()}
+      else if(p.k==='bomb'){const sw=G.weapons.skull||{lv:1,evo:false}, lv=Math.max(1,sw.lv||1), evo=!!sw.evo, scale=1+.08*(lv-1)+(evo?.2:0);ctx.save();ctx.globalAlpha=.12+.03*lv;ctx.fillStyle=evo?'#ffb3e6':'#ff93c9';ctx.beginPath();ctx.arc(p.x,p.y,12*scale,0,TAU);ctx.fill();ctx.restore();if(!fxDraw('skull',p.x,p.y,24*scale,24*scale,Math.floor(t*8),2)){ctx.fillStyle='#efe6cf';ctx.beginPath();ctx.arc(p.x,p.y,8*scale,0,TAU);ctx.fill();ctx.fillStyle='#24122f';ctx.fillRect(p.x-4*scale,p.y-2*scale,3*scale,3*scale);ctx.fillRect(p.x+1*scale,p.y-2*scale,3*scale,3*scale);}const rings=Math.min(3,1+Math.floor((lv-1)/2)+(evo?1:0));for(let i=0;i<rings;i++){ctx.globalAlpha=.45-i*.12;ctx.strokeStyle=evo?'rgba(255,170,230,.75)':'rgba(255,95,174,.45)';ctx.setLineDash([4+i*2,4]);ctx.beginPath();ctx.arc(p.tx,p.ty,p.R*(1-i*.24),0,TAU);ctx.stroke();}ctx.setLineDash([]);ctx.globalAlpha=1}
+      else if(p.k==='ring'){const rw=G.weapons.ring||{lv:1,evo:false};if(rw.lv>=2){const dx=p.out?p.vx:P.x-p.x,dy=p.out?p.vy:P.y-p.y,len=Math.hypot(dx,dy)||1,n=Math.min(4,rw.lv-1+(rw.evo?1:0));ctx.save();ctx.strokeStyle=rw.evo?'#ffc2f0':'#f6eec8';for(let j=n;j>=1;j--){ctx.globalAlpha=(.22+.035*rw.lv)*(1-j/(n+1));ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(p.x-dx/len*j*p.r*.78,p.y-dy/len*j*p.r*.78,p.r*(.9-j*.12),p.spin-j*.35,p.spin+Math.PI*1.4-j*.35);ctx.stroke()}ctx.restore()}drawDatenshiHalo(ctx,p.x,p.y,p.r*(1+.03*((rw.lv||1)-1)),p.spin,rw.lv||1,!!rw.evo)}}
     const fe=G.weapons.feather;if(fe&&fe.pts){for(const q of fe.pts){ctx.save();ctx.translate(q.x,q.y);ctx.rotate(q.a+Math.PI/2);const lv=Math.max(1,fe.lv||1), s=(fe.evo?1.5:1)*S.area*(1+.05*(lv-1));if(lv>=2){ctx.globalAlpha=.12+.03*lv;ctx.fillStyle=fe.evo?'#ff9ae6':'#fff3cf';ctx.beginPath();ctx.ellipse(0,0,10*s,18*s,0,0,TAU);ctx.fill();ctx.globalAlpha=1;}if(fxDraw(fe.evo?'feather_evo':'feather',0,0,30*s,30*s)){if(lv>=4||fe.evo){ctx.strokeStyle=fe.evo?'rgba(255,160,234,.8)':'rgba(255,244,210,.75)';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(0,-18*s);ctx.lineTo(0,18*s);ctx.stroke();}ctx.restore();continue;}
       ctx.fillStyle=fe.evo?'#3a2250':'#f5efe2';ctx.beginPath();ctx.ellipse(0,0,5*s,13*s,0,0,TAU);ctx.fill();ctx.strokeStyle=fe.evo?'#ff5fae':'#b9a6d3';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(0,-12*s);ctx.lineTo(0,13*s);ctx.stroke();ctx.restore()}}
     for(const f of G.fx){if(f.k==='p'){ctx.globalAlpha=clamp(f.life*2,0,1);ctx.fillStyle=f.col;if(!fxDraw('hit',f.x,f.y,10,10,Math.min(2,Math.floor((.6-f.life)*5)),3))ctx.fillRect(f.x-2,f.y-2,4,4)}
-      else if(f.k==='boom'){const bw=G.weapons.skull||{lv:1,evo:false}, lv=Math.max(1,bw.lv||1), evo=!!bw.evo, k=1-f.life/f.T, boomScale=1+.08*(lv-1)+(evo?.18:0);ctx.globalAlpha=1-k;if(fxDraw('boom',f.x,f.y,f.R*2.3*boomScale,f.R*2.3*boomScale,Math.min(4,Math.floor(k*5)),5)){if(lv>=3||evo){ctx.strokeStyle=evo?'rgba(255,180,236,.9)':'rgba(255,255,255,.85)';ctx.lineWidth=2.2;for(let i=0;i<Math.min(3,1+Math.floor((lv-1)/2)+(evo?1:0));i++){ctx.beginPath();ctx.arc(f.x,f.y,f.R*(.5+.28*i+.8*k),0,TAU);ctx.stroke();}}continue;}ctx.fillStyle='#ff9ad0';ctx.beginPath();ctx.arc(f.x,f.y,f.R*(.4+.6*k)*boomScale,0,TAU);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.stroke()}
-      else if(f.k==='bolt'){const tw=G.weapons.thunder||{lv:1,evo:false}, lv=Math.max(1,tw.lv||1), evo=!!tw.evo;ctx.globalAlpha=f.life/f.T;const bh=H/SC*.6, w=Math.max(42,bh/4)*(1+.06*(lv-1)+(evo?.12:0));if(fxDraw('bolt',f.x,f.y-bh/2,w,bh,Math.min(2,Math.floor((1-f.life/f.T)*3)),3)){if(lv>=3||evo){ctx.strokeStyle=evo?'rgba(255,185,120,.8)':'rgba(255,246,168,.75)';ctx.lineWidth=2;for(let i=0;i<Math.min(3,Math.floor((lv-1)/2)+(evo?1:0));i++){const ox=(i-(Math.min(3,Math.floor((lv-1)/2)+(evo?1:0))-1)/2)*16;ctx.beginPath();ctx.moveTo(f.x+ox,f.y-bh*.42);ctx.lineTo(f.x+ox*0.4,f.y-bh*.15);ctx.lineTo(f.x+ox*0.8,f.y);ctx.stroke();}}continue;}ctx.strokeStyle='#fff6a8';ctx.lineWidth=4;ctx.beginPath();let yy=f.y-H/SC*.6,xx=f.x;ctx.moveTo(xx,yy);let s=f.seed;while(yy<f.y){yy+=24;s=(s*9301+49297)%233280/233280;xx=f.x+(s-.5)*26;ctx.lineTo(xx,Math.min(yy,f.y))}ctx.stroke();ctx.fillStyle='#fff6a8';ctx.beginPath();ctx.arc(f.x,f.y,10,0,TAU);ctx.fill()}}
+      else if(f.k==='boom'){const bw=G.weapons.skull||{lv:1,evo:false}, lv=Math.max(1,bw.lv||1), evo=!!bw.evo, k=1-f.life/f.T, boomScale=1+.08*(lv-1)+(evo?.18:0);ctx.globalAlpha=1-k;if(fxDraw('boom',f.x,f.y,f.R*2,f.R*2,Math.min(4,Math.floor(k*5)),5)){if(lv>=3||evo){ctx.strokeStyle=evo?'rgba(255,180,236,.9)':'rgba(255,255,255,.85)';ctx.lineWidth=2.2;for(let i=0;i<Math.min(3,1+Math.floor((lv-1)/2)+(evo?1:0));i++){ctx.beginPath();ctx.arc(f.x,f.y,f.R*Math.min(1,.28+.25*i+.45*k),0,TAU);ctx.stroke();}}continue;}ctx.fillStyle='#ff9ad0';ctx.beginPath();ctx.arc(f.x,f.y,f.R*(.4+.6*k),0,TAU);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.stroke()}
+      else if(f.k==='bolt'){const tw=G.weapons.thunder||{lv:1,evo:false}, lv=Math.max(1,tw.lv||1), evo=!!tw.evo;ctx.globalAlpha=f.life/f.T;if(f.radius){ctx.save();ctx.strokeStyle='#fff1b1';ctx.lineWidth=2.2;ctx.globalAlpha=(f.life/f.T)*.5;ctx.setLineDash([5,4]);ctx.beginPath();ctx.arc(f.x,f.y,f.radius,0,TAU);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha*=.55;ctx.beginPath();ctx.arc(f.x,f.y,f.radius*(1-f.life/f.T),0,TAU);ctx.stroke();ctx.restore()}const bh=H/SC*.6, w=Math.max(42,bh/4)*(1+.06*(lv-1)+(evo?.12:0));if(fxDraw('bolt',f.x,f.y-bh/2,w,bh,Math.min(2,Math.floor((1-f.life/f.T)*3)),3)){if(lv>=3||evo){ctx.strokeStyle=evo?'rgba(255,185,120,.8)':'rgba(255,246,168,.75)';ctx.lineWidth=2;for(let i=0;i<Math.min(3,Math.floor((lv-1)/2)+(evo?1:0));i++){const ox=(i-(Math.min(3,Math.floor((lv-1)/2)+(evo?1:0))-1)/2)*16;ctx.beginPath();ctx.moveTo(f.x+ox,f.y-bh*.42);ctx.lineTo(f.x+ox*0.4,f.y-bh*.15);ctx.lineTo(f.x+ox*0.8,f.y);ctx.stroke();}}continue;}ctx.strokeStyle='#fff6a8';ctx.lineWidth=4;ctx.beginPath();let yy=f.y-H/SC*.6,xx=f.x;ctx.moveTo(xx,yy);let s=f.seed;while(yy<f.y){yy+=24;s=(s*9301+49297)%233280/233280;xx=f.x+(s-.5)*26;ctx.lineTo(xx,Math.min(yy,f.y))}ctx.stroke();ctx.fillStyle='#fff6a8';ctx.beginPath();ctx.arc(f.x,f.y,10,0,TAU);ctx.fill()}}
     ctx.save();
     // Damage numbers cannot overprint the live HUD and boss health meter.
     // Transform each screen-space UI rect into the unchanged world-space camera.
@@ -1674,6 +1706,28 @@ function ddsLoad(){let p={};try{p=JSON.parse(store.get(ddsSaveKey)||'{}')||{};}c
  cleared:new Set([1,2,3,4,5].filter(k=>Array.isArray(p.cleared)&&p.cleared.includes(k)))};}
 let ddsProgress=ddsLoad(),ddsLevel=1,ddsAssist=null,ddsDiff=false,ddsEntry=null,ddsReturn='title',ddsPick=null,ddsPage=0;
 const DDS_ASSIST_PREF='dada_dds_assist_v1';
+const DDS_DEFAULT_PLAYER='datenshi-player',DDS_PLAYER_PREF='dada_dds_player_v1';
+function playerUnlocked(id){return id===DDS_DEFAULT_PLAYER||(ddsIds.includes(id)&&ddsProgress.beaten.has(id));}
+function restorePlayer(){const id=store.get(DDS_PLAYER_PREF);return playerUnlocked(id)?id:DDS_DEFAULT_PLAYER;}
+function playerLabel(id){return id===DDS_DEFAULT_PLAYER?'駄天使（初期）':id==='fallen'?'駄天使（ボス版）':ddsData[id]?.[0]||'駄天使';}
+function recordPlayableUnlock(id){
+ if(!ddsIds.includes(id)||ddsProgress.beaten.has(id)||G?.dds?.practice)return;
+ if(G?.newPlayable&&!G.newPlayable.includes(id))G.newPlayable.push(id);
+}
+function drawUnlockedPlayer(c,id,x,y,h,dir,mode,t,celebration=false){
+ if(id==='festival'){ddsFestDraw(c,x,y,h*1.7,dir,mode,t,true);return;}
+ const ratio=DDS_VISUAL_SIZE.entries[id]?.ratio||1;
+ // Keep the normal player collision radius; fit large bosses to a readable player-sized silhouette.
+ const nominalHeight=celebration?h/Math.max(1,ratio):Math.min(h,h*1.35/ratio);
+ const size=ddsScaledSize(id,nominalHeight),foot=y+h*.43;
+ c.save();c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.ellipse(x,foot,h*.26,h*.08,0,0,TAU);c.fill();
+ const phase=mode==='hit'?Math.max(0,.5-(G?.P?.inv||0)):t;
+ const air=['fallen','fairy','specter','witchBase'].includes(id)?ddsPixelFloat(id,t):null;
+ const base=foot-(air?Math.round(air.height)*size/(1.13*40):0);
+ // Use each existing boss's authored directional costume/pose, not the Datenshi atlas.
+ if(!ddsDrawGothic(c,id,x,base,size,dir,mode))ddsDrawPose(c,id,x,base,size,dir,mode,phase,false,t);
+ c.restore();
+}
 function restoreAssist(){return validAssist(store.get(DDS_ASSIST_PREF));}
 function validAssist(id){return ddsProgress.beaten.has(id)?id:null;}
 function selectAssist(id){
@@ -1701,7 +1755,7 @@ function ddsShowBook(){
  layout.classList.toggle('hidden',!!ddsPick);det.classList.toggle('hidden',!ddsPick);$('ddsBookBack').textContent=ddsPick?'一覧へ':'戻る';
  $('ddsBookHeading').textContent=ddsPick?ddsData[ddsPick][0]:'DDS版ゴーストリック図鑑';
  det.classList.toggle('ddsFestivalDetail',ddsPick==='festival');
- if(ddsPick){const d=ddsData[ddsPick],fest=ddsPick==='festival';det.innerHTML='<div class="ddsMotionLook"><canvas id="ddsPreview" width="'+(fest?340:148)+'" height="'+(fest?214:116)+'" role="img" aria-label="'+(fest?'ゴーストリック25体が集まるフェスティバル':d[0]+'のアニメーション')+'"></canvas><button class="ddsPose" type="button" id="ddsTurn">向き：<span id="ddsDirName">下</span> ↻</button></div><div id="ddsMotionBtns" role="group" aria-label="モーション">'+ddsBookMotionChoices(ddsPick).map(([k,v])=>'<button type="button" class="ddsPose" data-dds-pose="'+k+'" aria-pressed="'+(k==='idle')+'">'+v+'</button>').join('')+'</div><p class="note">'+ddsClassification(ddsPick)+' ・ '+(ddsProgress.beaten.has(ddsPick)?'討伐済み・アシスト解禁':'遭遇済み・討伐でアシスト解禁')+'</p><strong>'+d[3]+'</strong><p>'+d[4]+'：'+d[5]+'</p>';ddsBookAnim(ddsPick);return;}
+ if(ddsPick){const d=ddsData[ddsPick],fest=ddsPick==='festival';det.innerHTML='<div class="ddsMotionLook"><canvas id="ddsPreview" width="'+(fest?340:148)+'" height="'+(fest?214:116)+'" role="img" aria-label="'+(fest?'ゴーストリック25体が集まるフェスティバル':d[0]+'のアニメーション')+'"></canvas><button class="ddsPose" type="button" id="ddsTurn">向き：<span id="ddsDirName">下</span> ↻</button></div><div id="ddsMotionBtns" role="group" aria-label="モーション">'+ddsBookMotionChoices(ddsPick).map(([k,v])=>'<button type="button" class="ddsPose" data-dds-pose="'+k+'" aria-pressed="'+(k==='idle')+'">'+v+'</button>').join('')+'</div><p class="note">'+ddsClassification(ddsPick)+' ・ '+(ddsProgress.beaten.has(ddsPick)?'討伐済み・アシスト・操作キャラ解禁':'遭遇済み・討伐でアシスト・操作キャラ解禁')+'</p><strong>'+d[3]+'</strong><p>'+d[4]+'：'+d[5]+'</p>';ddsBookAnim(ddsPick);return;}
  $('ddsCount').textContent=ddsProgress.seen.size+' / '+ddsIds.length+' 登録';
  layout.innerHTML=ids.map((k,i)=>ddsProgress.seen.has(k)?'<button class="ddsTile" data-dds-book="'+k+'" aria-label="'+ddsData[k][0]+'">'+ddsImg(k)+'<span>'+ddsData[k][0]+'</span></button>':'<span class="ddsTile ddsLocked" aria-label="未遭遇 '+(i+1)+'">？</span>').join('');
 }
@@ -1720,7 +1774,7 @@ function ddsAssistState(){return G?.dds??G?.support;}
 function refreshSurvivalAssist(){
  const box=$('survivalAssistBox'),select=$('survivalAssistSelect'),hint=$('survivalAssistHint');
  const show=ddsEntry?.origin?storyGate(4):!ddsEntry;
- box.classList.toggle('hidden',!show);
+ box.classList.remove('hidden');$('ddsAssistChoice').classList.toggle('hidden',!show);hint.classList.toggle('hidden',!show);refreshPlayerPickers();
  if(!show)return;
  survivalAssist=restoreAssist();
  select.innerHTML='<option value="">アシストなし</option>'+ddsIds.filter(id=>ddsProgress.beaten.has(id)).map(id=>'<option value="'+id+'">'+ddsData[id][0]+'</option>').join('');
@@ -1733,7 +1787,7 @@ function openBossPractice(){
  const s=$('ddsPracticeSelect');
  s.innerHTML=ddsBookPages.map(([rank,ids])=>'<optgroup label="'+rank+'">'+ids.map(id=>'<option value="'+id+'">'+ddsData[id][0]+'</option>').join('')+'</optgroup>').join('');
  s.value=practiceBoss;$('ddsPracticeDifficulty').value=practiceDifficulty;
- updatePracticeInfo();menuShow('ddsPractice','ddsPracticeSelect');
+ updatePracticeInfo();refreshPlayerPickers();menuShow('ddsPractice','ddsPracticeSelect');
 }
 function updatePracticeInfo(){
  $('ddsPracticeInfo').textContent=practiceBoss==='festival'?'ゴーストリック25体との集合戦':ddsClassification(practiceBoss)+' ・ '+ddsData[practiceBoss][0];
@@ -1828,10 +1882,10 @@ function ddsFestivalDefeat(e){
  if(!z.falls)z.falls=[];
  z.falls=z.falls.filter(a=>G.t-a.t<.55);
  z.falls.push({id,t:G.t,x:e.x,y:e.y,dir:e.ddsFace??0,size:e.r*2.65,color:e.col});
- if(!z.practice){ddsProgress.beaten.add(id);dropGem(e.x,e.y,Math.max(1,Math.ceil(G.P.next*1.35/group.total)));}
+ if(!z.practice){recordPlayableUnlock(id);ddsProgress.beaten.add(id);dropGem(e.x,e.y,Math.max(1,Math.ceil(G.P.next*1.35/group.total)));}
  burst(e.x,e.y,e.col,8);sfx('pop');
  if(group.alive.size===0){
-  z.festival=null;if(!z.practice)ddsProgress.beaten.add('festival');z.round++;
+  z.festival=null;if(!z.practice){recordPlayableUnlock('festival');ddsProgress.beaten.add('festival');}z.round++;
   G.eb=[];z.next=G.t+4;z.cleared=z.round===z.total;
   G.items.push({k:'heart',x:e.x-20,y:e.y},{k:'magnet',x:e.x+20,y:e.y});
   G.banner={text:'フェスティバル：全員撃破！',life:2};sfx('boom');
@@ -1869,7 +1923,7 @@ function ddsSpawn(){
 }
 function ddsDefeat(e){const z=G.dds,id=e.ddsId;if(!z||!id)return;
  z.falls=[{id,t:G.t,x:e.x,y:e.y,dir:e.ddsFace??0,size:e.r*2.65,color:e.col}];
- if(!z.practice){ddsProgress.seen.add(id);ddsProgress.beaten.add(id);}z.round++;
+ if(!z.practice){recordPlayableUnlock(id);ddsProgress.seen.add(id);ddsProgress.beaten.add(id);}z.round++;
  if(!G.story||G.story.stage)G.eb=[];z.next=G.t+(z.level===5?4:z.queue.length===1?9:7);z.cleared=z.round===z.total;
  G.banner={text:ddsData[id][0]+' 撃破！',life:2};if(!z.practice)ddsSave();ddsHud();
 }
@@ -3795,10 +3849,10 @@ $('ddsCall').addEventListener('click',ddsCall);
 // DDS chapter order and alternate arenas. The save key is independent of legacy records.
 const STORY_KEY='dada_chapter_progress_v1';
 const AREAS=Object.freeze([
- {id:'house',name:'ハウス',motif:'廃洋館と墓地',shape:'オープン',width:2600,height:2300,seconds:900,beats:[300,600,900],bosses:['lantern','marie','dullahan'],gate:4,ink:'#171523',tile:'#282237',accent:'#bb91b7'},
- {id:'museum',name:'ミュージアム',motif:'夜の博物館',shape:'縦長',width:560,height:2450,seconds:900,beats:[300,600,900],bosses:['doll','skeleton','alucard'],gate:8,ink:'#141e2b',tile:'#25374b',accent:'#90bec9'},
- {id:'parade',name:'パレード',motif:'夜の街道',shape:'横長',width:2450,height:560,seconds:900,beats:[300,600,900],bosses:['spunky','witchBase','youko'],gate:12,ink:'#271524',tile:'#382b38',accent:'#fcc27d'},
- {id:'garden',name:'ガーデン',motif:'墓場でのお茶会',shape:'正方形',width:730,height:730,seconds:480,beats:[120,240,360,420,480],bosses:['snow','fairy','succubus','siren','master'],gate:16,ink:'#162221',tile:'#293c34',accent:'#eebecc'}
+ {id:'house',name:'ハウス',motif:'廃洋館と墓地',shape:'墓場ループ・大屋敷',width:2600,height:2300,seconds:900,beats:[300,600,900],bosses:['lantern','marie','dullahan'],gate:4,ink:'#171523',tile:'#282237',accent:'#bb91b7'},
+ {id:'museum',name:'ミュージアム',motif:'夜の博物館',shape:'広い展示会場',width:2100,height:3300,seconds:900,beats:[300,600,900],bosses:['doll','skeleton','alucard'],gate:8,ink:'#141e2b',tile:'#25374b',accent:'#90bec9'},
+ {id:'parade',name:'パレード',motif:'夜の街道',shape:'広い街中',width:4200,height:1900,seconds:900,beats:[300,600,900],bosses:['spunky','witchBase','youko'],gate:12,ink:'#271524',tile:'#382b38',accent:'#fcc27d'},
+ {id:'garden',name:'ガーデン',motif:'墓場でのお茶会',shape:'広いパーティー会場',width:2200,height:2100,seconds:480,beats:[120,240,360,420,480],bosses:['snow','fairy','succubus','siren','master'],gate:16,ink:'#162221',tile:'#293c34',accent:'#eebecc'}
 ].map(a=>Object.freeze({...a,beats:Object.freeze(a.beats),bosses:Object.freeze(a.bosses)})));
 const STORY_BOSSES=Object.freeze([...ddsRush.slice(0,-1),null,'master']);
 const STORY_STAGES=Object.freeze(STORY_BOSSES.flatMap((id,chapter)=>Array.from({length:4},(_,slot)=>{
@@ -3863,15 +3917,21 @@ function storyPrepare(entry,origin){
  ddsEntry={...entry,origin};selectedEndless=false;openDifficulty();
  $('difficulty-heading').textContent=entry.stage?'ステージ '+entry.stage.n:storyName(entry.arena);
 }
+function storyMapLayout(a,houseRoom,stage=null){
+ if(stage?.n===100)return {width:1050,height:1050,expanded:false,infiniteYard:false};
+ if(a.id==='house'&&houseRoom!=='hall')return {width:a.width,height:a.height,expanded:true,infiniteYard:true};
+ if(a.id==='house')return {width:2200,height:1900,expanded:true,infiniteYard:false};
+ return {width:a.width,height:a.height,expanded:true,infiniteYard:false};
+}
 function storyRunInit(entry){
  const s=entry.stage,a=entry.arena??s.area;
- const indoors=a.id==='house'&&(s?s.slot>=3:entry.houseRoom==='hall');
- const layout=s?.n===100?{width:1050,height:1050}:s?.boss?{width:820,height:820}:indoors?(s?{width:1050,height:940}:{width:1450,height:1320}):a;
  const id=storyGate(4)&&ddsProgress.beaten.has(survivalAssist)?survivalAssist:null;
  const houseRoom=a.id==='house'?(s?(s.slot>=3?'hall':'yard'):(entry.houseRoom==='hall'?'hall':'yard')):null;
- const run=G.story={stage:s??null,area:a,houseRoom,width:layout.width,height:layout.height,wave:0,timer:0,bossBeat:0,reinforcements:0,assist:id,pressure:s?.pressure??1.05};
- if(a.id==='garden')run.tables=storyGardenTables(run);
- if(s?.slot===2&&houseRoom==='yard')run.tables=storyGraveObstacles(run);
+ const layout=storyMapLayout(a,houseRoom,s);
+ const run=G.story={stage:s??null,area:a,houseRoom,...layout,wave:0,timer:0,bossBeat:0,reinforcements:0,assist:id,pressure:s?.pressure??1.05};
+ if(a.id==='garden'&&run.expanded)run.tables=storyExpandedObstacles(run);
+ if((a.id==='parade'||a.id==='museum')&&run.expanded)run.tables=storyExpandedObstacles(run);
+ if(s?.slot===2&&houseRoom==='yard'){run.graveDynamic=true;storyRefreshGraves(run,G.P);}
  if(houseRoom==='hall')G.P.y=-Math.min(160,layout.height/5);
  const bosses=s?(s.boss?[s.boss]:[]):a.bosses;
  if(bosses.length){
@@ -3892,11 +3952,36 @@ function storyGardenTables(m){
  const w=m.width/.88,h=m.height/.88;
  return STORY_GARDEN_TABLES.map(([x0,y0,x1,y1])=>({x0:(x0-.5)*w,y0:(y0-.5)*h,x1:(x1-.5)*w,y1:(y1-.5)*h}));
 }
+function storyExpandedObstacles(m){
+ const hw=m.width/2,hh=m.height/2;
+ if(m.area.id==='garden')return [
+  {x0:-120,x1:130,y0:-hh+83,y1:-hh+218},
+  {x0:-hw+8,x1:-hw+132,y0:-hh+360,y1:-hh+470},
+  {x0:hw-132,x1:hw-8,y0:-hh+360,y1:-hh+470},
+  {x0:-540,x1:-300,y0:-120,y1:15},
+  {x0:300,x1:540,y0:360,y1:495}
+ ];
+ if(m.area.id==='parade')return [
+  {x0:-1450,x1:-1050,y0:-480,y1:-300},
+  {x0:-420,x1:-20,y0:-480,y1:-300},
+  {x0:660,x1:1060,y0:-480,y1:-300},
+  {x0:-1060,x1:-660,y0:300,y1:480},
+  {x0:20,x1:420,y0:300,y1:480},
+  {x0:1050,x1:1450,y0:300,y1:480}
+ ];
+ if(m.area.id==='museum')return [
+  {x0:-560,x1:-340,y0:-805,y1:-570},
+  {x0:340,x1:560,y0:-405,y1:-170},
+  {x0:-560,x1:-340,y0:170,y1:405},
+  {x0:340,x1:560,y0:570,y1:805}
+ ];
+ return [];
+}
 function storyOnTable(m,x,y,r){
  return m.tables?.find(b=>x>b.x0-r&&x<b.x1+r&&y>b.y0-r&&y<b.y1+r);
 }
 function storyLongLoopAxis(m){
- if(m.stage?.boss||m.stage?.n===100)return null;
+ if(m.expanded||m.stage?.boss||m.stage?.n===100)return null;
  if(m.area.id==='museum'&&m.height>m.width)return 'y';
  if(m.area.id==='parade'&&m.width>m.height)return 'x';
  return null;
@@ -3911,7 +3996,8 @@ function storyKeep(o,fromX,fromY){
   }
   return;
  }
- const {width,height}=m,r=o.r??0,hx=width/2-r,hy=height/2-r;
+ const {width,height}=m,r=o.r??0,hx=m.infiniteYard?Infinity:width/2-r,hy=m.infiniteYard?Infinity:height/2-r;
+ if(m.graveDynamic&&o===G.P)storyRefreshGraves(m,o);
  const loopAxis=o===G.P?storyLongLoopAxis(m):null;
  // Keep progression and collision rules identical; only a player crossing a long edge loops.
  const wrap=(v,h)=>v<-h||v>h?((v+h)%(2*h)+2*h)%(2*h)-h:v;
@@ -3949,7 +4035,7 @@ function storyGardenSteer(m,e,p){
  const r=e.r+.6;
  const hit=m.tables.find(b=>storyGardenRay(e.x,e.y,p.x,p.y,b,r));
  if(!hit)return p;
- const hx=m.width/2-e.r,hy=m.height/2-e.r,cornerGap=r+8;
+ const hx=m.infiniteYard?Infinity:m.width/2-e.r,hy=m.infiniteYard?Infinity:m.height/2-e.r,cornerGap=r+8;
  const free=(u,v)=>!m.tables.some(b=>storyGardenRay(u.x,u.y,v.x,v.y,b,r));
  const corners=[];
  for(const x of [hit.x0-cornerGap,hit.x1+cornerGap])for(const y of [hit.y0-cornerGap,hit.y1+cornerGap]){
@@ -3967,11 +4053,106 @@ function storyGardenSteer(m,e,p){
  }
  return dst??p;
 }
-function storyMinion(t,idx,amount){
+function storyWaveFree(m,x,y,r){
+ if(!m.infiniteYard){
+   if(m.stage?.n===100){if(Math.hypot(x,y)>m.width/2-r)return false;}
+   else if(Math.abs(x)>m.width/2-r||Math.abs(y)>m.height/2-r)return false;
+ }
+ return !storyOnTable(m,x,y,r+1);
+}
+function storyWaveOutside(a,gap){return !gap||Math.abs(Math.atan2(Math.sin(a-gap.a),Math.cos(a-gap.a)))>=gap.half+.03;}
+function storyWaveHeading(m,R){
+ const P=G.P,heading=Math.atan2(P.my,P.mx),limit=Math.min(R,200);
+ let best=null;
+ for(let i=0;i<32;i++){
+  const a=heading+i*TAU/32,dx=Math.cos(a),dy=Math.sin(a);
+  let room=0,clearance=Infinity;
+  // Require a genuinely usable corridor through the actual terrain and live enemies.
+  for(let d=12;d<=limit;d+=12){
+   const x=P.x+dx*d,y=P.y+dy*d;
+   if(!storyWaveFree(m,x,y,P.r+7))break;
+   let near=Infinity;
+   for(const e of G.en){if(e.dead||e.festSleeping)continue;near=Math.min(near,Math.hypot(x-e.x,y-e.y)-e.r-P.r);}
+   if(near<3)break;
+   clearance=Math.min(clearance,near);room=d;
+  }
+  if(room<84)continue;
+  const score=room*2+Math.min(80,clearance)+Math.cos(a-heading)*5;
+  if(!best||score>best.score)best={a,score,room};
+ }
+ return best;
+}
+function storyWavePoint(m,a,R,r,gap){
+ const P=G.P;
+ for(let j=0;j<32;j++){
+  const angle=a+(j===0?0:(j%2?1:-1)*Math.ceil(j/2)*TAU/32);
+  if(!storyWaveOutside(angle,gap))continue;
+  for(let d=R;d>=Math.min(118,R);d-=24){
+   const x=P.x+Math.cos(angle)*d,y=P.y+Math.sin(angle)*d;
+   if(storyWaveFree(m,x,y,r))return {x,y};
+  }
+ }
+ return null;
+}
+function storyBurstWave(m,s,cap){
+ const P=G.P,t=G.t,R=Math.max(180,viewR()+20),half=Math.PI/3;
+ const heading=storyWaveHeading(m,R);
+ if(!heading)return 0; // do not intensify an already blocked position
+ const target=Math.round(28*(DIFFICULTIES[G.diff]?.rate??1)),ty=t<150?'bat':'ghost',r=ENEMY[ty].r;
+ const live=G.en.filter(e=>!e.dead&&!e.boss).length,count=Math.max(0,Math.min(target,cap+target-live));
+ if(!count)return 0;
+ const gap={a:heading.a,half,until:t+Math.min(4.5,R/150+1.4)};
+ let points=[];
+ // Sample valid points at several radii: no clamping at walls that could close the reserved gap.
+ for(let ring=0;ring<5;ring++){
+  const d=R-ring*32;if(d<118)break;
+  for(let i=0;i<96;i++){
+   const a=(i+.5*(ring%2))*TAU/96;
+   if(!storyWaveOutside(a,gap))continue;
+   const x=P.x+Math.cos(a)*d,y=P.y+Math.sin(a)*d;
+   if(storyWaveFree(m,x,y,r))points.push({x,y});
+  }
+ }
+ const chosen=[];
+ while(chosen.length<count&&points.length){
+  // Spread the incoming wave over the available arc rather than stacking enemies on one spot.
+  let index=0,best=-1;
+  for(let i=0;i<points.length;i++){
+   const q=points[i];
+   const score=chosen.length?Math.min(...chosen.map(p=>(p.x-q.x)**2+(p.y-q.y)**2)):Math.hypot(q.x-P.x,q.y-P.y)**2;
+   if(score>best){index=i;best=score;}
+  }
+  if(chosen.length&&best<(2*r+3)**2)break;
+  chosen.push(points.splice(index,1)[0]);
+ }
+ if(!chosen.length)return 0;
+ G.waveExit=gap;
+ for(const q of chosen){const e=storyMinion(ty,m.reinforcements++,1,q);e.storyBurstWave=true;}
+ const arrows=['→','↘','↓','↙','←','↖','↑','↗'];
+ G.banner={text:'包囲！ 抜け道 '+arrows[(Math.round(gap.a/(TAU/8))%8+8)%8],life:2.8,escapeNotice:true};
+ return chosen.length;
+}
+function storyStageWaveTick(m,s,cap,until){
+ // First wave at 45 s, then each 60 seconds, offset from the existing midboss schedule.
+ const next=m.burstAt??45;
+ if(next>=until-3)return;
+ if(G.t>=next-2.5&&G.t<next&&m.burstWarn!==next){
+  m.burstWarn=next;G.banner={text:'包囲が迫っている！',life:2.5,escapeNotice:true};
+ }
+ if(G.t>=next){
+  m.burstAt=next+60;
+  storyBurstWave(m,s,cap);
+ }
+}
+function storyMinion(t,idx,amount,point=null){
  const p=G.P,m=G.story;
  const angles=[idx/Math.max(1,amount)*TAU+(m.wave*.63),0,Math.PI/2,Math.PI,Math.PI*1.5];
- const rad=viewR()+48;let pick,dist=-1;
- for(const angle of angles){
+ const rad=viewR()+48;let pick=point,dist=-1;
+ if(!pick&&t!=='boss'&&G.waveExit&&G.t<G.waveExit.until){
+  pick=storyWavePoint(m,angles[0],Math.max(rad,180),ENEMY[t].r,G.waveExit);
+  if(!pick)return null;
+ }
+ for(const angle of pick?[]:angles){
   const v={x:p.x+Math.cos(angle)*rad,y:p.y+Math.sin(angle)*rad,r:24};storyKeep(v);
   const d=Math.hypot(v.x-p.x,v.y-p.y);if(d>=Math.min(170,rad-15)){pick=v;break;}if(d>dist){dist=d;pick=v;}
  }
@@ -3985,7 +4166,7 @@ function storyMinion(t,idx,amount){
   e.spd=ENEMY[t].spd*(.84+.16*early+.20*q*f);
   e.xp=Math.max(1,Math.round(ENEMY[t].xp*(G.t<105?1.4-.25*q:1.0-.40*q*f)));
  }else{e.hp=e.max=e.max*baseRamp;e.dmg*=Math.min(1.6,1+(baseRamp-1)*.37);e.spd*=1+(baseRamp-1)*.16;}
-
+ return e;
 }
 function storySpawnBoss(){
  const prev=G.boss,index=G.story.bossBeat,first=G.en.length,z=G.dds;
@@ -4029,6 +4210,7 @@ function storySpawn(dt){
   const q=(s.n-1)/107,f=Math.min(1,G.t/until);
   if(G.t>=2&&G.t<until){
    const cap=Math.round(Math.min(190,30+45*f+115*q*q*f));
+   storyStageWaveTick(m,s,cap,until);
    const live=G.en.reduce((n,e)=>n+(!e.dead&&!e.boss?1:0),0);
    const rate=(1.4+2.9*f+7*q*q*f*f)*(DIFFICULTIES[G.diff]?.rate??1);
    m.timer=Math.min(3,m.timer+rate*dt);
@@ -4080,16 +4262,16 @@ function storyGoalText(stage,area){
 // Four original canvas sets. Decorations are non-solid, so movement and boss geometry stay unchanged.
 const STORY_HORIZONS={
  house:['月明かりの墓場。草地に苔むした墓石が点在する。','月明かりの墓場'],
- museum:['磨いた石床の回廊に、化石・鉱石・古代遺物の展示が続く。','化石展示・鉱石展示・古代遺物展示'],
- parade:['青灰色の石畳が続く夜の街道。両脇には洋館と鉄の街灯。','一面の石畳・夜の街道・鉄の街灯'],
- garden:['柵に囲まれた月夜の庭園。芝生の縁に花が咲き、テーブルにはお茶とお菓子。','芝生・花壇・お茶会・外周の鉄柵']
+ museum:['広い博物館の展示会場。左右の展示室と中央の展示島を巡れます。','化石展示・鉱石展示・古代遺物展示'],
+ parade:['広い夜の街中。石畳の街路を行き来し、建物を回り込めます。','石畳・夜の街・鉄の街灯'],
+ garden:['広いパーティー会場。芝生、花壇、お茶会のテーブルを巡れます。','芝生・花壇・お茶会・外周の鉄柵']
 };
 const STORY_ART={};
-for(const id of ['hall','museum','museum-arena','parade','garden']){
+for(const id of ['hall','museum','museum-arena','parade','parade-square','garden']){
  const img=new Image();STORY_ART[id]=img;img.decoding='async';
  const refresh=()=>{if(activeMenu==='storyLandscapeMenu')storyLandscape();};
  img.addEventListener('load',refresh);img.addEventListener('error',()=>{img.storyFailed=true;refresh();});
- img.src=id==='parade'?'scenery/painted-parade-street.webp':'scenery/painted-'+id+'.webp';
+ img.src=id==='parade'?'scenery/painted-parade-street.webp':id==='parade-square'?'scenery/painted-parade.webp':'scenery/painted-'+id+'.webp';
 }
 // Museum display only: gold pharaoh mask placed entirely beyond the combat lane.
 const STORY_MUSEUM_MASK=new Image();
@@ -4157,6 +4339,100 @@ function storyParadeLampWash(c,m){
   c.drawImage(tile,x-w/2,y-h/2,w,h);
  }
  c.restore();
+}
+const storyFloorTiles=new Map(),storyLandmarkPatches=new Map();
+function storyFloorPattern(c,img,key,sx,sy,sw,sh){
+ let tile=storyFloorTiles.get(key);
+ if(!tile){
+   // Blend overlapping source texture edges, keeping the painted detail at its original scale.
+   const overlap=Math.max(8,Math.floor(Math.min(sw,sh)*.16)),tw=sw-overlap,th=sh-overlap;
+   const horizontal=document.createElement('canvas');horizontal.width=tw;horizontal.height=sh;
+   const h=horizontal.getContext('2d');h.drawImage(img,sx,sy,tw,sh,0,0,tw,sh);
+   const strip=document.createElement('canvas');strip.width=overlap;strip.height=sh;
+   const a=strip.getContext('2d');a.drawImage(img,sx+tw,sy,overlap,sh,0,0,overlap,sh);
+   a.globalCompositeOperation='destination-in';const fade=a.createLinearGradient(0,0,overlap,0);fade.addColorStop(0,'black');fade.addColorStop(1,'transparent');a.fillStyle=fade;a.fillRect(0,0,overlap,sh);h.drawImage(strip,0,0);
+   tile=document.createElement('canvas');tile.width=tw;tile.height=th;
+   const g=tile.getContext('2d');g.drawImage(horizontal,0,0,tw,th,0,0,tw,th);
+   const vertical=document.createElement('canvas');vertical.width=tw;vertical.height=overlap;
+   const v=vertical.getContext('2d');v.drawImage(horizontal,0,th,tw,overlap,0,0,tw,overlap);
+   v.globalCompositeOperation='destination-in';const vfade=v.createLinearGradient(0,0,0,overlap);vfade.addColorStop(0,'black');vfade.addColorStop(1,'transparent');v.fillStyle=vfade;v.fillRect(0,0,tw,overlap);g.drawImage(vertical,0,0);
+   storyFloorTiles.set(key,tile);
+ }
+ return c.createPattern(tile,'repeat');
+}
+function storyExpandedBitmap(c,m,cx,cy,xr,yr){
+ if(!m.expanded||m.infiniteYard)return false;
+ const key=m.houseRoom==='hall'?'hall':m.area.id,img=STORY_ART[key];
+ if(!img?.naturalWidth)return false;
+ const hw=m.width/2,hh=m.height/2;
+ c.fillStyle='#191625';c.fillRect(cx-xr,cy-yr,xr*2,yr*2);
+ c.save();c.beginPath();c.rect(-hw,-hh,m.width,m.height);c.clip();
+ // Floor samples use original texture at a fixed world scale. Landmarks remain their original size.
+ const crops={hall:[235,792,700,166],garden:[390,365,360,360],museum:[330,745,210,236],parade:[550,375,350,210]};
+ c.fillStyle=storyFloorPattern(c,img,key,...crops[key])||m.area.tile;
+ c.fillRect(cx-xr,cy-yr,xr*2,yr*2);
+ const blit=(source,sx,sy,sw,sh,x,y,w=sw,h=sh)=>{
+  if(!source?.naturalWidth||x+w<cx-xr||x>cx+xr||y+h<cy-yr||y>cy+yr)return;
+  c.drawImage(source,sx,sy,sw,sh,x,y,w,h);
+ };
+ const patch=(source,sx,sy,sw,sh,x,y,w=sw,h=sh)=>{
+  if(!source?.naturalWidth||x+w<cx-xr||x>cx+xr||y+h<cy-yr||y>cy+yr)return;
+  const key=[source.src,sx,sy,sw,sh].join(':');let tile=storyLandmarkPatches.get(key);
+  if(!tile){tile=document.createElement('canvas');tile.width=sw;tile.height=sh;const g=tile.getContext('2d');
+   g.drawImage(source,sx,sy,sw,sh,0,0,sw,sh);g.globalCompositeOperation='destination-in';
+   const f=Math.min(20,sw/5,sh/5),xg=g.createLinearGradient(0,0,sw,0),yg=g.createLinearGradient(0,0,0,sh);
+   for(const [a,b] of [[0,0],[f/sw,1],[1-f/sw,1],[1,0]])xg.addColorStop(a,'rgba(0,0,0,'+b+')');
+   for(const [a,b] of [[0,0],[f/sh,1],[1-f/sh,1],[1,0]])yg.addColorStop(a,'rgba(0,0,0,'+b+')');
+   g.fillStyle=xg;g.fillRect(0,0,sw,sh);g.fillStyle=yg;g.fillRect(0,0,sw,sh);storyLandmarkPatches.set(key,tile);
+  }c.drawImage(tile,x,y,w,h);
+ };
+ const repeatX=(sx,sy,sw,sh,y)=>{for(let x=-hw;x<hw;x+=sw)blit(img,sx,sy,sw,sh,x,y);};
+ const repeatY=(sx,sy,sw,sh,x)=>{for(let y=-hh;y<hh;y+=sh)blit(img,sx,sy,sw,sh,x,y);};
+ if(key==='hall'){
+   repeatX(280,0,150,135,-hh);repeatX(155,987,170,133,hh-133);
+   repeatY(0,380,42,315,-hw);repeatY(1078,380,42,315,hw-42);
+   // Preserve the painting, candles, furnishing and long red rug as distinct landmarks.
+   blit(img,0,0,1120,188,-560,-hh);
+   blit(img,0,945,1120,175,-560,hh-175);
+   patch(img,205,267,710,522,-355,-261);
+ }else if(key==='garden'){
+   repeatX(250,0,120,76,-hh);repeatX(420,1034,180,86,hh-86);
+   repeatY(0,500,52,230,-hw);repeatY(1068,500,52,230,hw-52);
+   blit(img,0,0,1120,320,-560,-hh-50);
+   blit(img,0,220,175,250,-hw-5,-hh+300);
+   blit(img,945,220,175,250,hw-170,-hh+300);
+   blit(img,0,790,255,330,-hw,hh-330);
+   blit(img,865,790,255,330,hw-255,hh-330);
+   blit(img,420,1030,280,90,-140,hh-90);
+   // Two additional seating clusters create a party venue with broad navigable aisles.
+   patch(img,363,65,390,235,-590,-180,340,205);
+   patch(img,363,65,390,235,250,300,340,205);
+ }else if(key==='museum'){
+   // Two long exhibition wings on the perimeter; freestanding exhibits create walk-around aisles.
+   repeatY(325,500,90,255,-hw);repeatY(470,500,90,255,hw-90);
+   blit(img,0,0,245,1774,-hw,-887);
+   blit(img,642,0,245,1774,hw-245,-887);
+   const arena=STORY_ART['museum-arena'];
+   patch(arena,0,0,230,245,-560,-805,220,235);
+   patch(arena,890,0,230,245,340,-405,220,235);
+   patch(arena,0,860,230,260,-560,170,220,235);
+   patch(arena,890,860,230,260,340,570,220,235);
+ }else if(key==='parade'){
+   const wide=1834,houseW=wide*1.35,top=253,bottom=620,ih=858;
+   const extra=STORY_ART['parade-square'];
+   blit(img,0,0,wide,top,-houseW/2,-hh,houseW,top*1.35);
+   blit(img,0,bottom,wide,ih-bottom,-houseW/2,hh-(ih-bottom)*1.35,houseW,(ih-bottom)*1.35);
+   const wing=Math.max(0,hw-houseW/2);
+   blit(extra,0,0,560,225,-hw,-hh,wing,250);
+   blit(extra,560,0,560,225,houseW/2,-hh,wing,250);
+   blit(extra,0,895,560,225,-hw,hh-250,wing,250);
+   blit(extra,560,895,560,225,houseW/2,hh-250,wing,250);
+   // Six distinct building groups and broad intersecting streets; walk all the way around each block.
+   for(const [sx,sy,x,y] of [[0,0,-1450,-480],[610,0,-420,-480],[1200,0,660,-480],[0,620,-1060,300],[610,620,20,300],[1200,620,1050,300]])
+    patch(img,sx,sy,500,225,x,y,400,180);
+ }
+ c.strokeStyle=key==='garden'?'#293d39':'#45334d';c.lineWidth=3;c.strokeRect(-hw,-hh,m.width,m.height);
+ c.restore();return true;
 }
 function storyPaintBitmap(c,m,cx,cy,xr,yr){
  const key=storyArtKey(m),img=STORY_ART[key];
@@ -4321,6 +4597,8 @@ function festivalBunting(c){
 }
 
 function storyPaint(c,m,cx,cy,xr,yr){
+ if(m.infiniteYard){drawBg(cx,cy,c,xr,yr,true);return;}
+ if(storyExpandedBitmap(c,m,cx,cy,xr,yr))return;
  if(storyPaintBitmap(c,m,cx,cy,xr,yr))return;
  const hw=m.width/2,hh=m.height/2;
  c.fillStyle='#191625';c.fillRect(cx-xr,cy-yr,xr*2,yr*2);
@@ -4347,10 +4625,11 @@ function storyLandscape(){
   drawBg(0,0,ctx,w/(2*z),h/(2*z));ctx.restore();return;
  }
  canvas.setAttribute('aria-label',storyName(a)+'：'+(hall?'屋敷内の大広間':STORY_HORIZONS[a.id][1]));
- $('storyLandscapeCaption').textContent=hall?'屋敷内の大広間。使い込まれた木床と赤紫の絨毯、ろうそくの灯り。':STORY_HORIZONS[a.id][0];
- const [zoom,cy]=a.id==='house'?(hall?[.53,-146]:[.68,0]):({museum:[(h-12)/a.height,0],parade:[.32,-6],garden:[.328,0]})[a.id];
- ctx.save();ctx.translate(w/2,h/2);ctx.scale(zoom,zoom);ctx.translate(0,-cy);
- storyPaint(ctx,{area:a,houseRoom:hall?'hall':null,width:hall?820:a.width,height:hall?820:a.height},0,cy,w/(2*zoom),h/(2*zoom));
+ $('storyLandscapeCaption').textContent=hall?'広い屋敷内。使い込まれた木床、赤紫の絨毯とろうそく。':a.id==='house'?'終点のない墓場。どの方向にも歩き続けられます。':STORY_HORIZONS[a.id][0];
+ const m={area:a,houseRoom:hall?'hall':null,...storyMapLayout(a,hall?'hall':null)};
+ const zoom=m.infiniteYard?.48:Math.min((w-8)/m.width,(h-8)/m.height),cy=0;
+ ctx.save();ctx.translate(w/2,h/2);ctx.scale(zoom,zoom);
+ storyPaint(ctx,m,0,cy,w/(2*zoom),h/(2*zoom));
  ctx.restore();
 }
 function storyShowLandscape(){
@@ -4424,6 +4703,41 @@ function loop(now){
   if(!S&&G)S=stats();if(!S)S={area:1};render(dt,now);requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
+let playerReturnR='difficulty',pendingPlayer=DDS_DEFAULT_PLAYER,defaultPlayerIcon=null;
+function playerIcon(id){
+ if(id!==DDS_DEFAULT_PLAYER)return assistIconR(id);
+ if(defaultPlayerIcon)return defaultPlayerIcon;
+ if(!HERO_FRONT_OPEN.idle?.naturalWidth)return '';
+ const cv=document.createElement('canvas');cv.width=cv.height=144;
+ const c=cv.getContext('2d');drawBuiltinPlayer(c,72,82,1,0,false,90,0,1,'');
+ const pix=c.getImageData(0,0,144,144).data;let l=144,t=144,r=0,b=0;
+ for(let y=0;y<144;y++)for(let x=0;x<144;x++)if(pix[(y*144+x)*4+3]>12){l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y);}
+ const out=document.createElement('canvas');out.width=out.height=144;const g=out.getContext('2d');
+ if(l<=r&&t<=b){const w=r-l+1,h=b-t+1,z=128/Math.max(w,h);g.drawImage(cv,l,t,w,h,(144-w*z)/2,(144-h*z)/2,w*z,h*z);}
+ return defaultPlayerIcon=out.toDataURL();
+}
+function refreshPlayerPickers(){
+ const id=restorePlayer(),icon=playerIcon(id),name=playerLabel(id);
+ for(const key of ['playerPickerR','practicePlayerPicker'])$(key).innerHTML=(icon?'<img alt="" src="'+icon+'">':'')+'<span>操作：'+name+'</span> ▾';
+}
+function renderPlayerPicker(){
+ const ids=[DDS_DEFAULT_PLAYER,...ddsIds],count=ids.filter(playerUnlocked).length;
+ $('ddsPlayerLocked').textContent='解放 '+count+' / '+ids.length+'体｜ボス撃破で解放';
+ $('playerGridR').innerHTML=ids.map(id=>{const ok=playerUnlocked(id),icon=ok?playerIcon(id):'';return '<button type="button" data-player-r="'+id+'" aria-label="'+playerLabel(id)+(ok?'':'（未解放）')+'" '+(ok?'':'disabled ')+'aria-pressed="'+(id===pendingPlayer)+'">'+(icon?'<img alt="" src="'+icon+'">':'？')+'<span>'+playerLabel(id)+'</span></button>'}).join('');
+ $('ddsPlayerInfo').textContent='選択：'+playerLabel(pendingPlayer)+'｜初期能力・武器は共通。アシストは別に選択できます。';
+}
+function openPlayerPicker(from){
+ playerReturnR=from;pendingPlayer=restorePlayer();renderPlayerPicker();menuShow('ddsPlayer','ddsPlayerGo');
+}
+function closePlayerPicker(commit){
+ if(commit&&playerUnlocked(pendingPlayer))store.set(DDS_PLAYER_PREF,pendingPlayer);
+ refreshPlayerPickers();menuShow(playerReturnR,playerReturnR==='ddsPractice'?'practicePlayerPicker':'playerPickerR');
+}
+$('playerPickerR').addEventListener('click',()=>openPlayerPicker('difficulty'));
+$('practicePlayerPicker').addEventListener('click',()=>openPlayerPicker('ddsPractice'));
+$('playerGridR').addEventListener('click',e=>{const b=e.target.closest('[data-player-r]');if(b&&!b.disabled&&playerUnlocked(b.dataset.playerR)){pendingPlayer=b.dataset.playerR;renderPlayerPicker();$('playerGridR').querySelector('[aria-pressed=true]')?.focus({preventScroll:true});}});
+$('ddsPlayerBack').addEventListener('click',()=>closePlayerPicker(false));
+$('ddsPlayerGo').addEventListener('click',()=>closePlayerPicker(true));
 let assistReturnR='legacy';
 const assistIconsR=new Map();
 function assistIconR(id){
@@ -4445,7 +4759,7 @@ function renderAssistR(){
 }
 $('assistGridR').addEventListener('click',e=>{const b=e.target.closest('[data-assist-r]');if(b&&!b.disabled){selectAssist(b.dataset.assistR);$('ddsAssistSelect').value=ddsAssist||'';renderAssistR();}});
 $('assistPickerR').addEventListener('click',()=>{assistReturnR='normal';ddsAssist=restoreAssist();renderAssistR();menuShow('ddsAssist');});
-ddsGothicReady.then(()=>{assistIconsR.clear();if(activeMenu==='ddsAssist')renderAssistR();if(activeMenu==='difficulty')refreshSurvivalAssist();});
+ddsGothicReady.then(()=>{assistIconsR.clear();if(activeMenu==='ddsAssist')renderAssistR();if(activeMenu==='ddsPlayer')renderPlayerPicker();if(activeMenu==='difficulty')refreshSurvivalAssist();if(activeMenu==='ddsPractice')refreshPlayerPickers();});
 
 }
 </script>
@@ -4509,5 +4823,23 @@ ddsGothicReady.then(()=>{assistIconsR.clear();if(activeMenu==='ddsAssist')render
  #difficulty #beginRun,#difficulty #difficultyBack{min-height:44px;margin:0}
 }
 </style>
-</body>
+<style id="dds-playable-p1">
+#ddsPlayer .panel{width:min(100%,690px);height:min(92dvh,540px);display:grid;grid-template-rows:auto auto minmax(0,1fr) auto 44px;gap:3px;overflow:hidden;padding:8px}
+#ddsPlayer .panel h2,#ddsPlayer .panel p{margin:0}
+#ddsPlayerLocked,#ddsPlayerInfo{font-size:12px;line-height:1.2}
+#playerGridR{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:3px;min-height:0}
+#playerGridR button{min-width:0;min-height:0;overflow:hidden;padding:2px;display:grid;grid-template-rows:minmax(0,1fr) auto;place-items:center;border:1px solid #af7bb8;border-radius:8px;background:#362147;color:#fff;font-size:13px}
+#playerGridR button span{font-size:clamp(8px,1.7vw,12px);line-height:1.1;text-align:center;overflow-wrap:anywhere}
+#playerGridR button[aria-pressed=true]{border:2px solid #ffdf92;box-shadow:inset 0 0 0 1px #f9a3bc}
+#playerGridR button:disabled{opacity:.45}#playerGridR img{max-width:100%;width:100%;height:100%;object-fit:contain}
+.playerPickerR{display:flex;align-items:center;justify-content:center;gap:5px;min-height:44px;width:100%;line-height:1.1}
+.playerPickerR img{height:34px;width:34px;object-fit:contain}
+#difficulty #survivalAssistBox{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 5px;align-items:center;margin:0}
+#difficulty #survivalAssistBox:has(#ddsAssistChoice.hidden){grid-template-columns:1fr}
+#difficulty #survivalAssistHint{grid-column:1/-1;margin:0}
+#difficulty #survivalAssistBox .btn{font-size:clamp(11px,2.5vw,15px);padding-inline:3px;min-width:0;min-height:42px}
+.practiceRunChoices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;align-items:end}
+@media(orientation:portrait){#playerGridR{grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(5,minmax(0,1fr))}#ddsPlayer .panel{height:min(94dvh,650px)}}
+@media(orientation:landscape) and (max-height:425px){#ddsPlayer .panel{height:95dvh;padding:5px}#ddsPlayer h2{font-size:18px}#ddsPlayerLocked,#ddsPlayerInfo{font-size:11px}#difficulty #survivalAssistBox .btn{min-height:40px}#difficulty .playerPickerR img,#difficulty #assistPickerR img{width:29px;height:29px}}
+</style></body>
 </html>
