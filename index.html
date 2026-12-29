@@ -180,7 +180,7 @@ h2{font-family:"Dela Gothic One",sans-serif;font-size:32px;line-height:1.05;marg
     <div class="dadada-title-menu"><button class="btn" id="optionsOpen">オプション</button><button class="btn" id="skillOpen">スキルツリー</button><button class="btn" id="howOpen">遊び方</button></div>
     <div class="ddsTitleBtns"><button id="ddsStart" class="btn" type="button">ボスステージ</button><button id="ddsBookOpen" class="btn" type="button">図鑑</button><button id="ddsPracticeOpen" class="btn" type="button">ボス練習</button></div>
     <p class="note" id="best"></p>
-    <p class="note" id="fan-work-notice">非公式の二次創作作品です <span class="title-build" aria-label="バージョン DDS-WEAPON-ROLE-P2">Ver. DDS-WEAPON-ROLE-P2</span></p>
+    <p class="note" id="fan-work-notice">非公式の二次創作作品です <span class="title-build" aria-label="バージョン DDS-HOW-FIT-P1">Ver. DDS-HOW-FIT-P1</span></p>
   </div></div>
 </div>
 
@@ -212,6 +212,21 @@ h2{font-family:"Dela Gothic One",sans-serif;font-size:32px;line-height:1.05;marg
 #treeDetails{margin:5px 0;line-height:1.25}
 @media(max-height:580px){#title .panel{padding-block:8px}#title .prev{width:82px;height:82px}#title .sub{margin-block:5px}#title .btn{margin-block:4px}#title .note{margin-block:4px}}
 @media(orientation:landscape) and (max-height:420px){#title .dadada-heading{width:min(100%,252px)}#title .panel{padding-block:8px}#title .sub{margin-block:4px}#title .note{margin-block:2px;font-size:12px}#title .btn{min-height:44px;margin-block:4px}#title .prev{grid-row:1 / span 4}.dadaMenu .panel{padding:8px 12px}.dadaMenu .btn{min-height:40px;padding:5px}.dadaMenu .hint{margin-bottom:4px}.dadaMenu select{min-height:36px}.difficultyOptions{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.difficultyOptions label{padding:5px 4px;gap:4px}.dada-tree-row{padding-block:2px}}
+</style>
+<style id="dds-how-fit-P1">
+@media (orientation:landscape) and (max-height:420px){
+ #howTo>.panel{display:grid;grid-template-columns:1fr 1fr;column-gap:8px;row-gap:5px;align-content:center;padding:8px 12px}
+ #howTo #howHeading,#howTo .how-steps,#howTo .hint{grid-column:1/-1;margin:0}
+ #howTo #howHeading{font-size:clamp(21px,4.7vh,26px);line-height:1.2}
+ #howTo .how-steps{gap:6px}
+ #howTo .how-steps li{padding:6px 7px;font-size:15px;line-height:1.25}
+ #howTo .how-steps strong{font-size:16px;line-height:1.2}
+ #howTo #howPlay,#howTo #howBack{margin:0;min-height:44px;padding:4px 8px}
+}
+@media (orientation:landscape) and (max-width:520px) and (max-height:420px){
+ #howTo>.panel{row-gap:3px;padding-block:6px}
+ #howTo .how-steps li{padding-block:4px}
+}
 </style>
 <section id="howTo" class="screen hidden dadaMenu" aria-labelledby="howHeading">
 <div class="panel">
