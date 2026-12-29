@@ -180,7 +180,7 @@ h2{font-family:"Dela Gothic One",sans-serif;font-size:32px;line-height:1.05;marg
     <div class="dadada-title-menu"><button class="btn" id="optionsOpen">オプション</button><button class="btn" id="skillOpen">スキルツリー</button><button class="btn" id="howOpen">遊び方</button></div>
     <div class="ddsTitleBtns"><button id="ddsStart" class="btn" type="button">ボスステージ</button><button id="ddsBookOpen" class="btn" type="button">図鑑</button><button id="ddsPracticeOpen" class="btn" type="button">ボス練習</button></div>
     <p class="note" id="best"></p>
-    <p class="note" id="fan-work-notice">非公式の二次創作作品です <span class="title-build" aria-label="バージョン DDS-SECOND-EVO-P1">Ver. DDS-SECOND-EVO-P1</span></p>
+    <p class="note" id="fan-work-notice">非公式の二次創作作品です <span class="title-build" aria-label="バージョン DDS-PLAYABLE-FESTIVAL-FIX-P1">Ver. DDS-PLAYABLE-FESTIVAL-FIX-P1</span></p>
   </div></div>
 </div>
 
@@ -1735,15 +1735,16 @@ function ddsLoad(){let p={};try{p=JSON.parse(store.get(ddsSaveKey)||'{}')||{};}c
 let ddsProgress=ddsLoad(),ddsLevel=1,ddsAssist=null,ddsDiff=false,ddsEntry=null,ddsReturn='title',ddsPick=null,ddsPage=0;
 const DDS_ASSIST_PREF='dada_dds_assist_v1';
 const DDS_DEFAULT_PLAYER='datenshi-player',DDS_PLAYER_PREF='dada_dds_player_v1';
-function playerUnlocked(id){return id===DDS_DEFAULT_PLAYER||(ddsIds.includes(id)&&ddsProgress.beaten.has(id));}
+// Festival is an encounter, not a controllable character. Keep its encounter/assist/encyclopedia record separate.
+const DDS_PLAYABLE_IDS=ddsIds.filter(id=>id!=='festival');
+function playerUnlocked(id){return id===DDS_DEFAULT_PLAYER||(DDS_PLAYABLE_IDS.includes(id)&&ddsProgress.beaten.has(id));}
 function restorePlayer(){const id=store.get(DDS_PLAYER_PREF);return playerUnlocked(id)?id:DDS_DEFAULT_PLAYER;}
 function playerLabel(id){return id===DDS_DEFAULT_PLAYER?'駄天使（初期）':id==='fallen'?'駄天使（ボス版）':ddsData[id]?.[0]||'駄天使';}
 function recordPlayableUnlock(id){
- if(!ddsIds.includes(id)||ddsProgress.beaten.has(id)||G?.dds?.practice)return;
+ if(!DDS_PLAYABLE_IDS.includes(id)||ddsProgress.beaten.has(id)||G?.dds?.practice)return;
  if(G?.newPlayable&&!G.newPlayable.includes(id))G.newPlayable.push(id);
 }
 function drawUnlockedPlayer(c,id,x,y,h,dir,mode,t,celebration=false){
- if(id==='festival'){ddsFestDraw(c,x,y,h*1.7,dir,mode,t,true);return;}
  const ratio=DDS_VISUAL_SIZE.entries[id]?.ratio||1;
  // Keep the normal player collision radius; fit large bosses to a readable player-sized silhouette.
  const nominalHeight=celebration?h/Math.max(1,ratio):Math.min(h,h*1.35/ratio);
@@ -1913,7 +1914,7 @@ function ddsFestivalDefeat(e){
  if(!z.practice){recordPlayableUnlock(id);ddsProgress.beaten.add(id);dropGem(e.x,e.y,Math.max(1,Math.ceil(G.P.next*1.35/group.total)));}
  burst(e.x,e.y,e.col,8);sfx('pop');
  if(group.alive.size===0){
-  z.festival=null;if(!z.practice){recordPlayableUnlock('festival');ddsProgress.beaten.add('festival');}z.round++;
+  z.festival=null;if(!z.practice){ddsProgress.beaten.add('festival');}z.round++;
   G.eb=[];z.next=G.t+4;z.cleared=z.round===z.total;
   G.items.push({k:'heart',x:e.x-20,y:e.y},{k:'magnet',x:e.x+20,y:e.y});
   G.banner={text:'フェスティバル：全員撃破！',life:2};sfx('boom');
@@ -4755,7 +4756,7 @@ function refreshPlayerPickers(){
  for(const key of ['playerPickerR','practicePlayerPicker'])$(key).innerHTML=(icon?'<img alt="" src="'+icon+'">':'')+'<span>操作：'+name+'</span> ▾';
 }
 function renderPlayerPicker(){
- const ids=[DDS_DEFAULT_PLAYER,...ddsIds],count=ids.filter(playerUnlocked).length;
+ const ids=[DDS_DEFAULT_PLAYER,...DDS_PLAYABLE_IDS],count=ids.filter(playerUnlocked).length;
  $('ddsPlayerLocked').textContent='解放 '+count+' / '+ids.length+'体｜ボス撃破で解放';
  $('playerGridR').innerHTML=ids.map(id=>{const ok=playerUnlocked(id),icon=ok?playerIcon(id):'';return '<button type="button" data-player-r="'+id+'" aria-label="'+playerLabel(id)+(ok?'':'（未解放）')+'" '+(ok?'':'disabled ')+'aria-pressed="'+(id===pendingPlayer)+'">'+(icon?'<img alt="" src="'+icon+'">':'？')+'<span>'+playerLabel(id)+'</span></button>'}).join('');
  $('ddsPlayerInfo').textContent='選択：'+playerLabel(pendingPlayer)+'｜初期能力・武器は共通。アシストは別に選択できます。';
