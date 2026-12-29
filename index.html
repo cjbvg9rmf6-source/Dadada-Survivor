@@ -180,7 +180,7 @@ h2{font-family:"Dela Gothic One",sans-serif;font-size:32px;line-height:1.05;marg
     <div class="dadada-title-menu"><button class="btn" id="optionsOpen">オプション</button><button class="btn" id="skillOpen">スキルツリー</button><button class="btn" id="howOpen">遊び方</button></div>
     <div class="ddsTitleBtns"><button id="ddsStart" class="btn" type="button">ボスステージ</button><button id="ddsBookOpen" class="btn" type="button">図鑑</button><button id="ddsPracticeOpen" class="btn" type="button">ボス練習</button></div>
     <p class="note" id="best"></p>
-    <p class="note" id="fan-work-notice">非公式の二次創作作品です <span class="title-build" aria-label="バージョン DDS-TRIPLE-SEAL-P3">Ver. DDS-TRIPLE-SEAL-P3</span></p>
+    <p class="note" id="fan-work-notice">非公式の二次創作作品です <span class="title-build" aria-label="バージョン DDS-ART-UNIFY-P4">Ver. DDS-ART-UNIFY-P4</span></p>
   </div></div>
 </div>
 
@@ -3220,7 +3220,7 @@ function ddsRefReady(){
 Promise.all([...ddsRefArt.values()].map(img=>img.decode())).then(()=>{
  for(const id of ddsRefArt.keys())for(const face of [false,true])ddsOriginalPortraits.delete(id+':'+Number(face));
  for(const tile of document.querySelectorAll('img[data-dds-reference]')){
-  if(ddsRefArt.has(tile.dataset.ddsReference))tile.src=ddsPortrait(tile.dataset.ddsReference,tile.dataset.ddsFace==='1');
+  if(ddsRefArt.has(tile.dataset.ddsReference)){const current=ddsPortrait(tile.dataset.ddsReference,tile.dataset.ddsFace==='1');if(current)tile.src=current;}
  }
 }).catch(()=>{});
 function ddsDrawRefDuo(c,id,x,y,size,dir,mode,t,headOnly,floatTime,lampLift){
@@ -3601,7 +3601,7 @@ function ddsFestDraw(c,x,y,width,dir,mode,t,battle=false){
  const figures=ddsFestivalLayout();
  for(let i=0;i<figures.length;i++){
   const {id,x,y,size}=figures[i];
-  (battle?ddsPixelScene:ddsDrawPose)(c,id,x,y,size,dir,mode,t+((mode==='idle'||mode==='move')?(i%7)*.046:0));
+  ddsDrawPose(c,id,x,y,size,dir,mode,t+((mode==='idle'||mode==='move')?(i%7)*.046:0));
  }
  c.restore();return true;
 }
@@ -3610,11 +3610,17 @@ function ddsPortrait(id,face=false){
  const key=id+':'+Number(face);if(ddsOriginalPortraits.has(key))return ddsOriginalPortraits.get(key);
  const cv=document.createElement('canvas');cv.width=cv.height=face?96:144;
  const c=cv.getContext('2d');if(!c||!cv.toDataURL)return '';
+ // Use the current authored front costume atlas for BOTH portrait sizes; never cache a legacy fallback while an atlas loads.
  if(id==='festival')ddsFestDraw(c,cv.width/2,cv.height*.57,cv.width*.91,0,'idle',0);
+ else if(ddsGothicImages.has(id)){
+  const im=ddsGothicImages.get(id),[sx,sy,sw,sh]=ddsGothicCells[id][0];
+  const k=(cv.width*.9)/Math.max(sw,sh);c.imageSmoothingEnabled=true;
+  c.drawImage(im,sx,sy,sw,sh,(cv.width-sw*k)/2,(cv.height-sh*k)/2,sw*k,sh*k);
+ }else if(Object.hasOwn(ddsGothicCells,id)){return '';}
  else if(face)ddsDrawPose(c,id,48,67,140,0,'idle',0,true);
  else ddsDrawPose(c,id,72,128,117,0,'idle',0);
  const data=cv.toDataURL();
- if((id!=='dullahan'&&id!=='festival')||ddsDullGetStands().length===DDS_DULL_STAND_SPRITES.length)ddsOriginalPortraits.set(key,data);
+ if(id==='festival'?ddsGothicImages.size===Object.keys(ddsGothicCells).length:!Object.hasOwn(ddsGothicCells,id)||ddsGothicImages.has(id))ddsOriginalPortraits.set(key,data);
  return data;
 }
 function ddsImg(id){return '<img alt="" draggable="false" data-dds-reference="'+id+'" src="'+ddsPortrait(id)+'">';}
@@ -3675,12 +3681,12 @@ const ddsGothicReady=Promise.all(Object.keys(ddsGothicCells).map(id=>new Promise
  const im=new Image();ddsGothicLoadImages.set(id,im);
  im.onload=()=>{ddsGothicImages.set(id,im);done(true)};
  im.onerror=()=>{ddsGothicImages.delete(id);done(false)};
- im.src='costumes/'+id+'.webp?v=DDS-SPUNKY8-01';
+ im.src='costumes/'+id+'.webp?v=DDS-ART-UNIFY-P4';
 })));
 // Eight distinct attack poses in the same order as the normal costume atlas.
 const DDS_SPUNKY_ATTACK_CELLS=[[0,0,284,351],[360,0,301,351],[720,0,304,350],[1080,0,296,356],[0,400,290,360],[360,400,298,365],[720,400,266,361],[1080,400,286,349]];
 const ddsSpunkyAttackImage=new Image();
-ddsSpunkyAttackImage.src='costumes/spunky-attack.webp?v=DDS-SPUNKYCAST-P1';
+ddsSpunkyAttackImage.src='costumes/spunky-attack.webp?v=DDS-ART-UNIFY-P4';
 function ddsDrawSpunkyAttack(c,x,foot,height,dir){
  const im=ddsSpunkyAttackImage,r=DDS_SPUNKY_ATTACK_CELLS[(dir+8)%8];
  if(!im.complete||!im.naturalWidth||!r)return false;
@@ -4759,7 +4765,7 @@ function renderAssistR(){
 }
 $('assistGridR').addEventListener('click',e=>{const b=e.target.closest('[data-assist-r]');if(b&&!b.disabled){selectAssist(b.dataset.assistR);$('ddsAssistSelect').value=ddsAssist||'';renderAssistR();}});
 $('assistPickerR').addEventListener('click',()=>{assistReturnR='normal';ddsAssist=restoreAssist();renderAssistR();menuShow('ddsAssist');});
-ddsGothicReady.then(()=>{assistIconsR.clear();if(activeMenu==='ddsAssist')renderAssistR();if(activeMenu==='ddsPlayer')renderPlayerPicker();if(activeMenu==='difficulty')refreshSurvivalAssist();if(activeMenu==='ddsPractice')refreshPlayerPickers();});
+ddsGothicReady.then(()=>{ddsOriginalPortraits.clear();for(const tile of document.querySelectorAll('[data-dds-reference]')){tile.src=ddsPortrait(tile.dataset.ddsReference,tile.dataset.ddsFace==='1');}assistIconsR.clear();if(activeMenu==='ddsAssist')renderAssistR();if(activeMenu==='ddsPlayer')renderPlayerPicker();if(activeMenu==='difficulty')refreshSurvivalAssist();if(activeMenu==='ddsPractice')refreshPlayerPickers();});
 
 }
 </script>
